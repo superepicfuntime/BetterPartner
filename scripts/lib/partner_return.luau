@@ -47,7 +47,10 @@ end
 -- Without it the question is "not with you yet?": one of you indoors and the other out is a wall between, however close.
 function R.seated(me: string, pal: string, leave: boolean?): boolean
 	if call("PED::IS_PED_IN_ANY_VEHICLE", "h,b,b,b->b", pal, false, false, false) ~= true then
-		return not leave and R.outside(me, call) ~= R.outside(pal, call)
+		if leave then -- you sit in a car: the game brings them in by itself, an order to walk to you only holds them back
+			return R.together() and call("PED::IS_PED_IN_ANY_VEHICLE", "h,b,b,b->b", me, false, false, false) == true
+		end
+		return R.outside(me, call) ~= R.outside(pal, call)
 	end
 	local car = call("PED::GET_VEHICLE_PED_IS_USING", "h,b->h", pal, false)
 	if car == nil or call("PED::IS_PED_IN_ANY_VEHICLE", "h,b,b,b->b", me, false, false, false) == true

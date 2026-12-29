@@ -60,9 +60,21 @@ Pour couper le mod ou passer les textes en français ou en anglais : menu de VIS
 
 `vise-patch/` contient nos changements à VISE 0.9.7, en code source, pour ceux qui le compilent. Le mod n'en a pas besoin.
 
+## Est-ce sûr ?
+
+Tu peux vérifier toi-même :
+
+- **Rien de compilé.** Le mod est du texte Luau lisible et trois petites images. Pas de `.exe`, pas de `.dll`, pas d'installeur.
+- **Pas d'internet.** Il n'y a aucun appel réseau. Cherche `http` ou `socket` dans `scripts/` : rien ne sort.
+- **Aucun de tes fichiers n'est ouvert.** Ses réglages passent par le stockage de VISE. Il lit la mémoire du jeu par VISE et n'y écrit jamais directement.
+- **Ce qu'il change :** ta partie en mode histoire. Il donne des ordres à ton partenaire, déplace des sacs et ajoute l'argent du butin et des ventes avec les commandes du jeu. C'est pour ça qu'il faut sauvegarder avant, et jouer hors ligne.
+- **Le fichier chargé est la source sans ses commentaires.** Lance `python tools/strip_comments.py`, puis `git diff` : rien ne change.
+
+VISE est un autre projet, avec du code compilé. Prends-le sur sa propre page.
+
 ## Signaler un problème
 
-Sur la page où tu as pris le mod, écris ta version de VISE, l'ordre donné, ce qui s'est passé, et les lignes de `vise.log` qui commencent par `partner orders`. Relis-les avant et enlève ce que tu ne veux pas rendre public.
+Ouvre une « issue » sur la page du code, ou laisse un commentaire là où tu as pris le mod. Écris ta version de VISE, l'ordre donné, ce qui s'est passé, et les lignes de `vise.log` qui commencent par `partner orders`. Relis-les avant et enlève ce que tu ne veux pas rendre public.
 
 Ce mod a été écrit avec l'aide d'une IA (Claude).
 

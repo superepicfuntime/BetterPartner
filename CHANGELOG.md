@@ -18,3 +18,4 @@ First public version. Since the last private build:
 - "Drive to the fence": a bag on your partner's shoulder goes in the boot first. The game keeps its own choice greyed out otherwise, and the order used to end without a word.
 - "Drive to the fence" asks the game again when its choice is not ready yet.
 - "Drive to the fence" keeps the car until you are together again. A car of the street used to vanish on the way, and your partner could not come back.
+- Getting in a car far from your partner: they stood still for two minutes before coming. They now come at once.

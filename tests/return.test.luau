@@ -44,6 +44,12 @@ T.test("together, in a car of their own: told to get out; in yours, or on foot: 
 	W.car, W.mine = MINE, MINE; T.equal(R.seated(ME, PAL, true), false); T.equal(W.outs, 1)
 	W.car, W.mine = CAR, MINE; T.equal(R.seated(ME, PAL, true), true); T.equal(W.outs, 2)
 end)
+T.test("together, you sit in a car, they are on foot: the game brings them, no walk order (seen live: they stood still)", function()
+	new({ together = true, mine = MINE }); begin(); N["PED::IS_PED_IN_ANY_VEHICLE"] = function(h) return if h == ME then W.mine ~= nil else W.car ~= nil end
+	T.equal(R.seated(ME, PAL, true), true); T.equal(W.outs, 0)
+	W.together = false; T.equal(R.seated(ME, PAL, true), false)
+	W.together, W.mine = true, nil; T.equal(R.seated(ME, PAL, true), false)
+end)
 T.test("at the wheel: gets out first", function() new({ car = CAR }); begin(); run(16); T.equal(W.outs, 1); T.truthy(W.x < 4.0) end)
 T.test("the car will not open: not told every frame", function() new({ car = CAR, jammed = true }); begin(); run(20); T.truthy(W.outs >= 4 and W.outs <= 6); T.equal(W.sent, 0) end)
 T.test("in your car with you: left there", function() new({ car = MINE, mine = MINE, x = 1.0 }); begin(); run(20); T.equal(W.outs, 0) end)

@@ -60,9 +60,21 @@ Turn it off, or switch the texts between English and French, in VISE's menu, pag
 
 `vise-patch/` holds our changes to VISE 0.9.7 as source, for those who build it themselves. The mod does not need them.
 
+## Is it safe?
+
+You do not have to take our word for it:
+
+- **Nothing compiled.** The mod is readable Luau text and three small pictures. No `.exe`, no `.dll`, no installer.
+- **No internet.** It has no network call at all. Search `scripts/` for `http` or `socket`: nothing comes up.
+- **No file of yours is opened.** Its settings go through VISE's own storage. It reads the game's memory through VISE and never writes to it directly.
+- **What it does change:** it plays your story game. It orders your partner around, moves bags, and adds the money of loot and sales through the game's own commands. That is why you should back up your save, and use it offline only.
+- **The loaded file is the source without its comments.** Run `python tools/strip_comments.py`, then `git diff`: nothing changes.
+
+VISE itself is a separate project with native code. Get it from its own page.
+
 ## Reporting a problem
 
-On the page where you got the mod, write your VISE version, what you asked, what happened, and the lines of `vise.log` that start with `partner orders`. Look through them first, and remove anything you do not want public.
+Open an issue on the source page, or leave a comment where you got the mod. Write your VISE version, what you asked, what happened, and the lines of `vise.log` that start with `partner orders`. Look through them first, and remove anything you do not want public.
 
 ## For developers
 
