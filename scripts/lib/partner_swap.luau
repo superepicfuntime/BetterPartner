@@ -1,4 +1,4 @@
--- Partner Orders: "You drive" while you sit at the wheel yourself: the two of you change places.
+-- Better Partner: "You drive" while you sit at the wheel yourself: the two of you change places.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Your partner gets out, you slide over to the seat beside you, they come round and take the wheel. The game has them drive as soon
 -- as you sit there (seen in play, 2026-12-28), as when you get in on that side yourself.

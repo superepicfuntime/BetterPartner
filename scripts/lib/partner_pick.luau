@@ -1,4 +1,4 @@
--- Partner Orders: an order about a car is chosen in the wheel first, the car after. The wheel closes, the car you look at
+-- Better Partner: an order about a car is chosen in the wheel first, the car after. The wheel closes, the car you look at
 -- lights up (gold: your partner can take it, red: no, and why), D-pad right takes it, B calls it off.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 return function(d: any): any

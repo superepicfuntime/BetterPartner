@@ -338,7 +338,7 @@ local function leaving(you: any, seconds: number, out: boolean?, later: any?, la
 		T.wait(1); j.spent.grab += 0.1
 		R.left(j, ME, native, function(t) table.insert(lines, t) end)
 	end
-	return #T.events("partner_orders:order"), lines
+	return #T.events("better_partner:order"), lines
 end
 T.test("you get in a car while the bank is emptied: called back by itself, told once", function()
 	local n, lines = leaving({ car = true, x = 18.0 }, 3.0); T.equal(n, 1); T.equal(#lines, 1)
@@ -414,16 +414,16 @@ local function trip(o: any): any
 end
 T.test("to the fence, bag on the shoulder and nothing in the boot: stored first, then the trip, once", function()
 	local w = trip({ holds = true, car = "c", store = { bags = 0, room = 2 } }); T.equal(w.order, "boot"); T.equal(w.target, "c")
-	R.stowed({ boot = { car = "c", stored = 1 } }); T.equal(#T.events("partner_orders:order"), 1)
-	T.equal((R.stow("haul", nil, ME, PAL, w.boot)), "haul"); R.stowed({ boot = { car = "c", stored = 1 } }); T.equal(#T.events("partner_orders:order"), 1)
+	R.stowed({ boot = { car = "c", stored = 1 } }); T.equal(#T.events("better_partner:order"), 1)
+	T.equal((R.stow("haul", nil, ME, PAL, w.boot)), "haul"); R.stowed({ boot = { car = "c", stored = 1 } }); T.equal(#T.events("better_partner:order"), 1)
 end)
 T.test("to the fence: straight on with a bag in the boot, none on them, or no car", function()
 	T.equal(trip({ holds = true, car = "c", store = { bags = 1, room = 1 } }).order, "haul"); T.equal(trip({ holds = false, car = "c", store = { bags = 0, room = 1 } }).order, "haul")
 	T.equal(trip({ holds = true, store = { bags = 0, room = 1 } }).order, "haul"); T.equal(trip({ holds = true, car = "c" }).order, "haul")
 end)
 T.test("to the fence: nothing stored, or another order in between: no trip afterwards", function()
-	trip({ holds = true, car = "c", store = { bags = 0, room = 2 } }); R.stowed({ boot = { car = "c", stored = 0 } }); T.equal(#T.events("partner_orders:order"), 0)
-	trip({ holds = true, car = "c", store = { bags = 0, room = 2 } }); R.stow("boot", "c", ME, PAL, {}); R.stowed({ boot = { car = "c", stored = 1 } }); T.equal(#T.events("partner_orders:order"), 0)
+	trip({ holds = true, car = "c", store = { bags = 0, room = 2 } }); R.stowed({ boot = { car = "c", stored = 0 } }); T.equal(#T.events("better_partner:order"), 0)
+	trip({ holds = true, car = "c", store = { bags = 0, room = 2 } }); R.stow("boot", "c", ME, PAL, {}); R.stowed({ boot = { car = "c", stored = 1 } }); T.equal(#T.events("better_partner:order"), 0)
 end)
 
 -- The car to the fence: the game removes a car of the street once far from you, and your partner with it (seen live).

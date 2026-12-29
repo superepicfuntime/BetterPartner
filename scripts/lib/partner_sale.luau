@@ -12,7 +12,7 @@ return function(d: any): any
 		slow_m = 60.0, park_m = 14.0, near_m = 45.0, give_up_m = 80.0,
 		away_m = 120.0,                     -- lost from here on: the game took them away on their way, the trip goes on unseen
 		drive_s = 1200.0, unseen = 16.0,    -- m/s for the part nobody sees
-		name = "Partner Orders Sales", limit = 15000,
+		name = "Better Partner Sales", limit = 15000,
 		street = {},                        -- cars looked at and allowed
 	}
 	-- Pay 'n' Spray, all of them share one count of the day.

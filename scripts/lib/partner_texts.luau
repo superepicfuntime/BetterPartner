@@ -1,4 +1,4 @@
--- The words of Partner Orders. To add a language, copy a block. Every key must stay.
+-- The words of Better Partner. To add a language, copy a block. Every key must stay.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 local TEXT = {
 	en = {
@@ -9,7 +9,7 @@ local TEXT = {
 		back = "Come back to me",
 		kill = "PARTNER: TAKE OUT",
 		drive = "Take the wheel",
-		app = "Partner", m_on = "PARTNER ORDERS: ON", m_off = "PARTNER ORDERS: OFF",
+		app = "Partner", m_on = "BETTER PARTNER: ON", m_off = "BETTER PARTNER: OFF",
 		t_none = "PICK AN ORDER", doing = "IN PROGRESS", s_off = "NOT AVAILABLE",
 		t_drive = "YOU DRIVE",
 		t_split = "SPLIT UP",

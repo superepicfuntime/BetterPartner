@@ -1,4 +1,4 @@
--- Partner Orders: the way your partner goes round a shop.
+-- Better Partner: the way your partner goes round a shop.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- The next piece is the one with the shortest way ON FOOT, not through the counter, and one that stands apart goes before
 -- one with many others around it: else it is left behind and costs a long way back at the end.

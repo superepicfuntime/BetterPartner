@@ -1,4 +1,4 @@
--- Partner Orders: the spots on the floor looked at for loot, 20 cm apart, the nearest first. One small buffer for the 19600.
+-- Better Partner: the spots on the floor looked at for loot, 20 cm apart, the nearest first. One small buffer for the 19600.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 return function(reach: number): (number) -> any
 	local side = math.ceil(reach * 2 / 0.2)

@@ -1,4 +1,4 @@
--- Spoken exchanges for Partner Orders: who says what, when, never twice in a row, never over someone else.
+-- Spoken exchanges for Better Partner: who says what, when, never twice in a row, never over someone else.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- The lines are in partner_talk_scenes.luau (made by make_scenes.py). The mod hands over its own `call`.
 -- Nothing here ever makes an order wait, and nothing cuts a line that is playing.

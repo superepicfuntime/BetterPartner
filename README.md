@@ -1,4 +1,4 @@
-# Partner Orders
+# Better Partner
 
 *[Version française](README.fr.md)*
 
@@ -21,7 +21,7 @@ This package holds the mod only: no game file, no game picture, no game sound, a
 2. Copy everything in this package's `scripts` folder into VISE's `scripts` folder, `lib` included.
 3. Optional: in `vise.ini`, under `[vise]`, set `max_memory_bytes = 33554432`. The default was enough in our test; this leaves more room.
 
-To remove it, delete `partner_orders.luau`, the three `partner_orders_*.png` and `lib/partner_*.luau`.
+To remove it, delete `better_partner.luau`, the three `better_partner_*.png` and `lib/partner_*.luau`.
 
 ## How to use it
 
@@ -45,7 +45,7 @@ To remove it, delete `partner_orders.luau`, the three `partner_orders_*.png` and
 - The game's own choices stay in the wheel, on their own buttons.
 - During a mission the game offers nothing for your partner, so the orders are off.
 
-Turn it off, or switch the texts between English and French, in VISE's menu, page "Partner Orders".
+Turn it off, or switch the texts between English and French, in VISE's menu, page "Better Partner".
 
 ## Known limits
 
@@ -68,20 +68,20 @@ You do not have to take our word for it:
 - **No internet.** It has no network call at all. Search `scripts/` for `http` or `socket`: nothing comes up.
 - **No file of yours is opened.** Its settings go through VISE's own storage. It reads the game's memory through VISE and never writes to it directly.
 - **What it does change:** it plays your story game. It orders your partner around, moves bags, and adds the money of loot and sales through the game's own commands. That is why you should back up your save, and use it offline only.
-- **The loaded file is the source without its comments.** Run `python tools/strip_comments.py`, then `git diff`: nothing changes.
+- **The loaded file is the source without its comments.** In the [repository](https://gitlab.com/silvereyes/better-partner), run `python tools/strip_comments.py`, then `git diff`: nothing changes.
 
 VISE itself is a separate project with native code. Get it from its own page.
 
 ## Reporting a problem
 
-Open an issue on the source page, or leave a comment where you got the mod. Write your VISE version, what you asked, what happened, and the lines of `vise.log` that start with `partner orders`. Look through them first, and remove anything you do not want public.
+Open an issue on the [source page](https://gitlab.com/silvereyes/better-partner/-/issues), or leave a comment where you got the mod. Write your VISE version, what you asked, what happened, and the lines of `vise.log` that start with `better partner`. Look through them first, and remove anything you do not want public.
 
 ## For developers
 
-- `src/partner_orders.luau` is the source with its comments. `scripts/partner_orders.luau` is made from it by `python tools/strip_comments.py`, because VISE loads 256 KiB at most.
+- `src/better_partner.luau` is the source with its comments. `scripts/better_partner.luau` is made from it by `python tools/strip_comments.py`, because VISE loads 256 KiB at most.
 - `lib/partner_texts.luau` holds the words; copy a block to add a language.
 - Tests: `vise-mod-test scripts --tests tests --lib <VISE>/scripts/lib --natives <VISE>/profiles/natives.1.0.2.1.json --seconds 300`, with the files of `scripts/lib` copied into that `lib` folder.
-- Other mods can give an order: `vise.events.emit("partner_orders:order", { order = "follow" })`.
+- Other mods can give an order: `vise.events.emit("better_partner:order", { order = "follow" })`.
 
 This mod was written with the help of an AI assistant (Claude).
 

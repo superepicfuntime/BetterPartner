@@ -1,7 +1,7 @@
 {
   "schema": "vise.mod_package.v1",
-  "id": "partner-orders",
-  "name": "Partner Orders",
+  "id": "better-partner",
+  "name": "Better Partner",
   "version": "0.1.0-alpha.1",
   "author": "silvereyes",
   "description": "Real orders for your partner, in a wheel like the game's own.",
@@ -24,10 +24,10 @@
     "scripts/lib/partner_talk_scenes.luau",
     "scripts/lib/partner_texts.luau",
     "scripts/lib/partner_title.luau",
-    "scripts/partner_orders.luau",
-    "scripts/partner_orders_app.png",
-    "scripts/partner_orders_badges.png",
-    "scripts/partner_orders_signs.png"
+    "scripts/better_partner.luau",
+    "scripts/better_partner_app.png",
+    "scripts/better_partner_badges.png",
+    "scripts/better_partner_signs.png"
   ],
   "requires_libs": ["menu_bridge", "ui_kit_draw", "ui_kit_font"],
   "hotkeys": {

@@ -9,7 +9,7 @@
 - Controller, or keyboard and mouse:
 - Other mods:
 
-**Lines of `vise.log` that start with `partner orders`**
+**Lines of `vise.log` that start with `better partner`**
 (Read them first and remove anything private.)
 
 ```

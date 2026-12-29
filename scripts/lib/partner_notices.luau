@@ -1,4 +1,4 @@
--- Partner Orders: one short text under the picture when an order is refused, or stops before it is done, and why.
+-- Better Partner: one short text under the picture when an order is refused, or stops before it is done, and why.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Nothing here for a success, for progress, or when you cancel. A key without a text shows nothing and is logged.
 -- To add a language, copy a block of TEXT; every key must stay. %s: your partner's name.

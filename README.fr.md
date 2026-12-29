@@ -1,4 +1,4 @@
-# Partner Orders
+# Better Partner
 
 *[English version](README.md)*
 
@@ -21,7 +21,7 @@ Ce paquet ne contient que le mod : aucun fichier, aucune image et aucun son du j
 2. Copie tout le contenu du dossier `scripts` dans le dossier `scripts` de VISE, `lib` compris.
 3. Facultatif : dans `vise.ini`, sous `[vise]`, mets `max_memory_bytes = 33554432`. La valeur de base a suffi dans notre test ; celle-ci laisse plus de marge.
 
-Pour l'enlever, supprime `partner_orders.luau`, les trois `partner_orders_*.png` et `lib/partner_*.luau`.
+Pour l'enlever, supprime `better_partner.luau`, les trois `better_partner_*.png` et `lib/partner_*.luau`.
 
 ## Utilisation
 
@@ -45,7 +45,7 @@ Pour l'enlever, supprime `partner_orders.luau`, les trois `partner_orders_*.png`
 - Les choix du jeu restent dans la roue, sur leurs propres boutons.
 - En mission, le jeu ne propose rien pour ton partenaire : les ordres sont coupés.
 
-Pour couper le mod ou passer les textes en français ou en anglais : menu de VISE, page « Partner Orders ».
+Pour couper le mod ou passer les textes en français ou en anglais : menu de VISE, page « Better Partner ».
 
 ## Limites connues
 
@@ -68,13 +68,13 @@ Tu peux vérifier toi-même :
 - **Pas d'internet.** Il n'y a aucun appel réseau. Cherche `http` ou `socket` dans `scripts/` : rien ne sort.
 - **Aucun de tes fichiers n'est ouvert.** Ses réglages passent par le stockage de VISE. Il lit la mémoire du jeu par VISE et n'y écrit jamais directement.
 - **Ce qu'il change :** ta partie en mode histoire. Il donne des ordres à ton partenaire, déplace des sacs et ajoute l'argent du butin et des ventes avec les commandes du jeu. C'est pour ça qu'il faut sauvegarder avant, et jouer hors ligne.
-- **Le fichier chargé est la source sans ses commentaires.** Lance `python tools/strip_comments.py`, puis `git diff` : rien ne change.
+- **Le fichier chargé est la source sans ses commentaires.** Dans le [dépôt](https://gitlab.com/silvereyes/better-partner), lance `python tools/strip_comments.py`, puis `git diff` : rien ne change.
 
 VISE est un autre projet, avec du code compilé. Prends-le sur sa propre page.
 
 ## Signaler un problème
 
-Ouvre une « issue » sur la page du code, ou laisse un commentaire là où tu as pris le mod. Écris ta version de VISE, l'ordre donné, ce qui s'est passé, et les lignes de `vise.log` qui commencent par `partner orders`. Relis-les avant et enlève ce que tu ne veux pas rendre public.
+Ouvre une « issue » sur la [page du code](https://gitlab.com/silvereyes/better-partner/-/issues), ou laisse un commentaire là où tu as pris le mod. Écris ta version de VISE, l'ordre donné, ce qui s'est passé, et les lignes de `vise.log` qui commencent par `better partner`. Relis-les avant et enlève ce que tu ne veux pas rendre public.
 
 Ce mod a été écrit avec l'aide d'une IA (Claude).
 

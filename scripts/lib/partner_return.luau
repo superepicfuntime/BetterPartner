@@ -1,4 +1,4 @@
--- Partner Orders: "Come back to me" after you have parted, while your partner is still around.
+-- Better Partner: "Come back to me" after you have parted, while your partner is still around.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Right after "Part ways" the game still counts you as together: they walk off some thirty metres and only then are you parted, and
 -- they are taken away at once. Nothing calls that off, so it is left to end and "Meet up" is given for you, unseen, straight after.
@@ -556,7 +556,7 @@ function R.left(j: any, me: string, native: any, say: any)
 		say("loot: you are leaving " .. (if seated then "in a car" else "on foot") .. ", your partner is called back")
 	end
 	j.recall = t + R.SETTINGS.recall_s
-	vise.events.emit("partner_orders:order", { order = "back" })
+	vise.events.emit("better_partner:order", { order = "back" })
 end
 
 -- To the fence: the game only drives off with a bag in the boot; with one on the shoulder alone its choice stays grey
@@ -588,7 +588,7 @@ function R.stowed(j: any)
 	R.trip = nil
 	if j.boot.stored > 0 then
 		R.trip = "go"
-		vise.events.emit("partner_orders:order", { order = "haul" })
+		vise.events.emit("better_partner:order", { order = "haul" })
 	end
 end
 

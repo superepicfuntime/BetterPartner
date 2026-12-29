@@ -1,6 +1,6 @@
 -- The game's own draw for plain cash whose sum it has not fixed yet. Reads only: nothing written, no native called.
 -- SPDX-License-Identifier: GPL-3.0-or-later
--- Used by partner_orders.luau: it gets draw(item) and own_table(base, item) added to `Walk`.
+-- Used by better_partner.luau: it gets draw(item) and own_table(base, item) added to `Walk`.
 return function(Walk: any, mem: (number, number) -> buffer?, u32_at: (number) -> number?, u64_at: (number) -> number?,
 	image_base: () -> number?, log: (string) -> ())
     local ARCH, TABLES = 0x76D5CD0, 0x99A9F98 -- model registry; loot table manager

@@ -1,11 +1,11 @@
--- Partner Orders 0.1.0-alpha.1 - GTA VI 1.0.2.1, offline story mode, VISE (Luau).
+-- Better Partner 0.1.0-alpha.1 - GTA VI 1.0.2.1, offline story mode, VISE (Luau).
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --
 -- Orders for the second protagonist, in the game's own places. Hold D-pad right as usual: a wheel
 -- like the weapon wheel opens, with the game's own choices and these orders. Point with the right
 -- stick and let go, or press the button shown.
 --
--- Other mods can give an order too: vise.events.emit("partner_orders:order", { order = "follow" })
+-- Other mods can give an order too: vise.events.emit("better_partner:order", { order = "follow" })
 --
 -- The loot order follows Partner Interactions (viper-mods/mod-partner-loot, GPL-3.0): its scan of
 -- the object list, its loot tiers and its timings; the loot itself goes in real bags. Object fields: viper-community/viper
@@ -141,7 +141,7 @@ end
 local failed: { [string]: any } = {}
 
 local function log(text: string)
-	vise.log("partner orders: " .. text)
+	vise.log("better partner: " .. text)
 end
 
 -- One native call. One that raises answers nil, is logged once, and rests before it is tried again: 2 s, then twice as long
@@ -165,7 +165,7 @@ local function call(name: string, sig: string, ...: any): (any, any, any)
 	return a, b, c
 end
 
-local function say(key: string, order: string?)
+local function say(key: string, order: string?) -- written on screen only when it tells what is in the way
 	log("unsaid: " .. key)
 	Talk.notes.why(key, order)
 end
@@ -236,6 +236,7 @@ local function drives(ped: string, car: string): boolean
 	return car_of(ped) == car and not wheel_free(car)
 end
 
+-- What you aim at right now.
 local function aimed(): string?
 	local id = call("PLAYER::GET_PLAYER_INDEX", "->i32")
 	if type(id) ~= "number" then
@@ -249,6 +250,8 @@ local function aimed(): string?
 	return if alive(h) then h else nil
 end
 
+-- Cars near `ped`, nearest first. The native writes the address of a script array: the count
+-- at +0x10, 16-byte handles from +0x28.
 local function cars_near(ped: string): { string }
 	local cell = buffer.create(64)
 	call("PED::GET_PED_NEARBY_VEHICLES", "h,buf->", ped, cell)
@@ -290,6 +293,7 @@ local function usable(car: any, partner: string, reach: number): boolean
 		and apart(partner, car) <= reach
 end
 
+-- The car an order is about. `keep` is a car that must stay yours.
 local function pick_car(target: string?, me: string, partner: string, order: string, keep: string?): string?
 	local reach = CONFIG.known_car_m
 	if target ~= nil and target ~= keep and usable(target, partner, reach) then
@@ -318,13 +322,19 @@ local function pick_car(target: string?, me: string, partner: string, order: str
 	return nil
 end
 
+-- Loot ----------------------------------------------------------------------------------
+--
+-- The game's object list is read directly: asking the game about hundreds of props gives each a
+-- script handle, those are never freed, and running out of them stops the game. Only the one
+-- pickup being taken gets a handle. Nothing here writes to memory.
 
-local OBJECT_POOL = 0xABBE2E8
+local OBJECT_POOL = 0xABBE2E8       -- -> items, u32 size, u32 capacity, +0x28 flags, +0x30 live mask
 local PICKUP_STRIDE = 0xABBE024
 local PICKUP_INDEX = 0xABBE030
 local NO_COMPONENT = 0xFFFF
-local WALLET = 0x96F2DE61
+local WALLET = 0x96F2DE61           -- PATHSET_PLAYER_CURRENCY
 
+-- The bundles a clerk puts on the counter are plain props, not pickups.
 local CASH: { [string]: boolean } = {}
 for _, name in { "prop_am_com_cash_pile_used_02a", "prop_am_com_cash_pile_used_03a", "prop_am_com_cash_pile_used_04a" } do
 	CASH[string.upper(string.sub(vise.mm3_64(name), 3))] = true
@@ -350,6 +360,7 @@ local function mem(address: number, size: number): buffer?
 	return vise.memory.read(address, size)
 end
 
+-- During a scan the tables are read a page at a time and each page once: a read can be slow.
 local function table_mem(pool: any, address: number, size: number): (buffer?, number)
 	local at = address % 4096
 	if pool.pages == nil or at + size > 4096 then
@@ -383,6 +394,7 @@ local function image_base(): number?
 	return if type(n) == "number" and n > 0 then n else nil
 end
 
+-- The object list and the two tables that say what an object is, read once per order.
 local function object_pool(): any
 	local base = image_base()
 	local at = if base ~= nil then u64_at(base + OBJECT_POOL) else nil
@@ -393,7 +405,7 @@ local function object_pool(): any
 	local items, flags = u64_at(at), u64_at(at + 0x28)
 	local size, count = buffer.readu32(head, 8), buffer.readu32(head, 12)
 	if items == nil or flags == nil or size ~= 0x110 or count == 0 or count > 65536 then
-		return nil
+		return nil -- not the layout this was written for
 	end
 	local pool: any = { items = items, flags = flags, size = size, count = count, mask = buffer.readu32(head, 0x30) }
 	pool.pickup_stride, pool.pickup_words = u32_at(base + PICKUP_STRIDE), u64_at(base + PICKUP_INDEX)
@@ -430,16 +442,16 @@ local function new_scan(me: string): any
 	if type(inside) == "number" and inside ~= 0 then
 		ours[inside] = true
 		if type(here) == "number" and here ~= 0 and here ~= inside then
-			ours[here], more[inside] = true, true
+			ours[here], more[inside] = true, true -- the game still has you in the room you just left
 			inside = here
 		end
 	else
-		ours[0] = true
+		ours[0] = true -- the street
 	end
 	return { pool = pool, me = at, inside = true, joined = ours, more = more, first = table.clone(ours),
 		interior = if type(inside) == "number" then inside else 0,
 		outdoors = type(inside) ~= "number" or inside == 0,
-		reach = if type(inside) == "number" and inside ~= 0 then 22.0 else CONFIG.outside_m,
+		reach = if type(inside) == "number" and inside ~= 0 then 22.0 else CONFIG.outside_m, -- sight lines stop at sweep_m
 		next = 0, live = 0, near = {}, models = {}, found = {} }
 end
 
@@ -457,15 +469,17 @@ local function live_flags(scan: any, slot: number): number?
 	return if bit32.band(pool.mask, bit32.bnot(f)) == 0 then f else nil
 end
 
+-- Notes the object if it is in range; `b` holds it from `from` on.
 local function note_near(scan: any, slot: number, flags: number, b: buffer, from: number)
 	local me = scan.me
+	-- A position is an offset in a 32 m cell.
 	local at = {
 		x = buffer.readf32(b, from + 0x70) + 32 * buffer.readi16(b, from + 0x7C),
 		y = buffer.readf32(b, from + 0x74) + 32 * buffer.readi16(b, from + 0x7E),
 		z = buffer.readf32(b, from + 0x78),
 	}
 	if scan.spots ~= nil and math.abs(at.z - me.z) < 2.5 then
-		local x, y = math.floor(at.x * 2), math.floor(at.y * 2)
+		local x, y = math.floor(at.x * 2), math.floor(at.y * 2) -- half a metre
 		for i = x - 1, x + 1 do
 			for k = y - 1, y + 1 do
 				scan.spots[i * 100000 + k] = true
@@ -503,7 +517,7 @@ local function classify(scan: any, item: any)
 	local at = item.at
 	if math.abs(at.z - scan.me.z) > CONFIG.floor_m
 		or not scan.outdoors and not scan.joined[call("INTERIOR::GET_INTERIOR_AT_COORDS", "v3->i32", at.x, at.y, at.z) or 0] then
-		return
+		return -- another floor, or the shop next door
 	end
 	local model = model_of(scan, item.archetype)
 	if model == "" or model == BAG_MODEL then
@@ -514,6 +528,7 @@ local function classify(scan: any, item: any)
 	table.insert(scan.found, { slot = item.slot, flags = item.flags, index = item.index, at = at, model = model, d = 0 })
 end
 
+-- Goes on with the scan within this tick's budget. True once everything has been looked at.
 local function scan_some(scan: any): boolean
 	local pool = scan.pool
 	local per_read = 4096 // pool.size
@@ -542,7 +557,7 @@ local function scan_some(scan: any): boolean
 		else
 			local item = table.remove(scan.near)
 			if item == nil then
-				pool.pages = nil
+				pool.pages = nil -- from here on, what is read must be current
 				return true
 			end
 			classify(scan, item)
@@ -551,6 +566,7 @@ local function scan_some(scan: any): boolean
 	return false
 end
 
+-- The closest to your partner; they go from one thing to the next without crossing the shop.
 local function take_closest(queue: { Loot }, partner: string, last: Point?, side: ((Loot) -> boolean)?): Loot?
 	return table.remove(queue, Talk.home.next(queue, position(partner), last, side) or #queue)
 end
@@ -560,19 +576,24 @@ local function wallet(delta: number): number?
 	return if type(n) == "number" and n >= 0 then n else nil
 end
 
+-- Bags --------------------------------------------------------------------------------
+--
+-- Loot goes where the player's own loot goes. A carried bag is an object in the world and a row in
+-- its carrier's inventory; the loot is rows under that row. The game is asked for every change; its
+-- memory is only read, to find the rows. An item fits a bag as often as the game says.
 
-local LOOT_CASH = 0x7C407083
+local LOOT_CASH = 0x7C407083        -- plain money, never bagged
 local Bag: any = { pocket = nil }
 do
-	local MODEL = "0xCC8B2EC5037E818D"
+	local MODEL = "0xCC8B2EC5037E818D" -- prop_am_con_bag_player_duffle_01a
 	local ROW, POCKET = 0x0F8B3AA4, 0xADD53A2D
 	function Bag.is(item: number): boolean
 		return string.find("0F8B3AA4 8C703474 970D49AE 8F43B903 AE2777E2 BD1414A3 CAF9B06E DFFCDA74 EAC6F008 FAE51158 1D37D4E9 352A05E1 48AF2CEB 5E735873 7B719277", string.format("%08X", item), 1, true) ~= nil
 	end
 	local LOOT_SLOT = 0xE2F17C38
-	local ROW_SLOTS = { 0x2A0DE6F6, 0x42ED18B0 }
+	local ROW_SLOTS = { 0x2A0DE6F6, 0x42ED18B0 } -- the game keeps one bag in each, and refuses another there
 	local MANAGER = 0xA922BD8
-	local REQUEST = 0x3EAE9DD
+	local REQUEST = 0x3EAE9DD       -- the type an add request starts with
 
 	local function at(b: buffer, from: number): number?
 		local n = buffer.readu32(b, from + 4) * 4294967296 + buffer.readu32(b, from)
@@ -613,6 +634,7 @@ do
 		return nil
 	end
 
+	-- An id as the game's scripts hold it: each half with its two words swapped.
 	local function id_of(raw: buffer): buffer
 		local id = buffer.create(16)
 		for to, from in { [0] = 4, [4] = 0, [8] = 12, [12] = 8 } do
@@ -658,6 +680,7 @@ do
 		return up ~= nil and buffer.tostring(up.id) == buffer.tostring(Bag.root)
 	end
 
+	-- Starts looking for the place in your partner's inventory that holds their bags.
 	function Bag.begin(partner: string)
 		Bag.inv = call("INVENTORY::_INVENTORY_GET_INVENTORY_ID_FROM_PED", "h->i32", partner)
 		Bag.root = buffer.create(16)
@@ -669,11 +692,11 @@ do
 		end
 		call("INVENTORY::_INVENTORY_GET_CHARACTER_ROOT_GUID", "i32,buf->", Bag.inv, Bag.root)
 		if going ~= nil and going.root == buffer.tostring(Bag.root) then
-			search = going
+			search = going -- already on it
 			return
 		end
 		if Bag.pocket ~= nil and is_pocket(read_row(Bag.pocket)) then
-			return
+			return -- where it was last time
 		end
 		Bag.pocket = nil
 		local inv = inventory(Bag.inv)
@@ -687,6 +710,8 @@ do
 		end
 	end
 
+	-- Goes on with it within this tick's budget. True when it is over.
+	-- Ahead of the first order, a little at a time: it takes seconds.
 	function Bag.early(dt: number, partner: string?)
 		Bag.wait = (Bag.wait or 3.0) - dt
 		if search ~= nil then
@@ -743,6 +768,7 @@ do
 		return search == nil
 	end
 
+	-- The bags your partner has on them.
 	function Bag.rows(): { any }
 		local pocket = if Bag.pocket ~= nil then read_row(Bag.pocket) else nil
 		local out: { any } = {}
@@ -756,6 +782,7 @@ do
 		return out
 	end
 
+	-- How many of an item one bag takes; 0 for what is not loot. (1 is a bag, or a one-off.)
 	local most: { [number]: number } = {}
 	function Bag.most(item: number): number
 		if most[item] == nil then
@@ -770,6 +797,7 @@ do
 		return if type(n) == "number" then n else 0
 	end
 
+	-- The bag that has room, or whether your partner can take one more.
 	function Bag.room(partner: string, item: number, n: number, share: number?): (any, boolean)
 		local each = Bag.most(item)
 		if each == 0 or Bag.pocket == nil then
@@ -807,7 +835,7 @@ do
 		local r = buffer.create(0x60)
 		buffer.writeu32(r, 0x00, (base + REQUEST) % 4294967296)
 		buffer.writeu32(r, 0x04, (base + REQUEST) // 4294967296)
-		buffer.writeu32(r, 0x08, 0xBC9403C8)
+		buffer.writeu32(r, 0x08, 0xBC9403C8) -- the reason
 		buffer.writeu32(r, 0x24, item)
 		buffer.writei32(r, 0x28, n)
 		buffer.copy(r, 0x2C, into, 0, 16)
@@ -825,6 +853,7 @@ do
 		return buffer.readi32(inv, 0), id
 	end
 
+	-- Takes one more bag, a step at a time: "wait", "done" or "failed".
 	function Bag.take(j: any, me: string): string
 		local b = j.bag
 		b.age += CONFIG.tick_s
@@ -833,7 +862,7 @@ do
 			if p == nil or m == nil then
 				return "failed"
 			end
-			local d = math.sqrt((m.x - p.x) ^ 2 + (m.y - p.y) ^ 2)
+			local d = math.sqrt((m.x - p.x) ^ 2 + (m.y - p.y) ^ 2) -- towards you, where there is no wall
 			local k = if d > 1.6 then 0.9 / d else -0.9 / math.max(d, 0.1)
 			b.at = { x = p.x + (m.x - p.x) * k, y = p.y + (m.y - p.y) * k, z = p.z }
 			b.had = carried(j.partner)
@@ -889,6 +918,7 @@ do
 		return if b.age > 5.0 then "failed" else "wait"
 	end
 
+	-- A bag that could not be taken does not stay in the world.
 	function Bag.drop(j: any)
 		local b = j.bag
 		j.bag = nil
@@ -903,25 +933,34 @@ do
 	end
 end
 
+-- Boot --------------------------------------------------------------------------------
+--
+-- Your partner puts the bags they carry in the car's boot and comes back. The game's own storage
+-- task does the walk to the boot, the lid or door and the gesture. It moves no row by itself, and hands
+-- the bag back to your partner at its end while the row is still theirs: so the row is moved here, at
+-- the instant the bag is laid down, which is watched every tick. No memory is read. A bag counts as
+-- stored only once its row, with all its loot, is seen in the car.
+--
+-- Uses from the mod: CONFIG.reissue_s, log, call, valid, alive, position, distance, apart, car_of, cars_near.
 
 local Boot: any = {
-	reach_m = 80.0,
-	used = {} :: { string },
-	foot_m = 15.0,
+	reach_m = 80.0,         -- partner to car, at most
+	used = {} :: { string }, -- cars one of you two sat in, the latest first
+	foot_m = 15.0,          -- beyond this, only a task that never takes a vehicle
 	near_m = 2.5,           -- from here the game's task does the rest
 	walk_s = 60.0, still_s = 5.0,
-	put_s = 25.0,
-	settle_s = 3.0,
-	lay_s = 1.5,
+	put_s = 25.0,           -- one bag, lid included
+	settle_s = 3.0,         -- for a moved row to show in the car
+	lay_s = 1.5,            -- gestures with the boot open, at least, before a task that ended counts as done
 	by_hand = false,        -- without the game's gesture when its task will not start; not tried in the game
 }
 do
 	local BAG_ITEM, POCKET_ITEM = 0x0F8B3AA4, 0xADD53A2D
 	local POCKET_SLOT, BAG_SLOTS, LOOT_SLOT = 0x5E21B84F, { 0x2A0DE6F6, 0x42ED18B0 }, 0xE2F17C38
 	local STORAGE_SLOT = 0x23C538BE -- the boot, under a vehicle's root
-	local HELD_SLOT = 0x1D2757A5
+	local HELD_SLOT = 0x1D2757A5    -- what is in hand; the game leaves it out of its count
 	local LID = 5                   -- the boot's door number, wherever the boot is
-	local TASKS = { 13, 330, 349 }
+	local TASKS = { 13, 330, 349 }  -- what the game runs during such an interaction
 
 	local function i32(n: number): number
 		return if n >= 2147483648 then n - 4294967296 else n
@@ -935,6 +974,7 @@ do
 		return buffer.tostring(a) == buffer.tostring(b)
 	end
 
+	-- Rows -------------------------------------------------------------------------------
 
 	local function root(inv: number): buffer
 		local id = buffer.create(16)
@@ -957,6 +997,7 @@ do
 		return { id = id, item = buffer.readu32(b, 0x10), slot = buffer.readu32(b, 0x24), n = buffer.readu32(b, 0x30) }
 	end
 
+	-- What a bag holds, as text to compare.
 	local function loot(inv: number, bag: buffer): string
 		local held: { [number]: number } = {}
 		for i = 0, math.min(count(inv, bag, LOOT_SLOT), 64) - 1 do
@@ -997,7 +1038,10 @@ do
 		return buffer.readi32(inv, 0), id
 	end
 
+	-- The storage row: under the row the car itself stands for, else in the car's own inventory. That is
+	-- the order in which the game looks.
 	Boot.bags, Boot.link_of = bags_of, link_of
+	-- From one character to the other: both inventories, the taker's pocket, a free place in it.
 	function Boot.way(giver: string, taker: string): (number?, number?, any, number?)
 		local from, to = (bags_of(giver)), (bags_of(taker))
 		local pocket = if to ~= nil then child(to, root(to), POCKET_SLOT, 0) else nil
@@ -1026,7 +1070,9 @@ do
 		return inv, child(inv, root(inv), STORAGE_SLOT, 0)
 	end
 
-	function Boot.look(car: string, item: number?): (any, string?)
+	-- The boot's storage as the game counts it: slots less one, less what is in it. `free` lists the
+	-- slots that take a bag, `rows` the bags already there.
+	function Boot.look(car: string, item: number?): (any, string?) -- free: the places for this kind of bag
 		if call("INVENTORY::_INVENTORY_CAN_VEHICLE_HAVE_INVENTORY", "h->b", car) ~= true then
 			return nil, "boot_none"
 		end
@@ -1035,6 +1081,7 @@ do
 			log("boot: the car has no storage row yet")
 			return nil, "boot_unknown"
 		end
+		-- The slots are listed under a key of the item's, not under the item.
 		local about = buffer.create(0x100)
 		if call("ITEMDATABASE::ITEMDATABASE_FILLOUT_ITEM_INFO", "u32,buf,i32->b", store.item, about, 0) ~= true then
 			log(string.format("boot: nothing known of storage %08X", store.item))
@@ -1068,12 +1115,14 @@ do
 		return s, nil
 	end
 
+	-- Where the boot is -------------------------------------------------------------------
 
 	local function lid(car: string): number
 		local r = call("VEHICLE::GET_VEHICLE_DOOR_ANGLE_RATIO", "h,i32->f32", car, LID)
 		return if type(r) == "number" then r else 0
 	end
 
+	-- 1 when the boot is at the front, -1 at the rear, and whether that was seen or only supposed.
 	function Boot.side(car: string): (number, boolean)
 		for _, name in { "boot", "boot_dummy", "door_boot" } do
 			for _, hash in { vise.joaat(name), tonumber(string.sub(vise.mm3_64(name), -8), 16) :: number } do
@@ -1092,6 +1141,7 @@ do
 		return -1, false
 	end
 
+	-- Just beyond the bumper on the boot's side.
 	local function stand(car: string): (any, string)
 		local side, seen = Boot.side(car)
 		local low, high = buffer.create(16), buffer.create(16)
@@ -1107,6 +1157,7 @@ do
 		return { x = x, y = y, z = z }, (if side > 0 then "front" else "rear") .. (if seen then "" else " (supposed)")
 	end
 
+	-- An open boot is never locked. Your partner opens nothing that is.
 	local function locked(car: string): boolean
 		if lid(car) > 0.1 then
 			return false
@@ -1120,6 +1171,7 @@ do
 		return false
 	end
 
+	-- Bags in the world -------------------------------------------------------------------
 
 	local function in_hand(ped: string): string?
 		local h = call("PED::_GET_FIRST_ENTITY_PED_IS_CARRYING", "h->h", ped)
@@ -1130,6 +1182,7 @@ do
 		return call("ENTITY::IS_ENTITY_ATTACHED_TO_ENTITY", "h,h->b", entity, to) == true
 	end
 
+	-- Within the car's own box, and not on the ground.
 	local function inside(car: string, entity: string): boolean
 		local p = position(entity)
 		if p == nil then
@@ -1148,6 +1201,8 @@ do
 		call("INVENTORY::_SET_ITEM_FOR_ENTITY", "i32,h,buf->", inv, entity, id)
 	end
 
+	-- The item the ped was marked with for the task goes back to what it was: the game may remove
+	-- the row an entity is marked with when that entity goes.
 	local function unmark(j: any)
 		local b = j.boot
 		if b.marked ~= nil then
@@ -1158,6 +1213,7 @@ do
 		end
 	end
 
+	-- The object of a bag whose row is safe in the car. It is untied first: the game may take the row along.
 	local function remove(bag: string)
 		link(bag, 0, buffer.create(16))
 		call("ENTITY::SET_ENTITY_AS_MISSION_ENTITY", "h,b,b->", bag, true, true)
@@ -1173,9 +1229,10 @@ do
 		return false
 	end
 
-	local watched: any = nil
-	local stray: any = nil
+	local watched: any = nil    -- the job whose bag is being stored
+	local stray: any = nil      -- a stored bag whose object must not stay on your partner
 
+	-- Where the row of the bag being stored is now: "car", "partner", "both", "none" or "changed".
 	local function whereabouts(j: any): (string, any, any)
 		local b = j.boot
 		local _, mine = bags_of(j.partner)
@@ -1189,6 +1246,7 @@ do
 		end
 		local new: any = nil
 		for _, row in store.rows do
+			-- In a car that is not yours the game adds an empty bag of its own (seen live): that is not this one.
 			if not b.before[buffer.tostring(row.id)] and (b.loot == "" or loot(store.inv, row.id) ~= "") then
 				new = row
 			end
@@ -1201,6 +1259,7 @@ do
 		return if loot(store.inv, new.id) == b.loot then "car" else "changed", store, new
 	end
 
+	-- Moves the row, with what is under it, as the game's own code does.
 	local function move_row(j: any, store: any): boolean
 		local b = j.boot
 		if store == nil or store.room < 1 then
@@ -1214,7 +1273,10 @@ do
 		return ok == true
 	end
 
+	-- The order ---------------------------------------------------------------------------
 
+	-- The cars that are yours to use: your last one, then by distance your partner's, any other you two sat
+	-- in, and those nearby whose last driver was one of you. A wreck is none of them.
 	local function no(name: string, h: string): boolean
 		return call("VEHICLE::" .. name, "h->b", h) == false
 	end
@@ -1234,12 +1296,15 @@ do
 		local me = call("PLAYER::PLAYER_PED_ID", "->h")
 		for _, h in cars_near(partner) do
 			local driver = call("VEHICLE::GET_LAST_PED_IN_VEHICLE_SEAT", "h,i32->h", h, -1)
+			-- After a load the game no longer knows who drove what; a parked car of the street needs a key, yours does not.
+			-- Nor does the traffic, part of which drives with nobody inside (seen live): its engine tells it.
 			if driver == partner or valid(driver) and driver == me
 				or not valid(driver) and no("GET_IS_VEHICLE_ENGINE_RUNNING", h) and no("IS_VEHICLE_STOLEN", h)
 					and no("_VEHICLE_IS_KEY_LOCKED", h) then
 				add(h)
 			end
 		end
+		-- Yours stays first, the others by how near they are.
 		local mine = if out[1] == call("PLAYER::GET_PLAYERS_LAST_VEHICLE", "->h") then out[1] else nil
 		table.sort(out, function(a, b)
 			if a == mine or b == mine then
@@ -1250,6 +1315,7 @@ do
 		return out
 	end
 
+	-- Remembers the cars you two sit in: the game only tells the last one of each.
 	function Boot.notice()
 		for _, ped in { call("PLAYER::PLAYER_PED_ID", "->h") or false, call("PLAYER::_GET_PARTNER_PED", "->h") or false } do
 			local car = if valid(ped) then car_of(ped :: string) else nil
@@ -1264,6 +1330,8 @@ do
 		end
 	end
 
+	-- Chooses the car. Nil when the order can go ahead, or what to say.
+	-- The car the bags can go to, with its inventory and how many bags; else why not.
 	local function choice(partner: string, target: string?): (string?, number, number, string?)
 		if car_of(partner) ~= nil then
 			return nil, 0, 0, "in_car"
@@ -1328,6 +1396,7 @@ do
 			b.side = side
 			log("boot: at the " .. side)
 		end
+		-- By any means is by car too: over 65 m they took one off a stranger. So on foot to the car first.
 		b.far = apart(j.partner, b.car) > Boot.foot_m
 		if b.far then
 			call("TASK::TASK_GO_TO_ENTITY", "h,h,i32,f32,f32->", j.partner, b.car, -1, Boot.foot_m - 6.0, 2.0)
@@ -1337,6 +1406,7 @@ do
 			if apart(j.partner, b.car) > 10.0 then 2.0 else 1.0, string.rep("\0", 16), false, 0, 0.0)
 	end
 
+	-- Called once the job is in place and the partner is deaf and unarmed.
 	function Boot.go(j: any)
 		call("TASK::CLEAR_PED_TASKS", "h,b,b->", j.partner, false, false)
 		j.age, j.boot.from, j.boot.still = 0.0, position(j.partner), 0.0
@@ -1367,6 +1437,7 @@ do
 			leave(j, "boot_locked")
 			return
 		end
+		-- The row this very bag stands for.
 		local inv, id = link_of(bag)
 		b.row = nil
 		for _, row in rows do
@@ -1401,12 +1472,12 @@ do
 		end
 		local was, held = link_of(j.partner)
 		b.marked = { inv = was, id = held }
-		link(j.partner, b.inv, b.row.id)
+		link(j.partner, b.inv, b.row.id) -- as the game does just before
 		local r = buffer.create(0x60)
-		buffer.writei32(r, 0x04, 3)
+		buffer.writei32(r, 0x04, 3)         -- put away
 		buffer.writestring(r, 0x10, b.car)
-		buffer.writei32(r, 0x34, 2)
-		buffer.writestring(r, 0x44, bag)
+		buffer.writei32(r, 0x34, 2)         -- the target is an entity
+		buffer.writestring(r, 0x44, bag)    -- what is put away
 		b.tries += 1
 		local ok = call("TASK::_TASK_VEHICLE_STORAGE_INTERACTION", "h,buf->b", j.partner, r)
 		log("boot: the game's storage task answers " .. tostring(ok))
@@ -1439,6 +1510,7 @@ do
 		put(j)
 	end
 
+	-- The row is in the car: the object stands for it there, and your partner for nothing any more.
 	local function confirm(j: any): string
 		local b = j.boot
 		local where, store, new = whereabouts(j)
@@ -1449,6 +1521,7 @@ do
 				link(b.bag, store.inv, new.id)
 				stray = { bag = b.bag, ped = j.partner, inv = store.inv, t = 0.0 }
 				if b.early and attached(b.bag, j.partner) then
+					-- The rest of the task shows nothing but the bag hanging there: it is cut short.
 					call("TASK::CLEAR_PED_TASKS", "h,b,b->", j.partner, false, false)
 					remove(b.bag)
 					stray.asked, b.quick = true, true
@@ -1458,6 +1531,7 @@ do
 		return where
 	end
 
+	-- The bag has just been laid down, or the task has just ended after it: once per bag.
 	local function laid(j: any, how: string)
 		local b = j.boot
 		log(string.format("boot: %s after %.2f s, lid at %.2f", how, b.t, lid(b.car)))
@@ -1484,6 +1558,8 @@ do
 			b.gesture += dt
 			b.laying += if ratio > 0.1 then dt else 0.0
 			b.rest = 0.0
+			-- The hand lets go well before the gesture ends: the bag, brought half a metre closer to the
+			-- car since the boot opened, no longer moves.
 			local p = if ratio > 0.1 then position(b.bag) else nil
 			if p ~= nil then
 				local d = apart(b.bag, b.car)
@@ -1493,6 +1569,8 @@ do
 				else
 					b.still_s += dt
 				end
+				-- In a car that is not yours the game takes the bag away as the hand lets go, about a metre further in,
+				-- and puts an empty one of its own there: it is stored just before that.
 				b.down = b.laying >= 1.0 and (b.still_s >= 0.12 and b.far - d >= 0.5 or b.street and b.far - d >= 0.6)
 			end
 		else
@@ -1513,6 +1591,8 @@ do
 		elseif b.refused then
 			no_start(j, "the task was refused")
 		elseif running and (b.down or b.laying >= Boot.lay_s and b.rest >= 0.1) and inside(b.car, b.bag) then
+			-- Seen live: the hand is done, the bag hangs in the boot for three seconds more, still tied
+			-- to them, then jumps back. It is stored now and not shown any more.
 			b.early = true
 			laid(j, if b.down then "the bag lies still in the boot," else "the gesture is over, the bag is in the boot,")
 		elseif b.busy and not running and b.laying >= Boot.lay_s then
@@ -1528,6 +1608,7 @@ do
 	local function watch_check(j: any, dt: number)
 		local b = j.boot
 		b.idle = if busy(j.partner) then 0.0 else b.idle + dt
+		-- the gesture is left to end, and the object to come back
 		local waits = b.idle < (if b.quick then 0.05 else 0.5) and b.t < 8.0
 		if b.back then
 			if not waits then
@@ -1550,11 +1631,13 @@ do
 				stored(j, b.new)
 			end
 		elseif confirm(j) ~= "car" and b.t >= Boot.settle_s then
+			-- "none", "both" and "changed" are left as they are: a second write could only make it worse.
 			log(string.format("boot: STOP, the row is: %s; it held [%s]", (whereabouts(j)), b.loot))
 			leave(j, "failed")
 		end
 	end
 
+	-- Every tick, on its own: the order's own steps are too far apart to see the bag being laid down.
 	function Boot.watch(dt: number)
 		if stray ~= nil then
 			stray.t += dt
@@ -1562,7 +1645,7 @@ do
 				stray = nil
 			elseif stray.asked == nil and attached(stray.bag, stray.ped) and not busy(stray.ped) then
 				local inv = link_of(stray.bag)
-				if inv == stray.inv or inv == 0 or inv == -1 then
+				if inv == stray.inv or inv == 0 or inv == -1 then -- else it was taken out again since
 					log("boot: the object came back to them; removed")
 					remove(stray.bag)
 					stray.asked, stray.t = true, 0.0
@@ -1576,7 +1659,7 @@ do
 			watched = nil
 			return
 		elseif not alive(j.boot.car) or not alive(j.partner) then
-			return
+			return -- Boot.step ends it
 		end
 		j.boot.t += dt
 		if j.stage == "boot_put" then
@@ -1595,6 +1678,7 @@ do
 		end
 	end)
 
+	-- True while the order goes on; false when your partner should come back, with what to say.
 	function Boot.step(j: any, _me: string, dt: number): (boolean, string?)
 		local b = j.boot
 		if not alive(b.car) then
@@ -1649,6 +1733,7 @@ do
 				if not (b.opened or b.hand) or lid(b.car) <= 0.05 then
 					b.shut = "done"
 				elseif not busy(j.partner) or j.age >= 3.0 then
+					-- The game's own gesture: false shuts, true opens.
 					local r = buffer.create(0x60)
 					buffer.writestring(r, 0x10, b.car)
 					buffer.writei32(r, 0x34, 2)
@@ -1665,7 +1750,7 @@ do
 				log("boot: the lid stayed open; shut without them")
 				call("VEHICLE::SET_VEHICLE_DOOR_SHUT", "h,i32,b->", b.car, LID, false)
 				b.shut, j.age = "done", 0.0
-			elseif j.age >= 0.8 then
+			elseif j.age >= 0.8 then -- the hand comes back
 				log(string.format("boot: over, %d of %d stored", b.stored, b.total))
 				return false, b.say
 			end
@@ -1673,6 +1758,7 @@ do
 		return true, nil
 	end
 
+	-- Another order, a mission or a reload came in between: a bag already in the boot keeps its loot.
 	function Boot.cancel(j: any)
 		local b = j.boot
 		if b == nil then
@@ -1688,6 +1774,7 @@ do
 		j.boot, watched = nil, nil
 	end
 
+	-- Why the wheel cannot offer the order now, nil when it can: the same answer as the order itself.
 	function Boot.holds(ped: string): boolean
 		local h = in_hand(ped)
 		local model = if h ~= nil then call("ENTITY::GET_ENTITY_MODEL", "h->u64", h) else nil
@@ -1702,6 +1789,7 @@ do
 		return car_of(ped) == car and call("VEHICLE::GET_PED_IN_VEHICLE_SEAT", "h,i32->h", car, -1) == ped
 	end
 
+	-- The car with a bag in its boot, or any when the partner carries one: yours, theirs or one you both used; never one somebody else is driving.
 	function Boot.loaded(me: string, partner: string, target: string?): (string?, string)
 		local cars = Boot.cars(partner)
 		local first: { any } = { car_of(me) or false, car_of(partner) or false, if target ~= nil
@@ -1740,8 +1828,10 @@ do
 	end
 end
 
+-- Sight lines: 17 is walls and objects, 64 is glass.
 local SOLID, GLASS, ANYTHING = 17, 64, 511
 
+-- What a line meets first: its object, if it is one, and where. Nil when nothing is in the way.
 local function meets(a: Point, b: Point, flags: number, ignore: string): (Point?, string?)
 	local id = call("SHAPETEST::START_EXPENSIVE_SYNCHRONOUS_SHAPE_TEST_LOS_PROBE", "v3,v3,i32,h,i32->i32",
 		a.x, a.y, a.z, b.x, b.y, b.z, flags, ignore, 4)
@@ -1754,14 +1844,19 @@ local function meets(a: Point, b: Point, flags: number, ignore: string): (Point?
 	return { x = buffer.readf32(at, 0), y = buffer.readf32(at, 4), z = buffer.readf32(at, 8) }, if valid(h) then h else nil
 end
 
+-- Looks the room over from above: first a coarse grid, to leave out the bare floor, then a finer one
+-- on the furniture, from several heights because of the shelves. True once done.
 local THROUGH_GLASS = 447
 local WALL_CASE = "A011D32F7160515E"
-local cases: { Point } = {}
+local cases: { Point } = {} -- the wall showcases seen in this room
 local LEVELS = { 1.0, 0.65, 0.35, 0.05, -0.25, -0.55 }
 
+-- Where one can walk from where you stand without opening anything: closed doors and walls stop it.
+-- What lies beyond is left alone, opening is up to you. True once done.
 local Walk: any = {}
 do
 local STEP = 0.4
+-- How much more cash you can carry. The game's name for this read is wrong: it gives the limit.
 function Walk.purse(): number
 	local most = call("INVENTORY::_INVENTORY_GET_ITEM_QUANTITY_IN_PATHSET", "i32,u32,u32->i64", -1073741822, LOOT_CASH, WALLET)
 	local now = wallet(0)
@@ -1771,10 +1866,12 @@ function Walk.purse(): number
 	return math.max(most - now, 0)
 end
 
+-- Your partner stands and waits. With no task at all, the game has them hold up the room again.
 function Walk.hold(partner: string, seconds: number)
 	call("TASK::TASK_STAND_STILL", "h,i32->", partner, math.floor(seconds * 1000))
 end
 
+-- Takes your partner off the door they guard. True when they had such a post.
 function Walk.unpost(partner: string): boolean
 	local posted = false
 	for _, kind in { true, false } do
@@ -1786,6 +1883,7 @@ function Walk.unpost(partner: string): boolean
 	return posted
 end
 
+-- Inside for good: the pavement before the window still belongs to the shop for the game's other answer.
 function Walk.indoors(scan: any, x: number, y: number, z: number): boolean
 	if scan.strict == nil then
 		scan.strict = call("INTERIOR::GET_INTERIOR_FROM_COLLISION", "v3->i32", scan.me.x, scan.me.y, scan.me.z) == scan.interior
@@ -1796,9 +1894,10 @@ function Walk.indoors(scan: any, x: number, y: number, z: number): boolean
 			or 0] == true
 end
 
+-- Walking from here to there leads into a room next to this one: it belongs to the place too. Not the one after.
 function Walk.next_room(scan: any, a: Point, b: Point): boolean
 	local id = call("INTERIOR::GET_INTERIOR_FROM_COLLISION", "v3->i32", b.x, b.y, scan.me.z)
-	if id == 0 then
+	if id == 0 then -- the seam between two rooms belongs to neither
 		id = call("INTERIOR::GET_INTERIOR_FROM_COLLISION", "v3->i32", 2 * b.x - a.x, 2 * b.y - a.y, scan.me.z)
 		if id ~= 0 and scan.joined[id or 0] then
 			return true
@@ -1813,11 +1912,14 @@ function Walk.next_room(scan: any, a: Point, b: Point): boolean
 	return true
 end
 
+-- On this floor, and not out in the street.
 function Walk.here(scan: any, at: Point): boolean
 	return scan.outdoors or math.abs(at.z - scan.me.z) <= 1.6 and Walk.indoors(scan, at.x, at.y, at.z)
 end
 
-local DOORS = 0x7C22880
+-- The doors nearby that are not locked: scan.doors, from the game's own list of them. Only read, never asked
+-- for: the door commands are not safe in numbers. A locked one is yours to open. True once done.
+local DOORS = 0x7C22880 -- u32 groups, u32 doors, -> groups of 16 marks and 16 (id, record)
 function Walk.doors(scan: any): boolean
 	local r = scan.registry
 	if r == nil then
@@ -1830,7 +1932,7 @@ function Walk.doors(scan: any): boolean
 	end
 	while in_time() do
 		if r.next < r.groups then
-			local n = math.min(15, r.groups - r.next)
+			local n = math.min(15, r.groups - r.next) -- a read is slow: as much at once as it can give
 			local b = mem(r.first + r.next * 0x110, n * 0x110)
 			r.next += n
 			for i = 0, if b ~= nil then n * 16 - 1 else -1 do
@@ -1876,6 +1978,7 @@ function Walk.doors(scan: any): boolean
 	return false
 end
 
+-- Whether this object is a door nearby that is not locked.
 function Walk.unlocked(scan: any, h: string): boolean
 	local free = scan.walk.free
 	if free[h] == nil then
@@ -1915,7 +2018,7 @@ function Walk.explore(scan: any, me: string): boolean
 				local hit, what = meets(a, b, 81, me)
 				if hit ~= nil and what ~= nil then
 					if w.free ~= nil and Walk.unlocked(scan, what) then
-						hit = meets(a, b, 81, what)
+						hit = meets(a, b, 81, what) -- on through the doorway
 					elseif w.free == nil then
 						w.shut[what] = w.shut[what] or {}
 						table.insert(w.shut[what], c)
@@ -1938,7 +2041,7 @@ function Walk.explore(scan: any, me: string): boolean
 	w.free = {}
 	for h, cells in w.shut do
 		for _, c in if Walk.unlocked(scan, h) then cells else {} do
-			table.insert(w.open, c)
+			table.insert(w.open, c) -- from here on once more, through the door this time
 		end
 	end
 	return w.open[w.next] == nil
@@ -1947,7 +2050,7 @@ end
 function Walk.open_to_you(scan: any, p: Point, me: string, slack: number): boolean
 	local w, at = scan.walk, scan.me
 	if w == nil then
-		return true
+		return true -- outside, or found without looking the room over
 	end
 	local ci, cj = math.floor((p.x - at.x) / STEP + 0.5), math.floor((p.y - at.y) / STEP + 0.5)
 	for ring = 0, 3 do
@@ -1979,6 +2082,8 @@ for _, model in Walk.bundles do
 	Walk.money[model] = true
 end
 
+-- Money that no ray can reach, such as what lies in an open till. One of each kind at most, so this
+-- is asked again whenever nothing is left to grab.
 function Walk.near_cash(scan: any): number
 	local at, n = scan.me, 0
 	for _, model in Walk.bundles do
@@ -2006,6 +2111,7 @@ function Walk.near_cash(scan: any): number
 	return n
 end
 
+-- Has the room scan go over the places where something was just taken. False when there are none.
 function Walk.look_again(j: any): boolean
 	local spots = j.spots
 	if spots == nil or #spots == 0 or j.scan.fine == nil or (j.scan.total or 0) == 0 or (j.again or 0) >= 12 then
@@ -2031,6 +2137,7 @@ function Walk.look_again(j: any): boolean
 	return true
 end
 
+-- Displays of the game that hold a jewel. Half of them are not marked as something to pick up.
 Walk.stands = {}
 for model in string.gmatch("01562FD6ACE829C9 01D9EE0A43F25CA1 084A601BAD8B21BA 0A72316A154ED3DC 0BFF230EA48D183A 0F9AD4AE26839A80 19B6868FF30B2A5C 1BA065CABD498193"
 	.. " 2035B2DB76704308 2D1AFEA141BA7EF0 2ED3EE33ED341BB8 360397FB34859800 38D594D67231B5E3 3C1D9EA137D0961E 3C9505901757566A 3CE38E8B9614E598"
@@ -2042,8 +2149,8 @@ for model in string.gmatch("01562FD6ACE829C9 01D9EE0A43F25CA1 084A601BAD8B21BA 0
 	Walk.stands[model] = true
 end
 Walk.safes = { ["5D0FC75B2979B549"] = true, ["DE55F231AC12BD35"] = true }
-Walk.stands["5D0FC75B2979B549"], Walk.stands["DE55F231AC12BD35"] = true, true
-Walk.stands["929462B02E2B6545"], Walk.stands["E9599BADF4685266"] = true, true
+Walk.stands["5D0FC75B2979B549"], Walk.stands["DE55F231AC12BD35"] = true, true -- safes: they tell how much a hand takes
+Walk.stands["929462B02E2B6545"], Walk.stands["E9599BADF4685266"] = true, true -- drawers of a bank
 for model in string.gmatch("700A7B9C80F38305 4353FAB406B0E1D1 8C79B0B35F15E532 D9FEE302A39AB326 0261DA415F196F70 56BABFAB013EDA9E E9B93D92C153ECB5 3599C138B724163D 53F5C08B01E85891 9DD354F039C69EC7 DDDCF9C971EFC8D6 43D7F2A355812703 33812FEADA58AB2F CBB396010E97BBD7 C02B1330023C3C80 2164FA1CD1A7F89E C53D71FB61815181 99B4D5245434442A 4622341466E1FC28 FD9524DB2F9E8205 4BE895B7477AA36D 016D1AEB8A3E48D9 D272163847A7E566 B70B0947AD626E7B 6617D8869E9FB710 DB571EC1D236377B 984F3DE9F93EE2CD 71074E6A719CBE05", "%x+") do
 	Walk.stands[model] = true
 end
@@ -2051,11 +2158,11 @@ Walk.drugs = {}
 for item in string.gmatch("E60D02F5 ED5FEE9F D298FD10 446B2FFD 8F9D8CFA B86E6A13 C4068DE5 1447376B 849EFA14 BEFB879F B09043FB 2344AD8C F7E34C21", "%x+") do
 	Walk.drugs[tonumber(item, 16) :: number] = true
 end
-Walk.stands["6E0051F4509277B7"] = true
+Walk.stands["6E0051F4509277B7"] = true -- the roll of money people drop, flat on the floor
 
 function Walk.whole(scan: any, me: string)
 	if not scan.explored then
-		return
+		return -- which rooms belong here is not known yet
 	end
 	local w = scan.whole
 	if w == nil then
@@ -2075,7 +2182,7 @@ function Walk.whole(scan: any, me: string)
 		w.read = scan_some(w)
 		return
 	elseif scan.seen == nil then
-		return
+		return -- the room itself first
 	end
 	for _ = 1, 12 do
 		local item = table.remove(w.found)
@@ -2099,7 +2206,7 @@ function Walk.whole(scan: any, me: string)
 				scan.upper = scan.upper or {}
 				table.insert(scan.upper, at)
 			end
-			return
+			return -- one of these at a time, reading takes a while
 		end
 		if Walk.desks[item.model] and Walk.here(scan, at) then
 			for turn = 0, 11 do
@@ -2131,7 +2238,7 @@ function Walk.whole(scan: any, me: string)
 			if h == nil then
 				w.lost += 1
 			elseif scan.seen[h] then
-				local other = (scan.by or {})[h]
+				local other = (scan.by or {})[h] -- also the one your partner is busy with
 				if other ~= nil then
 					other.slot, other.flags, other.index, other.known = item.slot, item.flags, item.index, true
 					w.known += 1
@@ -2254,6 +2361,7 @@ local function object_of(item: Loot): string?
 	if valid(h) then
 		return h
 	end
+	-- What lies in a case is not in that search, but a short line down to it finds it.
 	local me = player()
 	if me ~= nil then
 		local _, found = meets({ x = at.x, y = at.y, z = at.z + 0.15 }, { x = at.x, y = at.y, z = at.z - 0.01 }, ANYTHING, me)
@@ -2264,6 +2372,7 @@ local function object_of(item: Loot): string?
 	return nil
 end
 
+-- Where your partner looks from: their eyes, then a little to each side, then the chest.
 local function looks(partner: string, item: Loot): { Point }
 	local p = position(partner)
 	if p == nil then
@@ -2277,7 +2386,7 @@ local function looks(partner: string, item: Loot): { Point }
 		{ x = p.x + sx, y = p.y + sy, z = p.z + 0.65 },
 		{ x = p.x - sx, y = p.y - sy, z = p.z + 0.65 },
 		{ x = p.x, y = p.y, z = p.z + 0.3 },
-		{ x = p.x, y = p.y, z = math.max(p.z - 0.8, math.min(item.at.z + 0.12, p.z + 0.65)) },
+		{ x = p.x, y = p.y, z = math.max(p.z - 0.8, math.min(item.at.z + 0.12, p.z + 0.65)) }, -- bent down to it
 	}
 end
 
@@ -2285,6 +2394,8 @@ local function above(at: Point): Point
 	return { x = at.x, y = at.y, z = at.z + 0.03 }
 end
 
+-- A wall showcase has an unseen wall just behind its glass, there even once the glass is broken. What
+-- lies in one is told by the showcase around it.
 local function displayed(partner: string, item: Loot): boolean
 	if (item :: any).niche then
 		return true
@@ -2310,6 +2421,8 @@ local function displayed(partner: string, item: Loot): boolean
 	return item.shown == true
 end
 
+-- The same unseen wall, told by the shelf: jewels with room above them and in front of them, and the wall
+-- is part of the building. In a drawer there is no room above; the door of a safe is an object.
 function Walk.by_case(item: Loot): boolean
 	for _, c in cases do
 		if item.what == "jewels" and (c.x - item.at.x) ^ 2 + (c.y - item.at.y) ^ 2 < 2.7 ^ 2 then
@@ -2338,6 +2451,9 @@ function Walk.on_shelf(partner: string, item: Loot): boolean
 	return top == nil
 end
 
+-- From where it can be seen with nothing solid in the way. A case has a wooden side: what your partner
+-- cannot see from where they stand may show from another side they can see. A closed safe or till
+-- hides it from everywhere.
 local function opening(partner: string, item: Loot): Point?
 	local to = above(item.at)
 	local eyes = looks(partner, item)
@@ -2362,7 +2478,10 @@ local function opening(partner: string, item: Loot): Point?
 	return if displayed(partner, item) or Walk.on_shelf(partner, item) then eyes[1] else nil
 end
 
+-- Shut in on every side, whoever looks: a drawer, a safe, a till. Asked before walking there.
 
+-- Where to stand for it: on the floor one can walk to, closest to your partner, with a clear view of it
+-- standing or bent down.
 function Walk.beside(partner: string, item: Loot): Point?
 	local p, w, me = position(partner), Walk.now and Walk.now.walk, Walk.now and Walk.now.me
 	if p == nil or w == nil then
@@ -2370,6 +2489,7 @@ function Walk.beside(partner: string, item: Loot): Point?
 	end
 	local spots = {}
 	local you = if player() ~= nil then position(player() :: string) else nil
+	-- Behind a counter the floor is not known: what lies straight ahead, close by, can be walked to all the same.
 	local function straight(x: number, y: number): boolean
 		if (x - p.x) ^ 2 + (y - p.y) ^ 2 > 2.5 ^ 2 then
 			return false
@@ -2403,16 +2523,18 @@ function Walk.beside(partner: string, item: Loot): Point?
 	local over = { x = to.x, y = to.y, z = to.z + 0.5 }
 	local open_above = sees(over.x, over.y, over.z, to);
 	(item :: any).across = false
+	-- Going round a counter takes longer than leaning over it: first the spots with nothing between them and your partner.
 	local this, other = {}, {}
 	for _, s in spots do
 		table.insert(if meets({ x = p.x, y = p.y, z = p.z - 0.35 }, { x = s.x, y = s.y, z = p.z - 0.35 }, SOLID,
 			partner) == nil then this else other, s)
 	end
+	-- One can see under a counter on legs, and its floor counts as floor: nobody stands there.
 	local function stands(s: Point): boolean
 		if Walk.known(Walk.noway, s, 0.5) then
 			return false
 		end
-		for i = 0, 4 do
+		for i = 0, 4 do -- as wide as they are, or the gap between two showcases would do
 			local x = s.x + (if i == 0 then 0.0 else 0.25 * math.cos(i * math.pi / 2))
 			local y = s.y + (if i == 0 then 0.0 else 0.25 * math.sin(i * math.pi / 2))
 			if meets({ x = x, y = y, z = p.z + 0.6 }, { x = x, y = y, z = p.z - 0.6 }, SOLID, partner) ~= nil then
@@ -2433,10 +2555,12 @@ function Walk.beside(partner: string, item: Loot): Point?
 			end
 		end
 	end
-	(item :: any).across = true
+	(item :: any).across = true -- no spot known: the game would pick the side by itself, so it comes last
 	return nil
 end
 
+-- A niche in a wall is closed on every side by the building, with an unseen wall behind its glass. Glass right
+-- in front of the jewel, and no object between the two: that is a showcase. A safe has a door, a drawer a front.
 Walk.noway, Walk.nohop = {}, {} -- places the game had no way to, counters your partner did not get over: this order's
 function Walk.known(list: any, at: Point, within: number): boolean
 	for _, b in list do
@@ -2456,7 +2580,7 @@ function Walk.behind_glass(partner: string, item: any): boolean
 	item.niche = false
 	for _, c in Walk.niches do
 		if (c.x - item.at.x) ^ 2 + (c.y - item.at.y) ^ 2 < 0.4 ^ 2 and math.abs(c.z - item.at.z) < 0.3 then
-			item.niche, item.front = true, c.front
+			item.niche, item.front = true, c.front -- its glass may be gone by now
 			return true
 		end
 	end
@@ -2484,6 +2608,7 @@ function Walk.behind_glass(partner: string, item: any): boolean
 	return false
 end
 
+-- Before the glass, on the floor one can walk to.
 function Walk.before(item: any): Point?
 	local w, me = Walk.now and Walk.now.walk, Walk.now and Walk.now.me
 	if w == nil or item.front == nil then
@@ -2506,7 +2631,7 @@ end
 
 local function shut_in(partner: string, item: Loot, there: boolean?): boolean
 	if (item :: any).desk ~= nil then
-		return false
+		return false -- its drawer is open, and they stand before it
 	end
 	(item :: any).lid = nil
 	if displayed(partner, item) then
@@ -2521,11 +2646,11 @@ local function shut_in(partner: string, item: Loot, there: boolean?): boolean
 			local from = { x = to.x + 0.7 * math.cos(a), y = to.y + 0.7 * math.sin(a), z = to.z + up }
 			local hit, object = meets(from, to, SOLID, partner)
 			free[turn] = hit == nil or distance(hit, item.at) <= close or is_model(object, item.model)
-				or close == 0.0 and is_model(object, "266FDB192C01251E")
+				or close == 0.0 and is_model(object, "266FDB192C01251E") -- a machine that counts money is open in front
 			found = found or free[turn]
 		end
 		if found then
-			item.stand = if there then nil else Walk.beside(partner, item)
+			item.stand = if there then nil else Walk.beside(partner, item) -- already at the case: no spot to choose
 			return false
 		end
 	end
@@ -2539,6 +2664,7 @@ local function shut_in(partner: string, item: Loot, there: boolean?): boolean
 		end
 	end
 	if hit == nil or distance(hit, item.at) <= 0.06 or is_model(object, item.model) then
+		-- open from above only: without a spot the game went round the counter
 		item.stand = if there then nil else Walk.beside(partner, item)
 		return false
 	elseif Walk.behind_glass(partner, item) then
@@ -2550,6 +2676,7 @@ end
 
 Walk.broken, Walk.stubborn = {}, {}
 
+-- The glass in the way, if any.
 local function pane(partner: string, item: Loot): (Point?, string?)
 	for _, from in looks(partner, item) do
 		local hit, glass = meets(from, above(item.at), GLASS, partner)
@@ -2562,7 +2689,7 @@ local function pane(partner: string, item: Loot): (Point?, string?)
 		local hit, glass = meets({ x = top.x, y = top.y, z = top.z + 0.5 }, top, GLASS, partner)
 		for _, b in Walk.broken do
 			if hit ~= nil and (b.x - hit.x) ^ 2 + (b.y - hit.y) ^ 2 < 0.35 ^ 2 and math.abs(b.z - hit.z) < 0.3 then
-				return nil, nil
+				return nil, nil -- what is left of a pane already broken
 			end
 		end
 		if hit ~= nil and glass ~= nil then
@@ -2588,14 +2715,18 @@ local function in_reach(partner: string, item: Loot): boolean
 	return opening(partner, item) ~= nil
 end
 
+-- What a pickup is, once: asking gives it a handle.
+-- A place can give a display something else than its model usually holds: one jewel tray in thirty is worth more.
+-- Seen in play: a tray gives you one thing, that one when there is one. Tables of the game with one thing in them.
 Walk.special = {}
 
+-- What this place gives it, or nothing; and whether the game has yet to draw it.
 function Walk.held_here(item: Loot): (number?, boolean?)
 	local base = image_base()
 	if base == nil or (item.h ~= nil and not (item :: any).known) then
 		return nil
 	end
-	local kind = base + 0xABBF3B0 + 4 * 0x238
+	local kind = base + 0xABBF3B0 + 4 * 0x238 -- objects
 	local words, column = u32_at(kind + 0x14), mem(kind + 0x59, 1)
 	local index, stores = u64_at(kind + 0x20), u64_at(kind + 0x30)
 	if words == nil or words == 0 or words > 4096 or column == nil or buffer.readu8(column, 0) == 0xFF or index == nil
@@ -2630,6 +2761,7 @@ local function item_of(item: Loot): number
 	return item.item :: number
 end
 
+-- Asks the game to remove a pickup from the world; whether it did is checked a moment later.
 local function remove_pickup(item: Loot, native: string)
 	local h = object_of(item)
 	if h == nil then
@@ -2640,12 +2772,22 @@ local function remove_pickup(item: Loot, native: string)
 	call(native, "buf->", buffer.fromstring(h))
 end
 
+-- Voices --------------------------------------------------------------------------------
+--
+-- Your partner answers an order with one of the game's general lines. The lines have no list of
+-- names, so each answer tries a few likely ones: the game says no, silently, to what a voice does
+-- not have. The last ones of ANSWER are known to work. Dialogue written for a scene is refused.
 
+-- Orders --------------------------------------------------------------------------------
 
 local job: Job? = nil
 
+-- Leaves the partner to the game again.
+-- While looting, your partner does not react to what happens around: in a robbery the game keeps
+-- them pointing a gun at people, and that comes before a walk.
 local deaf: string? = nil
 
+-- The weapon is put away to take things, and comes back for a blow and at the end.
 local weapon: number? = nil
 local function held(ped: string): number
 	local b = buffer.create(16)
@@ -2665,6 +2807,7 @@ local function set_armed(ped: string, armed: boolean)
 	end
 end
 
+-- As the game does for you: a gun held in one hand stays there while the other takes; a bigger one is put away.
 local function free_hand(ped: string)
 	local now = held(ped)
 	local gun = if now ~= 0 and now ~= call("WEAPON::_GET_DEFAULT_UNARMED_WEAPON_HASH", "h->u32", ped) then now else weapon
@@ -2685,6 +2828,13 @@ local function set_deaf(ped: string?)
 	deaf = ped
 end
 
+-- A second car ------------------------------------------------------------------------------
+--
+-- "Take a car, follow me": the car you aim at or look at, or else a parked, empty one near you.
+-- The game only lets YOU force a car: a partner pulls the handle once and gives up. With the lock pick in your
+-- hands and no police on you, they get your permission for that one door and pick it. Otherwise, or if that is
+-- refused, they strike the car with the game's own blow, the window breaks, the door opens, and they start it with the wires.
+-- What stays out of their reach is refused before the walk, with the reason.
 
 local Steal: any = require("partner_cars")({ CONFIG = CONFIG, words = words, log = log, call = call, say = say, valid = valid,
 	alive = alive, position = position, distance = distance, apart = apart, player = player, partner_ped = partner_ped,
@@ -2693,14 +2843,14 @@ local Steal: any = require("partner_cars")({ CONFIG = CONFIG, words = words, log
 
 local Bring: any = {
 	mine = {}, most = 8, clock = 0.0,
-	door_m = 12.0,
+	door_m = 12.0,          -- from here they go for the door
 	walk_s = 180.0, start_s = 12.0, drive_s = 300.0,
-	speed = 25.0,
-	flags = 0x104003,
+	speed = 25.0,           -- m/s
+	flags = 0x104003,       -- as the game drives by default, without waiting at red lights
 	slow_m = 22.0, gap_m = 6.0,
-	wait_m = 40.0,
+	wait_m = 40.0,          -- stopped this close: the road goes no nearer
 	phone_s = 8.0,
-	ready_s = 600.0, gone_m = 200.0,
+	ready_s = 600.0, gone_m = 200.0, -- they wait for you this long, and this near
 }
 
 local function finish(message: string?, clear: boolean)
@@ -2767,6 +2917,7 @@ local function in_story(): boolean
 		or call("ANIMSCENE::_IS_CUTSCENE_PLAYING", "->b") == true
 end
 
+-- The weapon in your partner's hand.
 local function weapon_of(ped: string): number?
 	local out = buffer.create(16)
 	if call("WEAPON::GET_CURRENT_PED_WEAPON", "h,buf,i32,b->b", ped, out, 0, false) == nil then
@@ -2776,11 +2927,12 @@ local function weapon_of(ped: string): number?
 	return if w ~= 0 then w else nil
 end
 
+-- Scooter Bros drivers (the game's two models).
 local COURIERS: { [string]: boolean } = {
 	[string.upper(string.sub(vise.mm3_64("s_f_x_aa_scooterbros_00"), 3))] = true,
 	[string.upper(string.sub(vise.mm3_64("s_m_x_aa_scooterbros_00"), 3))] = true,
 }
-local couriers: { [string]: boolean } = {}
+local couriers: { [string]: boolean } = {} -- cars a courier has driven, for this order
 local models_logged = 0
 
 local function is_courier(ped: any): boolean
@@ -2795,6 +2947,7 @@ local function is_courier(ped: any): boolean
 	return COURIERS[hex] == true
 end
 
+-- A car a courier brought and left. You order, choose and pay in the game's own app.
 local function delivered(me: string, partner: string): string?
 	local mine = car_of(me)
 	for _, car in cars_near(me) do
@@ -2814,6 +2967,12 @@ end
 
 Bring.delivered = delivered
 
+-- Your car, brought to you ------------------------------------------------------------------
+--
+-- "Bring my car": your partner goes to a car of yours, parks it by you, leaves the engine running and moves over to the
+-- passenger's seat, so you take the wheel. With no car of yours around, it has to come from Scooter Bros: your partner
+-- takes out the phone and orders it with one of your credits (partner_delivery.luau). Without Premium or a credit left
+-- nothing is ordered: order it yourself in the app, and your partner fetches it all the same.
 
 do
 Order.setup({ call = call, log = log })
@@ -2831,6 +2990,7 @@ local function to(j: any, stage: string)
 	s.stage, s.age, s.since, s.still, s.tried = stage, 0.0, 0.0, 0.0, 0
 end
 
+-- The cars you have driven, the latest first. The game tells of the last one only, and counts your taxis too.
 function Bring.note(dt: number)
 	Bring.clock += dt
 	local me = if Bring.clock >= 0.5 then player() else nil
@@ -2857,6 +3017,7 @@ function Bring.keep(car: string)
 	Bring.mine[Bring.most + 1] = nil
 end
 
+-- A car of yours within reach: one that is not stolen first.
 function Bring.own(me: string, partner: string, yours: boolean?): string?
 	local last = call("PLAYER::GET_PLAYERS_LAST_VEHICLE", "->h")
 	local all = table.clone(Bring.mine)
@@ -2874,17 +3035,18 @@ function Bring.own(me: string, partner: string, yours: boolean?): string?
 	end
 	local new = Bring.delivered(me, partner)
 	if new ~= nil then
-		Bring.keep(new)
+		Bring.keep(new) -- you ordered it
 	end
 	return new or (if yours then nil else stolen)
 end
 
-local function stay(j: any)
+local function stay(j: any) -- with no task at all, the game has a partner get out at once
 	j.bring.since = 0.0
 	call("TASK::TASK_STAND_STILL", "h,i32->", j.partner, 12000)
 end
 
 local function brake(j: any)
+	-- The car is stopped, not its driver: a driver's braking ends by itself, and with no task they got out (seen live).
 	call("VEHICLE::BRING_VEHICLE_TO_HALT", "h,f32,i32,b,b->", j.bring.car, 4.0, 2, false, false)
 	stay(j)
 end
@@ -2896,7 +3058,7 @@ local function walk(j: any)
 		call("TASK::TASK_GO_TO_ENTITY", "h,h,i32,f32,f32->", p, s.car, -1, 4.0, 3.0)
 		return
 	end
-	if call("VEHICLE::GET_VEHICLE_DOOR_LOCK_STATUS", "h->i32", s.car) == 2 then
+	if call("VEHICLE::GET_VEHICLE_DOOR_LOCK_STATUS", "h->i32", s.car) == 2 then -- your car: you gave them the key
 		log("my car: unlocked for your partner")
 		call("VEHICLE::SET_VEHICLE_DOORS_LOCKED", "h,i32->", s.car, 1)
 		call("VEHICLE::_SET_VEHICLE_NEEDS_KEYS", "h,b->", s.car, false)
@@ -2908,6 +3070,8 @@ local function drive(j: any, me: string)
 	local s, at = j.bring, position(me)
 	if at ~= nil then
 		s.since, s.goal, s.slow = 0.0, at, false
+		-- By the roads a car facing away never turns round: it left until your partner was gone (seen live). This one turns
+		-- on the spot and takes the shortest way. The roads are only for when it is stuck.
 		if s.tried % 2 == 0 then
 			call("TASK::TASK_VEHICLE_GOTO_NAVMESH", "h,h,v3,f32,u32,f32->", j.partner, s.car, at.x, at.y, at.z, Bring.speed,
 				Bring.flags, 5.0)
@@ -2928,6 +3092,7 @@ local function phone_state(p: string): any
 	return call("MOBILE::_GET_MOBILE_PHONE_STATE_FOR_PED", "h->i32", p)
 end
 
+-- As VISE does it for you: only with free hands, and nothing else than the gesture.
 local function phone_out(j: any)
 	local p = j.partner
 	local model = call("MOBILE::_GET_MOBILE_PHONE_MODEL_FOR_PED", "h->u64", p)
@@ -2950,6 +3115,7 @@ local function phone_away(j: any)
 	j.bring.phone = nil
 end
 
+-- `ring`: ordered on the phone whatever stands around.
 function Bring.begin(j: any, me: string, ring: boolean?): string?
 	local now, mine = car_of(j.partner), car_of(me)
 	if now ~= nil and not drives(j.partner, now) and (tonumber(call("ENTITY::GET_ENTITY_SPEED", "h->f32", now)) or 0.0) > 1.0 then
@@ -2998,6 +3164,7 @@ function Bring.cancel(j: any)
 	j.bring = nil
 end
 
+-- False when the order is over, with what to say and whether their task is dropped.
 function Bring.step(j: any, me: string, dt: number): (boolean, string?, boolean?)
 	local s, p = j.bring, j.partner
 	s.age += dt
@@ -3006,20 +3173,20 @@ function Bring.step(j: any, me: string, dt: number): (boolean, string?, boolean?
 		if s.phone and s.age >= Bring.phone_s and (Order.ready or Order.failed() or s.age > 40.0) then
 			local why = Order.send(me, p)
 			if why == "no record of your car, or impounded" and not s.again then
-				s.again = true
+				s.again = true -- the game may have moved its records: looked up once more
 				Order.look()
 				return true
 			end
 			s.sent = if why == nil then s.age else nil
 			s.refused = why
 			if why == "your car is near" and Order.near ~= nil then
-				Bring.keep(Order.near)
+				Bring.keep(Order.near) -- forgotten since the game was loaded
 			end
 			phone_away(j)
 		end
 		local a = if s.sent ~= nil then Order.account() else nil
 		if a ~= nil and a.busy then
-			return true
+			return true -- the car is on its way
 		elseif s.age > CONFIG.delivery_timeout_s or s.sent ~= nil and s.age > s.sent + 60.0 then
 			return false, "no_delivery", false
 		elseif s.since >= CONFIG.delivery_scan_s then
@@ -3070,7 +3237,7 @@ function Bring.step(j: any, me: string, dt: number): (boolean, string?, boolean?
 			to(j, "enter")
 			walk(j)
 			return true
-		elseif s.stage == "over" then
+		elseif s.stage == "over" then -- between the two seats, or put out by the move: then round to the other door
 			if s.age > 2.5 then
 				log("my car: out, round to the other door")
 				s.round, s.asked, s.since = true, nil, math.huge
@@ -3078,7 +3245,7 @@ function Bring.step(j: any, me: string, dt: number): (boolean, string?, boolean?
 			return true
 		elseif s.stage ~= "ready" or s.tried >= 2 then
 			log("my car: got out, " .. s.stage)
-			return false, nil, false
+			return false, nil, false -- you or the game gave another order
 		end
 		s.tried += 1
 		s.round, s.asked = true, nil
@@ -3109,7 +3276,7 @@ function Bring.step(j: any, me: string, dt: number): (boolean, string?, boolean?
 		if d <= Bring.gap_m + v * 0.5 or d <= Bring.wait_m and s.still >= 3.0 and (s.moved or s.age > 8.0) then
 			to(j, "park")
 			brake(j)
-		elseif s.age > Bring.drive_s or s.still >= 8.0 and s.tried >= 8 then
+		elseif s.age > Bring.drive_s or s.still >= 8.0 and s.tried >= 8 then -- a red light takes a minute
 			return false, "bring_stuck", true
 		elseif s.still >= 8.0 or Talk.home.circling(s, d) then
 			s.tried += 1
@@ -3155,13 +3322,13 @@ function Bring.step(j: any, me: string, dt: number): (boolean, string?, boolean?
 			s.tried += 1
 			if s.tried <= 2 then
 				call("TASK::TASK_SHUFFLE_TO_NEXT_VEHICLE_SEAT", "h,h,i32->", p, car, 0)
-			else
+			else -- cannot slide over: round the car
 				s.round, s.asked = true, nil
 				call("TASK::TASK_LEAVE_VEHICLE", "h,h,i32,h,u64,i32->", p, car, 0, string.rep("\0", 16), 0, 0)
 			end
 		end
 	elseif s.stage == "ready" then
-		if s.age > Bring.ready_s or apart(me, car) > Bring.gone_m then
+		if s.age > Bring.ready_s or apart(me, car) > Bring.gone_m then -- you left without it
 			return false, nil, false
 		elseif s.since > 9.0 then
 			stay(j)
@@ -3171,17 +3338,24 @@ function Bring.step(j: any, me: string, dt: number): (boolean, string?, boolean?
 end
 end
 
+-- Give -------------------------------------------------------------------------------
+-- Hands a bag or a shoulder weapon to the partner, or takes one back, with the game's own
+-- hand-over task. The wheel prefers the game's own choice when there is one.
+--   _HANDOVER_ITEM_TO_PED(giver, taker, kind)    1 bag, 2 weapon: gives the giver the task (type 2)
+--   _HAS_SOCIAL_INTERACTION_OPTION(giver, taker, kind), _IS_HANDOVER_POSSIBLE(giver, taker): reads
+-- The task hands over the shoulder weapon in the giver's hand; so the chosen one is drawn first.
+-- The game itself asks for one thing at a time, the weapon before the bag, and never gives YOU a weapon this way.
 local Give: any = {
-	most = 2,
-	near_m = 30.0,
+	most = 2,               -- bags, and shoulder weapons, for each of them
+	near_m = 30.0,          -- further than this: greyed
 	come_s = 10.0, ready_s = 4.0, act_s = 14.0, lost_s = 4.0,
 	by_hand = false,        -- without the game's gesture where the game has none (a second bag for you); not tried in the game
 	take_weapon = true,     -- probe 7 decides: false hides "take the weapon back" (the game's own choice still shows)
-	stopped = false,
+	stopped = false,        -- an item was in neither place once: nothing more until the script restarts
 }
 do
 	local NAMES: { [number]: string } = { [0x072B3FF4] = "JASON", [0xD058819F] = "LUCIA" }
-	local POINTS = { 0, 1, 10, 9 }
+	local POINTS = { 0, 1, 10, 9 } -- hands, then shoulders, in the order the game picks from
 
 	local LONG = 0x92D62A42 -- "longarm": the KIND of a weapon, every shoulder weapon has it; "sidearm" is FE6618C2
 
@@ -3193,7 +3367,7 @@ do
 				and not seen[buffer.tostring(id)] then
 				seen[buffer.tostring(id)] = true
 				local kind = call("WEAPON::_GET_WEAPONTYPE_OF_PED_WEAPON_GUID", "h,buf->i32", ped, id)
-				local hash = buffer.create(16)
+				local hash = buffer.create(16) -- the weapon itself, also the key of its name
 				if type(kind) == "number" and kind % 4294967296 == LONG
 					and call("WEAPON::GET_CURRENT_PED_WEAPON", "h,buf,i32,b->b", ped, hash, point, false) == true
 					and buffer.readu32(hash, 0) ~= 0 then
@@ -3212,6 +3386,7 @@ do
 		return rows
 	end
 
+	-- A bag counts whatever its kind: one of two bags handed over may get the other kind on its way (seen live).
 	local function amount(rows: { any }, item: number, kind: string): number
 		if kind == "bag" then
 			return #rows
@@ -3247,6 +3422,8 @@ do
 	end
 
 	local function offers(giver: string, taker: string, kind: string): boolean
+		-- The game says yes to one thing only: kind 3, else a weapon, else the bag. A yes to an earlier one hides
+		-- the bag's (seen live: "no" for the bag, and the bag was handed over all the same).
 		for _, n in if kind == "bag" then { 1, 2, 3 } else { 2 } do
 			if call("TASK::_HAS_SOCIAL_INTERACTION_OPTION", "h,h,i32->b", giver, taker, n) == true then
 				return true
@@ -3269,6 +3446,7 @@ do
 		return false
 	end
 
+	-- What the place can show now: each with why it cannot be done, if so.
 	function Give.list(me: string, pal: string): { any }
 		local out: { any } = {}
 		local why = refusal(me, pal)
@@ -3280,10 +3458,11 @@ do
 					local held = #things(to, kind)
 					local no = if held < Give.most then nil elseif back then "w_no_room" else "w_two_" .. kind
 					if no == nil and back and kind == "bag" and held > 0 and not Give.by_hand then
-						no = "w_your_bag"
+						no = "w_your_bag" -- the game gives you a bag only when you carry none
 					elseif no == nil and why == nil and not (back and (kind == "weapon" or held > 0))
 						and not offers(from, to, kind) and not (back and near_free(me, pal))
 							and not (kind == "bag" and long_in_hand(to)) then
+						-- the game refuses; only a shoulder weapon in the taker's hand can be helped: put away first
 						no = "w_not_now"
 					end
 					for i = 1, if kind == "bag" then 1 else #rows do
@@ -3314,10 +3493,12 @@ do
 		end
 	end
 
+	-- With a second bag in the right hand and a rifle in the left, the game's gesture plays without the bag and
+	-- waits for good. Drawing the rifle puts the bag in the other hand, and it is handed over (seen live, twice).
 	local function free_hand(r: any): boolean
 		local gun: any = nil
 		for _, w in weapons_of(r.giver) do
-			gun = if w.point >= 9 or gun == nil then w else gun
+			gun = if w.point >= 9 or gun == nil then w else gun -- one on the shoulder first
 		end
 		if gun == nil then
 			return false
@@ -3335,6 +3516,7 @@ do
 		return call("ENTITY::IS_ENTITY_ATTACHED_TO_ENTITY", "h,h->b", h, ped) == true
 	end
 
+	-- A bag that lies about goes back on the one who owns its row.
 	local function tidy(r: any, owner: string)
 		if in_world(r.object) and alive(owner) and not tied(r.object, r.giver) and not tied(r.object, r.taker) then
 			log("hand: the bag was loose; back on its owner")
@@ -3374,6 +3556,7 @@ do
 		return nil
 	end
 
+	-- "giver", "taker", "none" or "both": counted by kind of item, a row gets a new id on its way.
 	local function place(r: any): string
 		local gone = r.gave - amount(things(r.giver, r.kind), r.item, r.kind)
 		local come = amount(things(r.taker, r.kind), r.item, r.kind) - r.had
@@ -3400,6 +3583,7 @@ do
 		r.gave, r.had = amount(rows, r.item, r.kind), amount(things(r.taker, r.kind), r.item, r.kind)
 	end
 
+	-- The last resort: the row by the mod, then its object on the other's shoulder.
 	local function by_hand(r: any): boolean
 		return Talk.home.put_down(r, call)
 	end
@@ -3420,6 +3604,7 @@ do
 		to_stage(r, "act")
 	end
 
+	-- The game says no for "partner to you" even side by side (seen live): then the other way round tells that both are near and free.
 	local function possible(r: any): boolean
 		return call("TASK::_IS_HANDOVER_POSSIBLE", "h,h->b", r.giver, r.taker) == true
 			or r.back and call("TASK::_IS_HANDOVER_POSSIBLE", "h,h->b", r.taker, r.giver) == true
@@ -3494,6 +3679,8 @@ do
 					else 1.0)
 			end
 		elseif r.stage == "ready" then
+			-- A partner puts a drawn weapon away again after a second: hand it over the moment it is in hand
+			-- (seen live, with two bags too). That both are near and free was asked just before.
 			if ready(r) and (r.kind == "weapon" or r.freed ~= nil or possible(r)) then
 				act(r)
 			elseif r.t >= Give.ready_s then
@@ -3524,7 +3711,7 @@ do
 			elseif at == "giver" and r.back and r.kind == "bag" and not r.again and r.t >= 3.6 then
 				r.again = true
 				if not free_hand(r) then
-					by_hand(r)
+					by_hand(r) -- the gesture played and the bag stayed on the shoulder
 				end
 			elseif at == "giver" and r.t >= (if r.back and r.kind == "bag" then 9.0 else Give.act_s) then
 				if not (r.back and r.kind == "bag" and by_hand(r)) then
@@ -3623,7 +3810,7 @@ local function start(order: string, target: string?)
 		end
 		Walk.missed = {}
 		Walk.noway, Walk.nohop = {}, {}
-		Walk.broken = {}
+		Walk.broken = {} -- what an earlier order broke may be whole again, after another save
 		Bag.begin(partner)
 		j.stage = "scan"
 	elseif order == "back" then
@@ -3670,6 +3857,7 @@ local function start(order: string, target: string?)
 	Talk.order(order, j)
 end
 
+-- True when the loot can be taken now. Otherwise it is skipped, or a bag is fetched for it first.
 local function ready_for(j: Job, item: Loot): boolean
 	local what = item_of(item)
 	if what == LOOT_CASH then
@@ -3697,6 +3885,7 @@ local function ready_for(j: Job, item: Loot): boolean
 	return false
 end
 
+-- What was taken, on your screen, like your own loot.
 local gains: { any } = {}
 local NAMES: { [number]: string } = {}
 for name, all in { n_cash = "4D394EFD 0E75D177 FAEF2A6A 38AA25DF 20B875FC 700874C8 661B9048 B6FB86ED CD1039BD 0C464432 1E04E7AF",
@@ -3707,8 +3896,9 @@ for name, all in { n_cash = "4D394EFD 0E75D177 FAEF2A6A 38AA25DF 20B875FC 700874
 	end
 end
 
-local Gain: any = { taker = 3 }
+local Gain: any = { taker = 3 } -- whose head is shown: Lucia 2, Jason 3
 
+-- One line for each gesture, as for you, in the same feed; your partner's head tells who took it.
 local function gain(key: string, n: number, money: number?)
 	table.insert(gains, { key = key, money = money, n = n, age = 0.0 })
 end
@@ -3723,6 +3913,7 @@ function Gain.line(g: any): string
 		else "~BLIP_PICKER_JASON~")
 end
 
+-- Where the game keeps the price in force: one for each family, they change apart from each other.
 Gain.prices = { n_cash = 0x856BD98, n_drugs = 0x856BD9C, n_jewels = 0x856BDA0 }
 
 function Gain.money(n: number): string
@@ -3733,6 +3924,8 @@ function Gain.money(n: number): string
 	return if french then t .. "\u{00A0}$" else "$" .. t
 end
 
+-- What a piece of loot sells for now, as the game's own gain line counts it. The item list has several
+-- prices for each thing; the game keeps the one in force, and it can change as you go on in the story.
 function Gain.worth(item: number): number?
 	local base = tonumber(call("VISE::_GAME_IMAGE_BASE", "->u64"))
 	local function u32(p: number): number
@@ -3777,6 +3970,7 @@ function Gain.worth(item: number): number?
 	return nil
 end
 
+-- The game refuses a line while its display is hidden: tried again for a while.
 local function draw_gains(dt: number)
 	local g = gains[1]
 	if g == nil then
@@ -3789,7 +3983,7 @@ local function draw_gains(dt: number)
 			log(string.format("gain: shown after %.0f s", g.age))
 		end
 		table.remove(gains, 1)
-	elseif g.age > 60.0 then
+	elseif g.age > 60.0 then -- the cinematic camera hides it for long
 		log("gain: the game did not show " .. Gain.line(g))
 		table.remove(gains, 1)
 	end
@@ -3808,13 +4002,17 @@ function Walk.cash_there(j: any): boolean
 	return #(j.scan.tills or {}) > 0
 end
 
+-- Shut tills. Your partner opens them with the game's own gesture, from the cashier's side; safes and
+-- locked doors stay yours.
 Walk.tills = { ["4306C6398CC9A8B8"] = true, ["6A54FCE6354A2F0D"] = true, ["37EED4C419F3AB47"] = true, ["7BA37DEC1485C5B0"] = true,
 	["2F2FFA11161ED137"] = true }
 Walk.drawer = { point = 0xFCACFC25, sheet = 0x84F4A6E6, desk = 0xE1F0B6DD } -- the drawer's place on the till, and the gesture
 
+-- The drawers under the desks of a bank, and the bundles of marked bills in them.
 Walk.desks = { ["929462B02E2B6545"] = true, ["E9599BADF4685266"] = true }
 Walk.notes = { "BD2A16E130122F21", "CD618C56171950A2", "96CBFC2474941578" }
 
+-- The bundles of a desk: shut, they lie under it; open, the drawer has brought them out in front.
 function Walk.notes_of(j: any, till: any): ({ Loot }, boolean, boolean)
 	local free, shut, met, any_left = {}, false, {}, false
 	local fx, fy = call("ENTITY::GET_ENTITY_FORWARD_VECTOR", "h->v3", till.h)
@@ -3863,6 +4061,7 @@ function Walk.spot_till(scan: any, h: string, model: string, at: Point)
 	end
 end
 
+-- The bundles of a till: those one can take now, whether some are shut in, whether some were taken.
 function Walk.drawer_of(j: any, till: any): ({ Loot }, boolean, boolean)
 	if till.desk then
 		return Walk.notes_of(j, till)
@@ -3892,6 +4091,7 @@ function Walk.drawer_of(j: any, till: any): ({ Loot }, boolean, boolean)
 	return free, shut, gone
 end
 
+-- A bundle that cannot be reached: true when a shut till holds it.
 function Walk.in_till(j: any, item: Loot): boolean
 	if item_of(item) ~= LOOT_CASH then
 		return false
@@ -3910,6 +4110,7 @@ function Walk.in_till(j: any, item: Loot): boolean
 	return true
 end
 
+-- Where the cashier stands: behind the till, somewhere one can walk to from where you are.
 function Walk.cashier(j: any, till: any): Point?
 	local fx, fy = call("ENTITY::GET_ENTITY_FORWARD_VECTOR", "h->v3", till.h)
 	local w, me, p = j.scan.walk, j.scan.me, position(j.partner)
@@ -3947,6 +4148,7 @@ function Walk.emptied(j: any, till: any): boolean
 	return false
 end
 
+-- Sends your partner to the next shut till. False when there is none.
 function Walk.to_till(j: any): boolean
 	local tills = j.scan.tills or {}
 	while #tills > 0 do
@@ -3958,11 +4160,11 @@ function Walk.to_till(j: any): boolean
 					if j.scan.seen then
 						j.scan.seen[item.h] = true
 					end
-					table.insert(j.queue, item)
+					table.insert(j.queue, item) -- it is open already
 				end
 			end
 		elseif not shut and (gone or Walk.emptied(j, till)) then
-			looted[till.h] = true
+			looted[till.h] = true -- you emptied it, and the game shut it again
 		elseif Walk.purse() <= 0 and not till.desk then
 			j.purse = true
 		elseif call("ENTITY::DOES_ENTITY_EXIST", "h->b", till.h) == true then
@@ -3989,6 +4191,7 @@ function Walk.to_till(j: any): boolean
 	return false
 end
 
+-- Walks up to the till, opens it, waits for the drawer. True once done with it.
 function Walk.till_step(j: any): boolean
 	local till = j.till
 	if call("ENTITY::DOES_ENTITY_EXIST", "h->b", till.h) ~= true then
@@ -4019,11 +4222,11 @@ function Walk.till_step(j: any): boolean
 			buffer.writeu32(b, 0x08, if till.desk then Walk.drawer.desk else Walk.drawer.sheet)
 			buffer.writestring(b, 0x10, till.h)
 			buffer.writeu32(b, 0x30, Walk.drawer.point)
-			buffer.writei32(b, 0x34, 4)
+			buffer.writei32(b, 0x34, 4) -- the target is that point of the object
 			local fine = call("TASK::_TASK_ENTITY_INTERACTION", "h,buf->b", j.partner, b)
 			log(string.format("loot: opening till %s, %.1f m from it, %s, %.1f %.1f for %.1f %.1f, looking %.1f away", till.model,
 				off, tostring(fine), p.x, p.y, till.at.x, till.at.y, Walk.off(j.partner, p, till.at)))
-			looted[till.h] = true
+			looted[till.h] = true -- one try each
 			j.stage, j.age, j.peek = "drawer", 0.0, 1.0
 		elseif halted and not till.again then
 			till.again, till.near = true, nil
@@ -4040,7 +4243,7 @@ function Walk.till_step(j: any): boolean
 		return false
 	end
 	if j.age < j.peek then
-		return false
+		return false -- the hand is still on the drawer
 	end
 	local free, sliding = Walk.drawer_of(j, till)
 	if #free == 0 and till.tries < 3 and j.age < 2.0 and call("TASK::GET_IS_TASK_ACTIVE", "h,i32->b", j.partner, 330) ~= true then
@@ -4050,7 +4253,7 @@ function Walk.till_step(j: any): boolean
 	end
 	if (#free == 0 or till.desk and sliding) and j.age < 4.0 then
 		if j.peek >= 1.25 and j.peek < 1.5 then
-			Walk.hold(j.partner, 4.0)
+			Walk.hold(j.partner, 4.0) -- or the game has them walk away
 		end
 		j.peek = j.age + 0.25
 		return false
@@ -4070,8 +4273,9 @@ function Walk.till_step(j: any): boolean
 	end
 	if till.desk then
 		Walk.hold(j.partner, 4.0)
-		return true
+		return true -- these go into the bag, by the usual way
 	end
+	-- Straight on to the money, from where they stand: left without a task, the game has them step away.
 	local first = table.remove(j.queue, #j.queue - #free + 1)
 	if #free > 0 and first ~= nil then
 		if Walk.reach_for(j, first) then
@@ -4100,6 +4304,7 @@ function Walk.once_more(j: any, item: any, walk: boolean?): boolean
 	return true
 end
 
+-- A counter between your partner and the spot, low enough to get over: the game's own climb, as with your own button.
 function Walk.over(j: any, item: any): boolean
 	local p, to = position(j.partner), item.stand
 	if p == nil or to == nil or item.hopped or Walk.known(Walk.nohop, p, 1.2) then
@@ -4122,12 +4327,14 @@ function Walk.over(j: any, item: any): boolean
 	return true
 end
 
+-- How far your partner looks away from a place, in radians.
 function Walk.off(ped: string, p: Point, to: Point): number
-	local now = call("ENTITY::GET_ENTITY_HEADING", "h->f32", ped)
+	local now = call("ENTITY::GET_ENTITY_HEADING", "h->f32", ped) -- radians
 	local off = (if type(now) == "number" then now else 0.0) - math.atan2(-(to.x - p.x), to.y - p.y)
 	return math.abs((off + math.pi) % (2 * math.pi) - math.pi)
 end
 
+-- True once your partner has landed, or could not.
 function Walk.hopping(j: any): boolean
 	local hop, p = j.hop, position(j.partner)
 	if p == nil then
@@ -4138,7 +4345,7 @@ function Walk.hopping(j: any): boolean
 		if off < 0.5 then
 			hop.up, j.age = true, 0.0
 			call("TASK::TASK_CLIMB", "h,b->", j.partner, false)
-		elseif j.age > 1.5 and not hop.again then
+		elseif j.age > 1.5 and not hop.again then -- still busy with the last gesture: asked once more
 			hop.again = true
 			call("TASK::TASK_TURN_PED_TO_FACE_COORD", "h,v3,i32->", j.partner, hop.to.x, hop.to.y, p.z, 2500)
 		elseif j.age > 3.0 then
@@ -4164,6 +4371,7 @@ function Walk.hopping(j: any): boolean
 	return true
 end
 
+-- Jewels in or near a wall case got no place to stand, and the game then took the long way to them.
 function Walk.chosen(partner: string, item: any): boolean
 	local p = position(partner)
 	if item.stand ~= nil or item.what ~= "jewels" or p == nil or not displayed(partner, item) then
@@ -4174,7 +4382,7 @@ function Walk.chosen(partner: string, item: any): boolean
 	local s = item.stand
 	if s == nil or item.across or (s.x - p.x) ^ 2 + (s.y - p.y) ^ 2 > 2.5 ^ 2
 		or meets({ x = p.x, y = p.y, z = p.z - 0.35 }, { x = s.x, y = s.y, z = p.z - 0.35 }, SOLID, partner) ~= nil then
-		item.stand, item.across = nil, across
+		item.stand, item.across = nil, across -- only a short way with nothing on it: the game may know no way to the others
 	end
 	item.why = if item.stand == nil then "it, by a wall case" else nil
 	return false
@@ -4189,6 +4397,8 @@ function Walk.other_side(j: any, item: any, more: number): boolean
 	return true
 end
 
+-- The next jewel along the same counter: as many steps to the side as it lies from the last one. Behind a counter the
+-- floor is not known, and the game would send your partner round it for a jewel an arm and a half away.
 function Walk.sidestep(j: any, item: any): boolean
 	local p, last = position(j.partner), j.last
 	if item.stepped or p == nil or last == nil or item.what ~= "jewels" or math.abs(last.z - item.at.z) > 0.3 then
@@ -4222,6 +4432,7 @@ function Walk.sidestep(j: any, item: any): boolean
 	return false
 end
 
+-- Money is known long before the displays. Far away, it waits a moment for them: your partner starts with what is close.
 function Walk.money_waits(j: any): boolean
 	local p, near = position(j.partner), math.huge
 	if p == nil or not j.scan.inside or j.scan.swept or (j.scan.time or 0) >= 4.0 then
@@ -4239,6 +4450,7 @@ function Walk.money_waits(j: any): boolean
 	return near > 4.0
 end
 
+-- A shut till closer than everything else comes first. True when your partner is on the way to it.
 function Walk.till_near(j: any): boolean
 	local p, tills = position(j.partner), j.scan.tills or {}
 	if p == nil or #tills == 0 then
@@ -4256,6 +4468,7 @@ function Walk.till_near(j: any): boolean
 	return Walk.to_till(j)
 end
 
+-- The next thing to grab; when nothing is left, tells you the total and sends your partner back.
 function Walk.side(j: any, me: string): ((Loot) -> boolean)?
 	local you, they, now = position(me), position(j.partner), vise.time.clock()
 	if you == nil or they == nil then
@@ -4291,19 +4504,19 @@ local function next_loot(j: Job, me: string)
 	while #queue > 0 do
 		picks += 1
 		if vise.time.clock() - from > 0.003 or picks > 3 then
-			j.stage, j.age = "next", 0.0
+			j.stage, j.age = "next", 0.0 -- goes on at the next picture, or the game would stutter
 			return
 		end
 		local item = take_closest(queue, j.partner, j.last, Walk.side(j, me)) :: Loot
 		if not Walk.is_cash(item) and not Bag.search() then
 			table.insert(queue, item)
-			j.stage, j.age, j.held = "scan", 0.0, 0.0
+			j.stage, j.age, j.held = "scan", 0.0, 0.0 -- it needs a bag, and those are still being looked for
 			return
 		end
 		if same_object(j.scan.pool, item) then
 			local h = object_of(item)
 			if h ~= nil and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) == true then
-				mark_looted(item)
+				mark_looted(item) -- you emptied it meanwhile
 			elseif not Walk.here(j.scan, item.at) then
 				log(string.format("loot: %s is out of this room, at %.1f %.1f %.1f", item.model, item.at.x, item.at.y, item.at.z))
 			elseif (item :: any).desk == nil and not Walk.open_to_you(j.scan, item.at, me, if displayed(j.partner, item)
@@ -4317,7 +4530,7 @@ local function next_loot(j: Job, me: string)
 				end
 			elseif not Walk.sidestep(j, item) and not Walk.chosen(j.partner, item) and Walk.other_side(j, item, #queue) then
 				j.across = j.across or {}
-				table.insert(j.across, item)
+				table.insert(j.across, item) -- all of that side in one go, once this one is done
 			elseif ready_for(j, item) then
 				j.loot, j.stage, j.age = item, "fetch", 0.0
 				j.last, j.closest, j.closer = item.at, math.huge, 0.0
@@ -4332,7 +4545,7 @@ local function next_loot(j: Job, me: string)
 				Gain.taker = if call("PED::IS_PED_MALE", "h->b", j.partner) == true then 3 else 2
 				if not j.freed then
 					j.freed = true
-					call("TASK::CLEAR_PED_TASKS", "h,b,b->", j.partner, false, false)
+					call("TASK::CLEAR_PED_TASKS", "h,b,b->", j.partner, false, false) -- or they keep doing what they do
 				end
 				free_hand(j.partner)
 				if not Walk.over(j, item) then
@@ -4363,11 +4576,11 @@ local function next_loot(j: Job, me: string)
 	if Walk.to_till(j) then
 		return
 	end
-	if j.scan.inside and Walk.look_again(j) then
+	if j.scan.inside and Walk.look_again(j) then -- at once, before the rest of the room
 		j.scan.swept, j.scan.done = false, false
 	end
 	if j.scan.inside and not j.scan.swept then
-		j.stage, j.age, j.held = "scan", 0.0, 0.0
+		j.stage, j.age, j.held = "scan", 0.0, 0.0 -- not everything has been looked at yet
 		Walk.hold(j.partner, 8.0)
 		return
 	end
@@ -4407,6 +4620,7 @@ local function next_loot(j: Job, me: string)
 	give(j, me)
 end
 
+-- Puts it in a bag; the game is asked a moment later whether it is there.
 local function stow(j: Job, me: string, item: number)
 	local kinds: { any }, share = { { item = item, n = 1 } }, 0
 	for _, other in j.along or {} do
@@ -4442,7 +4656,9 @@ end
 local BROWSE_LOW = 0x7D7D1A98 -- the game's gesture for what lies near the floor
 local BLOW = 139 -- the game's task while a blow is given
 
-local HAND_S = 0.55
+-- Your partner's right hand goes to the thing itself, then to the bag at their side. The game bends
+-- the arm; it has to be told again every frame.
+local HAND_S = 0.55 -- how long the hand stays at the bag
 local hand: any = nil
 
 local function drive_hand(dt: number)
@@ -4451,7 +4667,7 @@ local function drive_hand(dt: number)
 	end
 	hand.age += dt
 	if hand.age > 3.0 or (hand.at == nil and hand.age > HAND_S) or not alive(hand.ped) then
-		hand = nil
+		hand = nil -- the arm falls back by itself
 		return
 	end
 	local to = hand.at or point(call("ENTITY::GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS", "h,v3->v3", hand.ped, 0.22, 0.12, -0.08))
@@ -4459,6 +4675,8 @@ local function drive_hand(dt: number)
 	if to == nil or chest == nil then
 		return
 	end
+	-- What is out of reach is still picked up low, over the counter: a straight arm at shoulder height
+	-- looks like pointing at it.
 	local dx, dy = to.x - chest.x, to.y - chest.y
 	local d = math.max(math.sqrt(dx * dx + dy * dy), 0.01)
 	local k = math.min(1.0, 0.55 / d)
@@ -4473,6 +4691,8 @@ local function is_low(partner: string, item: Loot): boolean
 	return p ~= nil and item.at.z - p.z < -0.6
 end
 
+-- The game never deletes what lies in a showcase, but it lets it be hidden and moved: it goes
+-- far under the floor. True only when it really left its place.
 local function put_away(item: Loot): boolean
 	local h = object_of(item)
 	if h == nil then
@@ -4491,6 +4711,8 @@ local function put_away(item: Loot): boolean
 	return false
 end
 
+-- Jewels are a loose piece of their stand. Taking them takes that piece off; the stand, the cushion
+-- or the box stays, marked as emptied, as after your own hand.
 local JEWELS = 3
 local function empty(item: Loot): boolean
 	local h = object_of(item)
@@ -4505,13 +4727,17 @@ local function empty(item: Loot): boolean
 	return true
 end
 
+-- One gesture takes everything of the same kind on that part of the shelf, as yours does.
+-- Nothing in between but the glass just broken: the case next to it has its own.
 function Walk.same_glass(j: any, item: any, other: Loot): boolean
 	local at, glass = pane(j.partner, other)
 	return at == nil or glass == nil or glass == item.glass or is_model(glass, other.model)
 end
 
-Walk.better = 0.23
+Walk.better = 0.23 -- where nothing is known yet: 11 of 48 displays seen
 
+-- What is left of a broken pane can still be in the way of the eyes; straight from above an open case is free,
+-- and the one next to it, still shut, is not.
 function Walk.together(j: any, item: any, other: Loot): boolean
 	local top = above(other.at)
 	if not Walk.same_glass(j, item, other) and (Walk.behind_glass(j.partner, other) or meets({ x = top.x, y = top.y,
@@ -4534,6 +4760,7 @@ function Walk.refresh(item: Loot): boolean
 	end
 	local now, undrawn = Walk.held_here(item)
 	if undrawn and item.item == 0x961EDE90 and (item :: any).drawn == nil then
+		-- The game draws only near you, and not always in time.
 		now = if math.random() < (if Walk.odds then Walk.odds(item) else Walk.better) then 0xF0C21B48 else nil
 	elseif Walk.odds and not undrawn and (item :: any).drawn == nil then
 		Walk.odds(item, now)
@@ -4584,6 +4811,7 @@ function Walk.yours(item: any): boolean
 	return item.h ~= nil and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", item.h) == true
 end
 
+-- Measured on the player: four bundles at a time from a safe, two from a drawer, one from a counter.
 function Walk.handful(j: any, item: any): number
 	if item.drawer then
 		return 2
@@ -4597,6 +4825,7 @@ function Walk.handful(j: any, item: any): number
 	if item.model == "12ED3C80EFE31982" then
 		return 4
 	end
+	-- A vault's trolley: five at a time, to the last ones. A few bundles on a counter: one by one.
 	local piles, n = j.scan.piles or {}, if item.model == "BDC9610CA967B2BB" then 12 else 0
 	j.scan.piles = piles
 	for _, at in piles do
@@ -4630,7 +4859,7 @@ function Walk.heap(j: any, item: any)
 		end
 	end
 	local around, k = { item.at }, 0
-	while k < math.min(#around, 6) do
+	while k < math.min(#around, 6) do -- from each one found, the next one behind it
 		k += 1
 		local c = around[k]
 		for _, model in { Walk.notes[1], Walk.notes[2], Walk.notes[3], "12ED3C80EFE31982", "BDC9610CA967B2BB" } do
@@ -4664,7 +4893,7 @@ end
 
 local function along_with(j: Job, item: Loot): { Loot }
 	local queue, out = j.queue :: { Loot }, {}
-	if NAMES[item.item or 0] == "n_cash" then
+	if NAMES[item.item or 0] == "n_cash" then -- as many as your own hand
 		local most = Walk.handful(j, item) - 1
 		if most < 1 then
 			return out
@@ -4691,7 +4920,7 @@ local function along_with(j: Job, item: Loot): { Loot }
 			local other = aside[i]
 			if (other.at.x - item.at.x) ^ 2 + (other.at.y - item.at.y) ^ 2 < 0.52 ^ 2 then
 				if aside == j.across then
-					other.put_off = nil
+					other.put_off = nil -- looked at again from here, and put aside again if it still asks to go round
 				end
 				table.insert(queue, table.remove(aside, i))
 			end
@@ -4728,12 +4957,14 @@ local function stow_move(partner: string, item: Loot)
 	end
 end
 
+-- What the game wants to strike something: who, and what. Left to itself the game has them kick, which cannot reach a
+-- wall case. These are the two gestures you make, with or without a gun in hand, struck from where they stand.
 local function blow(partner: string, glass: string, at: Point): buffer
 	local p = position(partner)
 	local b = buffer.create(0x80)
 	buffer.writestring(b, 0, partner)
 	buffer.writestring(b, 0x10, glass)
-	buffer.writeu8(b, 0x21, 1)
+	buffer.writeu8(b, 0x21, 1) -- no walking up to it: a cabinet under the case would stop them
 	buffer.writeu32(b, 0x24, if p ~= nil and at.z > p.z + 0.25 then 0x950B9B12 else 0xCEFD78A3)
 	return b
 end
@@ -4745,12 +4976,13 @@ local function own_gesture(partner: string, item: Loot): boolean
 		return false
 	end
 	local b = buffer.create(0x60)
-	buffer.writei32(b, 0x04, 2)
+	buffer.writei32(b, 0x04, 2)     -- pick up
 	buffer.writestring(b, 0x10, h)
-	buffer.writei32(b, 0x34, 2)
+	buffer.writei32(b, 0x34, 2)     -- the target is an object
 	return call("TASK::_TASK_ENTITY_INTERACTION", "h,buf->b", partner, b) == true
 end
 
+-- The amount in a bundle goes to your wallet, once.
 do
 	local found, add = pcall(require, "partner_cash")
 	if found then
@@ -4762,6 +4994,7 @@ end
 
 function Walk.pay(j: any, item: Loot)
 	local now = wallet(0)
+	-- Fixed by the game, else drawn as the game does, else nothing: never a sum of ours.
 	local amount = math.min(j.cash or j.drawn or 0, Walk.purse())
 	if j.cash == nil then
 		log(string.format("loot: %s: %s", item.model, if j.drawn ~= nil then "$" .. j.drawn .. " by the game's table"
@@ -4769,7 +5002,7 @@ function Walk.pay(j: any, item: Loot)
 	end
 	log(string.format("loot: cash, %s", if j.cash ~= nil then "$" .. j.cash .. " in it" else "amount not told by the game"))
 	if now ~= nil and now > j.cash_before then
-		amount = now - j.cash_before
+		amount = now - j.cash_before -- the game paid already
 	elseif wallet(amount) == nil then
 		amount = 0
 	end
@@ -4786,7 +5019,7 @@ function Walk.reach_for(j: any, item: Loot): boolean
 	local told = if j.held_h ~= nil then call("ENTITY::_GET_LEFTOVER_LOOT_CASH_AMOUNT", "h->i32", j.held_h) else nil
 	j.cash = if type(told) == "number" and told > 0 then told else nil
 	if told == -1 and (item :: any).sum == nil then
-		(item :: any).sum = Walk.draw ~= nil and Walk.draw(item) or 0
+		(item :: any).sum = Walk.draw ~= nil and Walk.draw(item) or 0 -- once, before the hand takes it away
 	end
 	j.drawn = if told == -1 and (item :: any).sum > 0 then (item :: any).sum else nil
 	j.cash_before, j.picked, j.mine = wallet(0) or 0, nil, false
@@ -4795,6 +5028,7 @@ function Walk.reach_for(j: any, item: Loot): boolean
 	return j.own
 end
 
+-- Another bundle within the same reach: from what was seen, or else asked of the game.
 function Walk.next_bundle(j: any, item: Loot, level: boolean?): Loot?
 	if Walk.purse() <= 0 then
 		return nil
@@ -4834,6 +5068,7 @@ function Walk.next_bundle(j: any, item: Loot, level: boolean?): Loot?
 	return nil
 end
 
+-- A machine that counts money holds a few bundles, and your own hand takes them all at once.
 function Walk.same_pile(j: any, item: Loot)
 	for n = 0, 7 do
 		local model = if n < 4 then "835467D409DEC45F" else "A696888355E27D7A"
@@ -4855,6 +5090,7 @@ function Walk.same_pile(j: any, item: Loot)
 	end
 end
 
+-- While the hand holds a bundle. True when this bundle is dealt with, or still on its way.
 function Walk.fistful(j: any, item: Loot)
 	local sum = j.cash or j.drawn
 	for _ = 2, Walk.handful(j, item) do
@@ -4871,7 +5107,7 @@ function Walk.fistful(j: any, item: Loot)
 			told = other.sum or Walk.draw ~= nil and Walk.draw(other) or 0
 		end
 		if type(told) ~= "number" or told <= 0 or not put_away(other) then
-			table.insert(j.queue, other)
+			table.insert(j.queue, other) -- left for a gesture of its own
 			return
 		end
 		call("ENTITY::_SET_ENTITY_FULLY_LOOTED", "h,b->", h, true)
@@ -4890,7 +5126,7 @@ function Walk.chain(j: any, item: Loot): boolean
 	local h = j.held_h
 	local gone = call("ENTITY::DOES_ENTITY_EXIST", "h->b", h) ~= true
 	if not gone and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true then
-		return j.age - j.picked < 1.8
+		return j.age - j.picked < 1.8 -- past that, the older way
 	end
 	if gone then
 		log("loot: the gesture itself took " .. item.model)
@@ -4911,7 +5147,7 @@ function Walk.chain(j: any, item: Loot): boolean
 		if other ~= nil then
 			table.insert(j.queue, other)
 		end
-		j.own, j.stage, j.age = false, "pocket", 0.0
+		j.own, j.stage, j.age = false, "pocket", 0.0 -- let the hand reach the pocket
 	end
 	return true
 end
@@ -4926,6 +5162,7 @@ local function grab_move(partner: string, item: Loot)
 	end
 end
 
+-- A blow of yours brings the whole pane down. The game's call only opens a hole, so it is given for every jewel under that pane.
 function Walk.shatter(j: any, item: any)
 	local p, n = position(j.partner), 0
 	if p == nil or item.glass == nil then
@@ -4952,6 +5189,7 @@ function Walk.shatter(j: any, item: any)
 	end
 end
 
+-- Once a floor is done: the way to what lies on another one, stairs included, without opening anything.
 function Walk.climb(j: any, me: string): string
 	local c, scan = j.climb, j.scan
 	if c.to == nil then
@@ -4966,7 +5204,7 @@ function Walk.climb(j: any, me: string): string
 			c.next += 1
 			rays += 1
 			local cx, cy = scan.me.x + cell[1] * 0.4, scan.me.y + cell[2] * 0.4
-			for _, at in c.left do
+			for _, at in c.left do -- the first one found is the fewest steps away
 				if c.to == nil and math.abs(cell[3] + 1.2 - at.z) < 0.9 and (cx - at.x) ^ 2 + (cy - at.y) ^ 2 < 1.5 ^ 2 then
 					c.to, c.steps = { x = cx, y = cy, z = cell[3] + 1.0 }, cell[4]
 				end
@@ -5128,7 +5366,7 @@ local function step_loot(j: Job, me: string)
 	if j.stage == "fetch" then
 		local at = position(j.partner)
 		if not same_object(j.scan.pool, item) then
-			next_loot(j, me)
+			next_loot(j, me) -- you took it first
 			return
 		end
 		local d = if at ~= nil then distance(at, item.at) else math.huge
@@ -5173,7 +5411,7 @@ local function step_loot(j: Job, me: string)
 			log(string.format("loot: there in %.1f s, %.1f m from the start", j.age, if at ~= nil
 				and j.from ~= nil then distance(at, j.from) else -1))
 			Walk.hold(j.partner, 4.0)
-			j.stage, j.age = "turn", 0.3
+			j.stage, j.age = "turn", 0.3 -- the gesture turns them by itself
 			j.cash_before = wallet(0) or 0
 		elseif stuck and not j.moved and Talk.home.loose(j, item, me, call, log) then
 			return
@@ -5196,7 +5434,7 @@ local function step_loot(j: Job, me: string)
 			if not item.struck and not Walk.stubborn[call("ENTITY::GET_ENTITY_MODEL", "h->u64", glass) or ""]
 				and call("TASK::TASK_MELEE", "buf->i32", blow(j.partner, glass, item.at)) ~= nil then
 				free_hand(j.partner)
-				item.struck, (item :: any).glass = true, glass
+				item.struck, (item :: any).glass = true, glass -- the game walks them up to it and strikes
 				local p = position(j.partner)
 				log(string.format("loot: strikes from %.1f m of the glass, looking %.1f away, %.1f m of the jewel",
 					if p ~= nil then math.sqrt((p.x - at.x) ^ 2 + (p.y - at.y) ^ 2) else -1,
@@ -5215,7 +5453,7 @@ local function step_loot(j: Job, me: string)
 			local d = math.max(distance(p, at), 0.1)
 			call("PHYSICS::BREAK_ENTITY_GLASS", "h,v3,f32,v3,u64,i32,b->", glass, at.x, at.y, at.z, 0.5,
 				(at.x - p.x) / d, (at.y - p.y) / d, (at.z - p.z) / d, 0, 0, true)
-			j.age = 0.0
+			j.age = 0.0 -- and look again
 		elseif at ~= nil and glass ~= nil and not is_model(glass, item.model) or not in_reach(j.partner, item) then
 			j.locked += 1
 			local p, near = position(j.partner), {}
@@ -5257,23 +5495,25 @@ local function step_loot(j: Job, me: string)
 		end
 		local here = position(j.partner)
 		if here ~= nil and (j.blow_at == nil or distance(here, j.blow_at) > 0.15) then
-			j.blow_at, j.still = here, j.age
+			j.blow_at, j.still = here, j.age -- still on their way to it
 		end
 		local idle = j.age - math.min(j.still or 0.0, j.age)
 		if j.swing == nil and not j.blow_again and idle >= 0.5 then
 			j.still = j.age
 			local p = here
 			j.blow_again = true
-			if p ~= nil and j.blow_at ~= nil and distance(p, j.blow_at) < 0.2 then
+			if p ~= nil and j.blow_at ~= nil and distance(p, j.blow_at) < 0.2 then -- not even on their way to it
 				call("TASK::CLEAR_PED_TASKS", "h,b,b->", j.partner, false, false)
 				call("TASK::TASK_MELEE", "buf->i32", blow(j.partner, item.glass, item.at))
 				log("loot: the blow is given again")
 			end
 		end
+		-- The blow lands about a third of a second in; without one, the glass is broken all the same.
 		if j.swing ~= nil and j.age - j.swing >= 0.35 or (j.swing == nil and (j.age >= 2.2 or j.blow_again and j.age - (j.still
 			or 0.0) >= 0.55)) then
 			log(string.format("loot: %s the glass after %.1f s", if j.swing ~= nil then "struck" else "no blow at", j.age))
 			local wall, me = if j.swing == nil and item.glass ~= nil then position(item.glass) else nil, position(j.partner)
+			-- the game cannot strike some wall cases: no more waiting at that kind
 			if wall ~= nil and me ~= nil and wall.z > me.z + 0.5 then
 				Walk.stubborn[call("ENTITY::GET_ENTITY_MODEL", "h->u64", item.glass) or ""] = true
 				log("loot: this kind of wall case is broken without a blow from now on")
@@ -5281,13 +5521,14 @@ local function step_loot(j: Job, me: string)
 			Walk.shatter(j, item)
 			local p = position(j.partner)
 			if p ~= nil and not item.returned and (p.x - item.at.x) ^ 2 + (p.y - item.at.y) ^ 2 > 1.7 ^ 2 then
-				item.returned = true
+				item.returned = true -- the blow took them away from it
 				j.from, j.moved, j.closest, j.closer = p, false, math.huge, 0.0;
 				j.mark, j.stage, j.age = nil, "fetch", 0.0
 				call("TASK::CLEAR_PED_TASKS", "h,b,b->", j.partner, false, false)
 				give(j, me)
 				return
 			end
+			-- the blow goes to its end; the hand then turns them by itself
 			j.stage, j.age = "turn", if j.swing ~= nil then 0.05 else 0.3
 		end
 	elseif j.stage == "grab" and j.own then
@@ -5301,7 +5542,7 @@ local function step_loot(j: Job, me: string)
 			j.own, j.mine, j.age = false, true, CONFIG.grab_s
 			j.gestures = (j.gestures or 0) + 1
 		elseif j.picked == nil and j.age >= 2.5 then
-			j.own, j.age = false, 0.0
+			j.own, j.age = false, 0.0 -- the game did not start: the simple gesture instead
 			j.plain = (j.plain or 0) + 1
 			call("TASK::TASK_TURN_PED_TO_FACE_COORD", "h,v3,i32->", j.partner, item.at.x, item.at.y, item.at.z, 1500)
 			grab_move(j.partner, item)
@@ -5339,7 +5580,7 @@ local function step_loot(j: Job, me: string)
 					mark_looted(other)
 					table.insert(j.along, other)
 				else
-					table.insert(j.queue, other)
+					table.insert(j.queue, other) -- on its own, later
 				end
 			end
 		else
@@ -5370,7 +5611,7 @@ local function step_loot(j: Job, me: string)
 				remove_pickup(item, "ENTITY::DELETE_ENTITY")
 				return
 			end
-			log("loot: the game kept " .. item.model .. ", not taken")
+			log("loot: the game kept " .. item.model .. ", not taken") -- you can still take it yourself
 		elseif item_of(item) == LOOT_CASH then
 			Walk.pay(j, item)
 		else
@@ -5406,6 +5647,7 @@ local function step_loot(j: Job, me: string)
 	end
 end
 
+-- True while a fight keeps your partner from the loot. A gesture under way is let through: it lasts a second or two.
 Walk.guard = { near_m = 40.0, close_m = 12.0, hidden_m = 6.0, calm_s = 4.0, far_s = 8.0, hidden_s = 20.0, left_m = 45.0,
 	longest_s = 180.0 }
 Walk.breaks = { scan = true, next = true, fetch = true, turn = true, strike = true, till = true, climb = true }
@@ -5414,6 +5656,7 @@ function Walk.enemies(ped: string, at: Point, reach: number): number
 	return if type(n) == "number" then n else 0
 end
 
+-- True when one of you has lost health since the last look.
 function Walk.hurt(j: any, me: string): boolean
 	local hit = false
 	j.health = j.health or {}
@@ -5436,16 +5679,17 @@ function Walk.fight(j: any, me: string, dt: number): boolean
 	if j.look >= 0.5 then
 		j.look = 0.0
 		local a, b = position(me), position(j.partner)
-		local police = tonumber(call("PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", me)) or 0
+		local police = tonumber(call("PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", me)) or 0 -- they do not stop a robbery
 		local G = Walk.guard
 		local fair = police == 0 and a ~= nil and b ~= nil and valid(j.partner)
 		local all = if fair then Walk.enemies(me, a, G.near_m) + Walk.enemies(j.partner, b, G.near_m) else 0
 		local reach = if j.braved or d ~= nil and d.unhurt >= G.hidden_s then G.hidden_m else G.close_m
 		local close = if all > 0 then Walk.enemies(me, a, reach) + Walk.enemies(j.partner, b, reach) else 0
 		local hit = Walk.hurt(j, me) and all > 0
+		-- Some enemies hide and never come: once the fight has cooled down, only a close one or a wound counts.
 		local n = if j.braved and close == 0 and not hit then 0 else all
 		if d ~= nil then
-			d.unhurt = if hit then 0.0 else d.unhurt + 0.5
+			d.unhurt = if hit then 0.0 else d.unhurt + 0.5 -- one who hides behind a wall may stay there for ever
 			d.far = if close > 0 or hit then 0.0 else d.far + 0.5
 			if all > 0 and d.far >= G.far_s then
 				log(string.format("loot: %d enemies left, none near: the loot goes on", all))
@@ -5486,7 +5730,7 @@ function Walk.fight(j: any, me: string, dt: number): boolean
 	set_deaf(j.partner)
 	Walk.unpost(j.partner)
 	call("TASK::CLEAR_PED_TASKS", "h,b,b->", j.partner, false, false)
-	j.age, j.held, j.since = 0.0, 5.0, 100.0
+	j.age, j.held, j.since = 0.0, 5.0, 100.0 -- the walk is given again
 	if j.stage == "till" then
 		Walk.walk_to(j, j.till.stand)
 	elseif j.stage == "climb" and j.climb ~= nil then
@@ -5521,7 +5765,7 @@ local function step(dt: number)
 	end
 	if in_story() then
 		log("a mission or cutscene is on")
-		finish("busy", false)
+		finish("busy", false) -- the story decides what your partner does now
 		return
 	end
 
@@ -5529,7 +5773,7 @@ local function step(dt: number)
 		return
 	end
 	if (j.order == "loot" or j.order == "boot") and Walk.unpost(j.partner) then
-		j.posts = (j.posts or 0) + 1
+		j.posts = (j.posts or 0) + 1 -- the game gives the post back, and they would aim at nothing
 		if j.posts <= 3 then
 			log("their post came back, lifted again")
 		end
@@ -5575,7 +5819,7 @@ local function step(dt: number)
 		if drives(j.partner, car) and (j.order ~= "haul" or Boot.at_wheel(j.partner, car)) then
 			if j.order == "haul" then
 				j.stage, j.age = "ask", 0.0
-				Walk.hold(j.partner, 12.0)
+				Walk.hold(j.partner, 12.0) -- without a task they get out before the trip is asked for
 			elseif j.order == "sell" then
 				finish("ready_sell", false)
 			elseif j.order == "drive" then
@@ -5596,7 +5840,7 @@ local function step(dt: number)
 		end
 	elseif j.stage == "convoy" or j.stage == "wait" then
 		if not alive(j.car) or car_of(j.partner) ~= j.car then
-			finish(nil, false)
+			finish(nil, false) -- you or the game gave another order
 			return
 		end
 		local mine = car_of(me)
@@ -5611,12 +5855,12 @@ local function step(dt: number)
 			finish("failed", true)
 		elseif j.weapon ~= nil and j.since >= 1.0 then
 			j.since = 0.0
-			if weapon_of(j.partner) ~= j.weapon then
+			if weapon_of(j.partner) ~= j.weapon then -- keeps what was in hand
 				call("WEAPON::SET_CURRENT_PED_WEAPON", "h,u32,b,i32,b,b,i32->", j.partner, j.weapon, true, 0, false, false, 0)
 			end
 		end
 	elseif j.stage == "return" then
-		if Talk.home.gone(me, j.partner) then
+		if Talk.home.gone(me, j.partner) then -- the game has taken them away: nothing left to wait for
 			finish(nil, false)
 		elseif apart(me, j.partner) <= 4.0 and not Talk.home.seated(me, j.partner) then
 			Talk.over("back", nil, true)
@@ -5629,11 +5873,12 @@ local function step(dt: number)
 	end
 end
 
+-- Menus and events ----------------------------------------------------------------------
 
-local pending: string? = nil
-local list_target: string? = nil
+local pending: string? = nil      -- an order from the menu page or another mod
+local list_target: string? = nil  -- what you aimed at when the wheel opened
 
-vise.events.on("partner_orders:order", function(payload: any)
+vise.events.on("better_partner:order", function(payload: any)
 	if type(payload) == "table" and table.find(ORDERS, payload.order) ~= nil then
 		pending = payload.order
 	end
@@ -5641,7 +5886,7 @@ end)
 
 local Switch: any = { on = true, want = true, left = 0.0, look = 0.0 }
 local bridge = MenuBridge.new()
-local page = bridge:add_menu("partner_orders", "Partner Orders", "In game: hold D-pad right for the wheel.")
+local page = bridge:add_menu("better_partner", "Better Partner", "In game: hold D-pad right for the wheel.")
 for _, order in ORDERS do
 	page:add_action(order, TEXT.en[order], "Give this order now.", function()
 		pending = order
@@ -5651,11 +5896,18 @@ page:add_toggle("french", "Textes en français", "Orders and messages in French.
 	french = on
 	vise.storage.set("french", on)
 end)
-page:add_toggle("on", "Partner Orders on", "Off: the game's own partner menu, nothing else.", true, function(on: boolean)
+page:add_toggle("on", "Better Partner on", "Off: the game's own partner menu, nothing else.", true, function(on: boolean)
 	Switch.want = on
 end)
 bridge:sync(true)
 
+-- The game's partner menu ----------------------------------------------------------------
+--
+-- Holding D-pad right makes the game register its choices (A to drive, Y to split up or meet again...) as
+-- interactions on you, and drop them when you let go. This watches the game's interaction list
+-- for them (read only) and shows them with the orders in one wheel, drawn like the weapon wheel.
+-- The game's own lines are hidden by inhibiting its choices meanwhile, which also stops its
+-- buttons: a game choice, pressed or pointed at, is given back and its action simulated.
 
 local OPTION_POOL = 0xA9B3F48
 local OPTION_SIZE = 0xF20
@@ -5665,9 +5917,9 @@ local MENU: { [number]: string } = {
 }
 local ACTIONS: { [string]: number } = { A = 0x37933367, Y = 0x771D6E13, B = 0x22A3B800, X = 0xA4DB0458 }
 local OPENER = 0x044558E2 -- the "hold D-pad right" line itself, not a choice
-local MENU_SCRIPT = 0x5B5EEFFE
+local MENU_SCRIPT = 0x5B5EEFFE -- the game script that makes these choices
 local HOLD = 0xF72F6DE8 -- the action that keeps the game's partner menu open (D-pad right)
-local INHIBITED = 0x28
+local INHIBITED = 0x28  -- why a choice is off when only the mod holds it back
 local GAME: { [string]: string } = { drive = "A", split = "Y", bag = "B", extra = "X", more = "other" } -- the game's own choices
 local SHORTCUT: { [string]: string } = { LB = "loot", RS = "mycar" } -- B stays the game's: it gives a bag or a weapon
 
@@ -5675,19 +5927,20 @@ type Menu = {
 	taken: { [string]: boolean }, slots: { [number]: number }, polls: number,
 	ids: { [string]: number },      -- button -> the game's interaction
 	off: { [string]: boolean },     -- the game's choices that cannot be made now
-	side: { [number]: number },
-	me: string?,
+	side: { [number]: number },     -- a place with several orders -> the one shown
+	me: string?,                    -- who you were when it opened
 	pick: number?, still: number, shown: number, done: boolean,
-	boot: boolean?,
-	at: { [string]: number },
+	boot: boolean?,                 -- your partner holds a bag
+	at: { [string]: number },       -- button -> its slot
 	says: { [string]: string },     -- button -> the game's own words for it, now
-	hand: { any }?,
-	act: number?,
+	hand: { any }?,                 -- what could be handed over when the wheel opened
+	act: number?,                   -- what the choice without a known button does
 }
-local options: any = nil
+local options: any = nil        -- where the list is; false when it is not the layout this knows
 local option_flags: buffer? = nil
 local menu: Menu? = nil
 local since_poll = 0.0
+-- quiet: no wheel until you let go of D-pad right. no_sub: the game's second question never came.
 local Now: any = { frozen = false, still_open = false, yaw_from = nil, yaw_moved = 0.0, waited = 0.0, since_sync = 0.0,
 	warm = false, quiet = false, no_sub = false }
 
@@ -5716,13 +5969,15 @@ local function completed(id: number): boolean
 	return call("PLAYER::_GET_HAS_INTERACTION_BEEN_COMPLETED", "i32->b", id) == true
 end
 
+-- The wheel's look: places and sizes measured on the game's weapon wheel.
 local TILE_W, TILE_H = 190, 121
 local PLACES = { { 0, -272 }, { 232, -162 }, { 293, 0 }, { 232, 162 }, { 0, 272 }, { -232, 162 }, { -293, 0 }, { -232, -162 } }
 local KEYS: { [string]: string } = { hand = "B", drive = "A", split = "Y", bag = "B", extra = "X", loot = "LB", mycar = "RS" }
 local WHITE = { 255, 255, 255, 1 }
 local GREY = { 190, 190, 196, 1 }
 
-local MARKS: { [string]: number } = {
+-- One sign per action, five to a row in the picture.
+local MARKS: { [string]: number } = { -- the small round mark on some
 	bag = 0, weapon = 0, bag_back = 1, weapon_back = 1, swap = 2, back = 3, boot = 4, slow = 4, speed = 5, help = 7, follow = 8,
 }
 local ICONS: { [string]: number } = {
@@ -5732,8 +5987,10 @@ local ICONS: { [string]: number } = {
 	weapon = 10, swap = 11, distract = 12, wait = 13, stop = 14, speed = 15, slow = 16, food = 17, call = 18, other = 19,
 }
 
+-- The game's font as VISE draws it has no accented capitals: the letter, then its accent.
 local title = require("partner_title")
 
+-- A button's choice changes, so the game's words are shown and pick the picture. First match counts.
 local KINDS: { { string } } = TEXT.kinds
 local UPPER: { [string]: string } = TEXT.upper
 
@@ -5750,10 +6007,13 @@ local function kind_said(said: string): string
 	return "other"
 end
 
+-- "Donner...": the game asks bag or weapon afterwards. The wheel has both on that place, the bag first.
 function Now.asks(said: string?): boolean
 	return said ~= nil and (string.find(said, "%.%.%.$") ~= nil or string.find(said, "…", 1, true) ~= nil)
 end
 
+-- The entries of the give place: the game's own choice when it has one (order "bag", or "more" for one
+-- on no button of ours), ours for the rest (order "hand").
 function Now.entries(m: Menu): { any }
 	local out: { any } = {}
 	for _, e in m.hand or {} do
@@ -5761,7 +6021,7 @@ function Now.entries(m: Menu): { any }
 	end
 	local function game(order: string, name: string): boolean
 		for _, x in out do
-			if x.name == name then
+			if x.name == name then -- of several weapons the first one is the one the game gives
 				x.order, x.why = order, nil
 				return true
 			end
@@ -5779,7 +6039,7 @@ function Now.entries(m: Menu): { any }
 			end
 		elseif MARKS[kind] ~= nil and MARKS[kind] <= 1 and not Now.asks(said) then
 			if m.off.bag and m.hand ~= nil and #out > 0 then
-				return out
+				return out -- the game shows it but refuses it now
 			elseif not game("bag", kind) then
 				table.insert(out, 1, { order = "bag", name = kind })
 			end
@@ -5854,7 +6114,7 @@ local function kind_of(m: Menu, order: string): string
 		return order
 	end
 	if m.at[key] == nil then
-		return order
+		return order -- not offered: greyed under its usual icon
 	end
 	return order == "bag" and Now.giving(m) or kind_said(m.says[key] or "")
 end
@@ -5875,6 +6135,7 @@ local function name_of(m: Menu, order: string): string
 	return Now.upper(said)
 end
 
+-- What tile i holds now: the game's X choice replaces the sale, the last tile needs one on B.
 local function tile_order(m: Menu, i: number): string
 	local pair = Now.pair(m, i)
 	if pair ~= nil then
@@ -5903,6 +6164,7 @@ local function is_off(m: Menu, order: string): boolean
 	return if order == "hand" then Now.entry(m).why ~= nil else m.off[order] == true
 end
 
+-- What stands under the name of one of our own entries: the weapon, or with whom.
 function Now.about(e: any): string
 	if e.why ~= nil then
 		return Give.words(e.why)
@@ -5910,6 +6172,7 @@ function Now.about(e: any): string
 	return Give.words("s_to")
 end
 
+-- The game's text for a label code (read only): lists of sections, newest last, each a hash table.
 Now.why, Now.heard = {}, {}
 Now.wheel, Now.asked = { "drive", "haul", "sell" }, { "drive", "sell" }
 function Now.means(m: Menu, key: string): string?
@@ -5920,6 +6183,7 @@ function Now.means(m: Menu, key: string): string?
 	return if said ~= nil then Now.heard[said] else nil
 end
 
+-- The place of the game's own "to the fence", whatever its button: it is shown at the top right.
 function Now.fence_of(m: Menu, what: string?): string?
 	for order, key in GAME do
 		if Now.means(m, key) == (what or "fence") and m.slots[m.at[key]] ~= nil then
@@ -5979,7 +6243,7 @@ function Now.opened(m: any, pal: string?)
 	Now.why = {}
 	Now.story = in_story()
 	m.off.haul = true
-	if pal == nil or me == nil or job == nil and apart(me, pal) > 250 then
+	if pal == nil or me == nil or job == nil and apart(me, pal) > 250 then -- the game parks a partner who is gone far off the map
 		for _, own in { "sell", "follow", "mycar", "callcar", "boot", "loot", "back", "haul" } do
 			m.off[own], Now.why[own] = true, "w_gone"
 		end
@@ -5989,7 +6253,7 @@ function Now.opened(m: any, pal: string?)
 	local ride = car_of(pal)
 	if ride ~= nil and (tonumber(call("ENTITY::GET_ENTITY_SPEED", "h->f32", ride)) or 0.0) > 1.5 then
 		for _, own in { "sell", "follow", "mycar", "callcar", "boot", "loot", "back" } do
-			if own ~= "back" or Talk.home.together() ~= false then
+			if own ~= "back" or Talk.home.together() ~= false then -- driving off after you parted: may still be called back
 				m.off[own], Now.why[own] = true, "w_rolling"
 			end
 		end
@@ -6103,6 +6367,8 @@ local function look_up()
 	end
 end
 
+-- A choice's words: a short text in the label, a longer one it points at, or the code of a game text.
+-- A weapon's name: its text has the weapon's own hash.
 local function read_words(m: Menu, key: string)
 	local at = u64_at(options.items + m.at[key] * OPTION_SIZE + 0xF0)
 	local label = if at ~= nil then mem(at, 0x18) else nil
@@ -6127,6 +6393,7 @@ local function read_words(m: Menu, key: string)
 	if said == nil then
 		return
 	end
+	-- Without the pictures and colours the game puts between ~ signs.
 	said = string.gsub(string.gsub(string.gsub(said, "%z.*", ""), "~[^~]*~", ""), "\194\160", " ")
 	said = string.match(said, "^%s*(.-)%s*$") or ""
 	if said ~= "" and m.says[key] ~= said then
@@ -6141,6 +6408,7 @@ end
 
 local icons: any = nil
 
+-- A part of the picture, in its pixels.
 local function draw_part(x: number, y: number, w: number, h: number, color: any, u: number, v: number, pw: number, ph: number)
 	Draw.image(icons, x, y, w, h, color, { u / 1712, v / 800, (u + pw) / 1712, (v + ph) / 800 })
 end
@@ -6191,6 +6459,7 @@ function Now.shot(item: number): string?
 	return nil
 end
 
+-- The game's picture of a weapon, twice as wide as high. False while the game loads it: our own sign then.
 function Now.draw_shot(item: number?, cx: number, cy: number, w: number, alpha: number): boolean
 	local key = if item ~= nil then Now.shot(item) else nil
 	local ui: any = (vise :: any).gameui
@@ -6281,7 +6550,7 @@ local function draw_wheel(m: Menu, dt: number)
 	Draw.rect(0, 0, Draw.width(), Draw.height(), { 8, 7, 12, 0.38 })
 	local cx, cy = Draw.width() / 2, Draw.height() / 2 - 11
 	Draw.shape("soft", cx - 260, cy - 110, 520, 220, { 8, 7, 12, 0.5 })
-	if icons ~= nil then
+	if icons ~= nil then -- the ring through the slots
 		Draw.image(icons, cx - 282, cy - 282, 564, 564, { 190, 188, 196, 0.4 }, { 960 / 1712, 0, 1, 0.94 })
 	end
 	for i = 1, #WHEEL do
@@ -6303,8 +6572,11 @@ local function draw_wheel(m: Menu, dt: number)
 	Draw.end_frame()
 end
 
+-- While the wheel is up the right stick points, and X and B do not also act in the world. The
+-- game's A and Y and the character switch stay as they are.
 local LOOK = { 0xA987235F, 0xD2047988 }
-local TRIGGERS = { 0xF84FA74F, 0x07CE1E61, 0xD7CAFCEF, 0xF4330038, 0x5B9FD4E2, 0x6E1F639B }
+local TRIGGERS = { 0xF84FA74F, 0x07CE1E61, 0xD7CAFCEF, 0xF4330038, 0x5B9FD4E2, 0x6E1F639B } -- aim, fire, accelerate, brake
+-- weapon wheel, select, draw, look behind (foot, car), special
 Now.keys = { 0xAC4BD4F1, 0x080B8809, 0x9469BE68, 0x9959A6F0, 0xCAE9B017, 0xCEE12B50 }
 function Now.hush()
 	for _, control in Now.keys do
@@ -6312,9 +6584,11 @@ function Now.hush()
 	end
 end
 local QUIET = {
-	0xE30CD707, 0xB2F377E8, 0xD9D0E1C0, 0xDB096B85,
+	0xE30CD707, 0xB2F377E8, 0xD9D0E1C0, 0xDB096B85, -- reload, melee, jump, duck; not cover, which shares RB with the switch
 }
 
+-- The camera stands still meanwhile: the look actions are off and the look speed is next to nothing
+-- (the game reads 0 as normal speed). A separate tick handler gives the speed back.
 
 local function camera_yaw(): number?
 	local _, _, z = call("CAMERA::GET_GAMEPLAY_CAM_ROT", "i32->v3", 2)
@@ -6344,6 +6618,7 @@ local function free_camera()
 	end
 end
 
+-- Which tile the stick points at. Let it rest in the middle and nothing is chosen.
 local function point_wheel(m: Menu, dt: number)
 	local x, y = vise.input.pad_axis("RX"), -vise.input.pad_axis("RY")
 	if x == 0 and y == 0 then
@@ -6361,6 +6636,7 @@ local function point_wheel(m: Menu, dt: number)
 	end
 end
 
+-- A game choice: given back to the game, then its action is simulated while the menu is kept open.
 type Force = { order: string, key: string, menu: Menu, frames: number, pressed: number, sub: string?, from: number?, trip: any,
 	part: boolean?, want: boolean?, open: number? }
 local force: Force? = nil
@@ -6369,6 +6645,7 @@ local function hold_menu()
 	call("PAD::SET_CONTROL_VALUE_NEXT_FRAME", "i32,u32,f32->b", 0, HOLD, 1.0)
 end
 
+-- The game took "Donner...": its second question, hidden too, gets the answer the wheel showed.
 function Now.answer(f: Force)
 	local m = menu
 	hold_menu()
@@ -6392,6 +6669,7 @@ function Now.find(f: Force)
 	local m = menu
 	hold_menu()
 	f.frames += 1
+	-- with bags on them the game only offers the fence
 	local order = if m == nil then nil elseif f.want then (if (Now.means(m, "Y") == "join" or Now.means(m, "Y") == "help")
 		and m.slots[m.at.Y] ~= nil and not m.off.split then "split" else nil) elseif not f.part then Now.fence_of(m)
 		else Now.fence_of(m, "split") or Now.fence_of(m)
@@ -6414,7 +6692,7 @@ function Now.trip(dt: number)
 	local j: any = job
 	if force ~= nil and force.trip ~= nil then
 		call("GRAPHICS::_SET_ANIMPOSTFX_STRENGTH", "u32,f32->", 0x7C3F462F, 0.0)
-		call("GRAPHICS::_SET_ANIMPOSTFX_STRENGTH", "u32,f32->", 0x9BF22E99, 0.0)
+		call("GRAPHICS::_SET_ANIMPOSTFX_STRENGTH", "u32,f32->", 0x9BF22E99, 0.0) -- the one for a partner who is away
 	end
 	local want = if Steal.sale ~= nil then Steal.sale.want else nil
 	if want and j == nil and force == nil and menu == nil and not vise.input.pad_is_down("DPAD_RIGHT") then
@@ -6506,6 +6784,7 @@ local function step_force(): string?
 		return nil
 	elseif not gone and f.frames < 50 then
 		hold_menu()
+		-- Lets the game see the choice again, and your own press end, first.
 		if f.open == nil and (m.late[f.key] == nil or f.frames > 25)
 			and (f.frames > 25 or f.key == "other" or not vise.input.pad_is_down(f.key)) then
 			f.open = f.frames
@@ -6517,7 +6796,7 @@ local function step_force(): string?
 			if f.pressed == 1 then
 				log("giving " .. f.key .. " to the game")
 			end
-			if f.pressed <= 6 or f.pressed > 12 then
+			if f.pressed <= 6 or f.pressed > 12 then -- a tap, then held down for a choice that wants that
 				call("PAD::SET_CONTROL_VALUE_NEXT_FRAME", "i32,u32,f32->b", 0, ACTIONS[f.key] or m.act, 1.0)
 			end
 		end
@@ -6527,7 +6806,7 @@ local function step_force(): string?
 	log(string.format("the game did not take %s (%s, %d presses)", f.order, if gone then "menu closed" else "still open",
 		f.pressed))
 	if f.part then
-		return nil
+		return nil -- asked again a little later
 	elseif f.trip and job == f.trip and f.trip.order == "haul" then
 		f.trip.stage, f.trip.clock = "ask", 0.0
 		return nil
@@ -6549,7 +6828,7 @@ local function make_choice(m: Menu, order: string)
 	local means = Now.means(m, key)
 	Talk.home.chose(means)
 	if means == "fence" then
-		finish(nil, true)
+		finish(nil, true) -- a new order replaces the one going on
 	end
 	Talk.game(kind_said(m.says[key] or ""))
 	local sub = if order == "bag" then Now.giving(m) else nil
@@ -6558,6 +6837,7 @@ local function make_choice(m: Menu, order: string)
 	force = { order = order, key = key, menu = m, frames = 0, pressed = 0, sub = sub }
 end
 
+-- The choice pointed at when you let go.
 function Now.hand(m: Menu, how: string)
 	local e = Now.entry(m)
 	m.done, Now.quiet = true, true
@@ -6613,11 +6893,11 @@ local function choose(m: Menu, order: string): string?
 end
 
 local function watch_wheel(m: Menu, dt: number, held: boolean): string?
-	if player() ~= m.me then
+	if player() ~= m.me then -- switched
 		m.done, Now.quiet = true, true
 		return nil
 	end
-	if vise.input.pad_just_pressed("B") then
+	if vise.input.pad_just_pressed("B") then -- the give place, whatever it shows now
 		local order = tile_order(m, 3)
 		if order == "hand" and not is_off(m, order) then
 			Now.hand(m, "pressed B:")
@@ -6669,9 +6949,10 @@ local function watch_wheel(m: Menu, dt: number, held: boolean): string?
 	for _, control in QUIET do
 		call("PAD::DISABLE_CONTROL_ACTION", "i32,u32,b->", 0, control, false)
 	end
-	hold_menu()
+	hold_menu() -- so that it is still there on the frame you let go
 	hold_camera()
 	point_wheel(m, dt)
+	-- One place, several orders: LT and RT go from one to the next, as on the weapon wheel.
 	local side, sides = 1, 0
 	if m.pick ~= nil then
 		side, sides = Now.sides_of(m, m.pick)
@@ -6700,13 +6981,13 @@ local function note_slot(m: Menu, slot: number, flags: number, button: string)
 		return m.ids[key] ~= nil and m.ids[key] ~= id and m.slots[m.at[key]] ~= nil
 	end
 	if used(button) then
-		button = "other"
+		button = "other" -- two on one button
 		if used(button) then
-			return
+			return -- no place left: its own line stays on screen
 		end
 	end
 	if button == "other" and o ~= nil and Now.action_of[buffer.readu32(o, 0x24)] == nil then
-		return
+		return -- the wheel could not make this choice: the same
 	end
 	m.taken[button], m.slots[slot] = true, flags
 	if o == nil or id == 0 then
@@ -6731,7 +7012,7 @@ function Now.hide(m: Menu)
 		if m.slots[m.at[key]] == nil then
 			m.late[key] = nil
 		elseif n > 0 and u32_at(at + 0x70) ~= 0x14 or n > 2 then
-			m.late[key], m.grey[key] = nil, u32_at(at + 0x78) == 0x25
+			m.late[key], m.grey[key] = nil, u32_at(at + 0x78) == 0x25 -- others (229) only last a moment
 			Now.hidden[m.ids[key]] = true
 			call("PLAYER::_INHIBIT_INTERACTION", "i32->", m.ids[key])
 		else
@@ -6740,6 +7021,7 @@ function Now.hide(m: Menu)
 	end
 end
 
+-- Whether the game would refuse a choice, apart from the mod holding it back.
 local codes: { [string]: number } = {}
 local function refused(m: Menu, key: string): boolean
 	local slot = m.at[key]
@@ -6754,6 +7036,7 @@ local function refused(m: Menu, key: string): boolean
 	return why ~= 1 and why ~= 0 and why ~= INHIBITED
 end
 
+-- Called every tick. The order chosen, once.
 local function watch_menu(dt: number): string?
 	if Now.hold ~= nil then
 		Now.hush()
@@ -6773,6 +7056,7 @@ local function watch_menu(dt: number): string?
 		end
 	end
 	since_poll += dt
+	-- every tick: no line is seen before it is hidden
 	if since_poll < (if held or force ~= nil then 0.0 elseif m ~= nil then 0.1 else 1.0) then
 		return chosen
 	end
@@ -6869,16 +7153,19 @@ local function watch_menu(dt: number): string?
 	return chosen
 end
 
+-- The game's table of choices ------------------------------------------------------------
 
+-- A choice names an action of the game's; this is the button behind it. The last three were seen in play.
 local KEY_OF: { [number]: string } = { [0x37933367] = "A", [0x22A3B800] = "B", [0xA4DB0458] = "X", [0x771D6E13] = "Y",
 	[0xF8982F00] = "X", [0x26A18F47] = "X", [0xC70BFBB8] = "X" }
 
-local DEFS = 0xA9B3EB8
+local DEFS = 0xA9B3EB8              -- -> definitions, then their number
 local DEF_SIZE = 0x150
 local action_of: { [number]: number } = {}
 Now.action_of, Now.key_of = action_of, KEY_OF
 local defs: any = nil
 
+-- The game's table of choices, read once, a few reads a tick.
 local function load_defs()
 	if defs == nil then
 		local base = image_base()
@@ -6905,9 +7192,9 @@ function Switch.tick(dt: number)
 	Switch.look -= dt
 	if Switch.id == nil and Switch.look <= 0.0 then -- the mod's tile on the phone
 		Switch.look = 5.0
-		local pic = Draw.picture("partner_orders_app.png")
+		local pic = Draw.picture("better_partner_app.png")
 		local ok, id = pcall(function()
-			return vise.gameui.phone.app_add("partner_orders", words("app"), (pic :: any).key)
+			return vise.gameui.phone.app_add("better_partner", words("app"), (pic :: any).key)
 		end)
 		Switch.id = if ok and type(id) == "number" then id else nil
 	end
@@ -6919,7 +7206,7 @@ function Switch.tick(dt: number)
 		page:set_toggle("on", Switch.want)
 		Switch.left = 1.8
 	end
-	if Switch.want ~= Switch.on and Give.run == nil then
+	if Switch.want ~= Switch.on and Give.run == nil then -- a bag between two hands gets there first
 		Switch.on = Switch.want
 		if not Switch.on then
 			finish(nil, true)
@@ -6981,13 +7268,13 @@ vise.on_tick(function(dt: number)
 	if not Now.warm then
 		Now.warm = true -- loads the wheel's pictures now, not when it first opens
 		read_screen()
-		icons = Draw.picture("partner_orders_signs.png")
+		icons = Draw.picture("better_partner_signs.png")
 		Draw.begin_frame(dt)
 		Draw.end_frame()
 	end
 	Order.tick()
 	if Steal.sale ~= nil and Steal.sale.busy() then
-		Steal.sale.paid = function()
+		Steal.sale.paid = function() -- the game shows the money itself
 			Steal.sale.write(french)
 		end
 		Steal.sale.lost = function()
@@ -7012,6 +7299,7 @@ vise.on_tick(function(dt: number)
 		start(order, aimed())
 	end
 
+	-- The object scan runs every tick, a part at a time.
 	local j = job
 	if j ~= nil and j.stage == "scan" then
 		j.scan.time = (j.scan.time or 0.0) + dt
@@ -7019,12 +7307,14 @@ vise.on_tick(function(dt: number)
 	if j ~= nil and j.stage == "scan" and not j.scan.done then
 		local me = player()
 		if j.scan.inside and not j.scan.swept then
+			-- Only when the room shows nothing is the game's whole object list read: that takes long.
 			j.scan.swept = me == nil or sweep(j.scan, me)
 			j.scan.done = j.scan.swept and j.scan.total > 0
 		else
 			j.scan.done = scan_some(j.scan)
 		end
 	elseif j ~= nil and j.scan ~= nil and j.scan.inside and not j.scan.swept then
+		-- Your partner is already at work; the rest of the room is still being looked over.
 		local me = player()
 		j.scan.time += dt
 		j.scan.swept = me == nil or sweep(j.scan, me)
@@ -7054,7 +7344,7 @@ vise.on_tick(function(dt: number)
 	local every = CONFIG.tick_s
 	if job ~= nil then
 		if job.steal ~= nil or job.bring ~= nil and job.bring.stage ~= "phone" then
-			every = 0.0
+			every = 0.0 -- driving
 		elseif Walk.quick[job.stage] then
 			every = 0.04
 		elseif job.stage == "fetch" then
@@ -7077,6 +7367,7 @@ vise.on_tick(function(dt: number)
 	end
 end)
 
+-- On its own, so that the camera is freed even if the handler above fails.
 vise.on_tick(function()
 	if Now.frozen and not Now.still_open then
 		free_camera()
@@ -7084,6 +7375,7 @@ vise.on_tick(function()
 	Now.still_open = false
 end)
 
+-- Natives work here on a reload or a removal, not on shutdown.
 vise.on_unload(function(reason: string)
 	if reason ~= "shutdown" then
 		free_camera()

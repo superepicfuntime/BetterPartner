@@ -1,4 +1,4 @@
--- Partner Orders: while your partner holds the door, a hostage who makes a run for it is threatened and sent back.
+-- Better Partner: while your partner holds the door, a hostage who makes a run for it is threatened and sent back.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Only people already held up count, so never a passer-by or an officer. Your partner aims and speaks, and never fires.
 -- An order is only ever given to someone who is up and running, never to someone still on the floor.

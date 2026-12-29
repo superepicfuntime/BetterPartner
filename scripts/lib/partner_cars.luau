@@ -1,4 +1,4 @@
--- Partner Orders: the cars (follow me in a car, the car to sell).
+-- Better Partner: the cars (follow me in a car, the car to sell).
 -- SPDX-License-Identifier: GPL-3.0-or-later
 return function(env: any): any
 local CONFIG = env.CONFIG
