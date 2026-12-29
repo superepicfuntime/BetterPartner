@@ -1,7 +1,8 @@
 -- The game's own draw for plain cash whose sum it has not fixed yet. Reads only: nothing written, no native called.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Used by partner_orders.luau: it gets draw(item) and own_table(base, item) added to `Walk`.
-return function(Walk: any, mem: (number, number) -> buffer?, u32_at: (number) -> number?, u64_at: (number) -> number?, image_base: () -> number?, log: (string) -> ())
+return function(Walk: any, mem: (number, number) -> buffer?, u32_at: (number) -> number?, u64_at: (number) -> number?,
+	image_base: () -> number?, log: (string) -> ())
     local ARCH, TABLES = 0x76D5CD0, 0x99A9F98 -- model registry; loot table manager
     local known: { [string]: number } = {}
     local kept: any = {} -- tables already read
@@ -13,7 +14,8 @@ return function(Walk: any, mem: (number, number) -> buffer?, u32_at: (number) ->
         local count = u32_at(base + ARCH + 4)
         local list, stride = u64_at(base + ARCH - 0x38), u32_at(base + ARCH - 0x30)
         local high, low = tonumber(string.sub(model, 1, 8), 16), tonumber(string.sub(model, 9, 16), 16)
-        if count == nil or count == 0 or count > 0x100000 or list == nil or stride == nil or #model ~= 16 or high == nil or low == nil then
+        if count == nil or count == 0 or count > 0x100000 or list == nil or stride == nil or #model ~= 16 or high == nil
+	or low == nil then
             return nil
         end
         local at = ((high % count) * (4294967296 % count) + low) % count
@@ -74,7 +76,8 @@ return function(Walk: any, mem: (number, number) -> buffer?, u32_at: (number) ->
                     local tag = buffer.readu8(raw, i)
                     open = open or tag == 0x80
                     local at = 16 + i * 40
-                    if tag == bit32.band(id, 0x7F) and buffer.readu32(raw, at) == id and bit32.band(buffer.readu8(raw, at + 0x24), 4) == 0 then
+                    if tag == bit32.band(id, 0x7F) and buffer.readu32(raw, at) == id
+	and bit32.band(buffer.readu8(raw, at + 0x24), 4) == 0 then
                         local count = buffer.readu16(raw, at + 0x18)
                         local from = buffer.readu32(raw, at + 0x14) * 4294967296 + buffer.readu32(raw, at + 0x10)
                         local list = if count > 0 and count <= 64 then mem(from, count * 0x28) else nil
@@ -88,7 +91,8 @@ return function(Walk: any, mem: (number, number) -> buffer?, u32_at: (number) ->
                                 return nil, nil -- a condition: not ours to judge
                             end
                             table.insert(rows, { what = buffer.readu32(list, q), chance = buffer.readf32(list, q + 0x14),
-                                sort = buffer.readu32(list, q + 0x18), min = buffer.readu32(list, q + 0x1C), max = buffer.readu32(list, q + 0x20) })
+                                sort = buffer.readu32(list, q + 0x18), min = buffer.readu32(list, q + 0x1C),
+	max = buffer.readu32(list, q + 0x20) })
                         end
                         return buffer.readu32(raw, at + 8), rows
                     end

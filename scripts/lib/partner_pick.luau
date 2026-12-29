@@ -4,7 +4,8 @@
 return function(d: any): any
 	local call, log, words, Steal = d.call, d.log, d.words, d.steal
 	local Draw, title = d.draw or require("ui_kit_draw"), d.title or require("partner_title")
-	local P: any = { last_s = 30.0, look_s = 0.1, again_s = 3.0, rest_s = 0.3, wide = 2.2, -- at the wheel the view stays on your own car: one beside it counts
+	-- at the wheel the view stays on your own car: one beside it counts
+	local P: any = { last_s = 30.0, look_s = 0.1, again_s = 3.0, rest_s = 0.3, wide = 2.2,
 		 gold = { 80, 58, 8 }, red = { 80, 5, 4 } }
 	-- What B does in the game: ducking in a car, the choices at hand on foot (measured). Not while a car is being chosen.
 	-- The last one is crouching: on foot, a short press of B.
@@ -13,10 +14,12 @@ return function(d: any): any
 	for _, control in { 0xC870B7ED, 0xF1301666, 0x3E7CF9A4, 0xB985AA5E, 0xB73BCA77, 0xC1989F95, 0x73846677, 0xEED15F18 } do
 		table.insert(OURS, control)
 	end
-	local WHY: { [string]: string } = { steal_tracker = "w_tracker", sell_own = "w_own", sell_limit = "w_limit", sell_story = "w_unsold",
+	local WHY: { [string]: string } = { steal_tracker = "w_tracker", sell_own = "w_own", sell_limit = "w_limit",
+		sell_story = "w_unsold",
 		sell_bags = "w_loaded", steal_far = "w_far", steal_cloner = "pick_cloner", steal_shut = "pick_shut",
 		haul_empty = "w_haul_empty", boot_far = "w_boot_far", boot_locked = "w_boot_locked" }
-	local TAKEN: { [string]: boolean } = { steal_taken = true, no_car = true, steal_wreck = true, steal_yours = true } -- not lit at all: the traffic
+	-- not lit at all: the traffic
+	local TAKEN: { [string]: boolean } = { steal_taken = true, no_car = true, steal_wreck = true, steal_yours = true }
 
 	local function light(car: any, on: boolean, c: { number })
 		if d.valid(car) then
@@ -64,10 +67,12 @@ return function(d: any): any
 	-- vodka's own keys (bindings.ini), as it hands them out: it follows the game's layout, so B and X move with the seat
 	-- (measured on foot and at the wheel). Arrows stay arrows.
 	P.foot = { btn_b = "CTRL", btn_x = "R" } :: { [string]: string }
-	P.keys = { btn_a = "SPACE", btn_b = "R", btn_x = "X", btn_y = "F", btn_lb = "TAB", btn_rb = "Q", btn_lt = "RMB", btn_rt = "LMB", btn_r3 = "C",
+	P.keys = { btn_a = "SPACE", btn_b = "R", btn_x = "X", btn_y = "F", btn_lb = "TAB", btn_rb = "Q", btn_lt = "RMB",
+		btn_rt = "LMB", btn_r3 = "C",
 		btn_rs = "MOUSE", btn_dpad_right = "E" } :: { [string]: string }
 	local function letters(name: string): string?
-		return if not P.kb then nil elseif name == "btn_rs" and words("pick_ok") == "VALIDER" then "SOURIS" elseif name == "btn_a" and words("pick_ok") == "VALIDER" then "ESPACE"
+		return if not P.kb then nil elseif name == "btn_rs" and words("pick_ok") == "VALIDER" then "SOURIS" elseif name == "btn_a"
+			and words("pick_ok") == "VALIDER" then "ESPACE"
 			else if P.seated then P.keys[name] else P.foot[name] or P.keys[name]
 	end
 	-- A PlayStation controller: its own marks, drawn here (the atlas only has the Xbox ones).
@@ -123,7 +128,8 @@ return function(d: any): any
 		end
 		local a = c[4]
 		Draw.round_rect(x, y, w, h, h * 0.2, { 249, 249, 249, a })
-		Draw.text(key, x + w / 2, y + h * 0.5 - h * 0.72 * 0.55, { size = h * 0.72, face = "heavy", color = { 28, 28, 33, a }, align = "center" })
+		Draw.text(key, x + w / 2, y + h * 0.5 - h * 0.72 * 0.55,
+			{ size = h * 0.72, face = "heavy", color = { 28, 28, 33, a }, align = "center" })
 	end
 	-- One mark of the wheel, its middle at cx, cy; a long key grows to the left, inside its tile.
 	function P.mark(name: string, cx: number, cy: number, h: number, a: number)
@@ -140,7 +146,8 @@ return function(d: any): any
 			m.mouse = nil
 			return 0, 0
 		end
-		local yaw, pitch = call("CAMERA::GET_GAMEPLAY_CAM_RELATIVE_HEADING", "->f32"), call("CAMERA::GET_GAMEPLAY_CAM_RELATIVE_PITCH", "->f32")
+		local yaw, pitch = call("CAMERA::GET_GAMEPLAY_CAM_RELATIVE_HEADING", "->f32"),
+			call("CAMERA::GET_GAMEPLAY_CAM_RELATIVE_PITCH", "->f32")
 		if type(yaw) ~= "number" or type(pitch) ~= "number" then
 			return 0, 0
 		end
@@ -231,9 +238,11 @@ return function(d: any): any
 		Draw.begin_frame(dt)
 		Draw.set_alpha(math.min(1, P.age / 0.15))
 		local x, y = Draw.width() / 2, Draw.height() * 0.80
-		local text = words(if P.car == nil then "pick_none" elseif P.no ~= nil then WHY[P.no] or "pick_no" else "pick_" .. P.order)
+		local text = words(if P.car == nil then "pick_none" elseif P.no ~= nil then WHY[P.no] or "pick_no"
+			else "pick_" .. P.order)
 		Draw.shape("soft", x - 260, y - 40, 520, 120, { 8, 7, 12, 0.55 })
-		title(text, x, y, 32, 420, if P.car == nil then { 190, 190, 196, 1 } elseif P.no ~= nil then { 240, 92, 84, 1 } else { 255, 255, 255, 1 })
+		title(text, x, y, 32, 420, if P.car == nil then { 190, 190, 196, 1 } elseif P.no ~= nil then { 240, 92, 84, 1 }
+			else { 255, 255, 255, 1 })
 		local hints: { any } = { { "btn_b", words("pick_off") } }
 		if P.car ~= nil and P.no == nil then
 			table.insert(hints, 1, { "btn_dpad_right", words("pick_ok") })

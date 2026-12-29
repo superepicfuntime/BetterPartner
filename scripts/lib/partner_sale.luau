@@ -7,7 +7,8 @@ return function(d: any): any
 	local call, log, Steal = d.call, d.log, d.steal
 	local Sale: any = {
 		speed = 24.0, slow = 9.0,           -- m/s; the last stretch
-		flags = 0x10022F,                   -- by the roads, round what stands there, no red lights; 0x4000 would hold them at the street's speed limit (20 km/h seen)
+		-- by the roads, round what stands there, no red lights; 0x4000 would hold them at the street's speed limit (20 km/h seen)
+		flags = 0x10022F,
 		slow_m = 60.0, park_m = 14.0, near_m = 45.0, give_up_m = 80.0,
 		away_m = 120.0,                     -- lost from here on: the game took them away on their way, the trip goes on unseen
 		drive_s = 1200.0, unseen = 16.0,    -- m/s for the part nobody sees
@@ -21,12 +22,14 @@ return function(d: any): any
 		{ -2479.0, -6044.7, 3.1, "Key Lento" }, { -1134.3, 1208.3, 6.7, "La Perle" }, { -1077.5, 6522.1, 28.7, "Millport" },
 		{ 1823.7, 917.3, 3.9, "Ocean Beach" }, { -6584.7, 3905.2, 0.0, "Port Gellhorn" }, { -1572.7, -1630.2, 3.7, "Salton" },
 		{ -6428.3, -6280.7, 3.2, "Southwind" }, { -443.7, 1766.1, 3.1, "Stockyard" }, { 313.1, 3752.3, 10.0, "Waning Sands" },
-		{ 1488.3, 2146.1, 5.5, "Washington Beach" }, { -4980.5, -3443.7, 4.5, "Watson Bay" }, { 135.0, 289.9, 2.9, "Waxman Island" },
+		{ 1488.3, 2146.1, 5.5, "Washington Beach" }, { -4980.5, -3443.7, 4.5, "Watson Bay" },
+			{ 135.0, 289.9, 2.9, "Waxman Island" },
 		{ -4206.4, -264.9, 11.1, "West Vice-Dale" },
 	}
 	local MOSES = { -6443.2, 3284.5, 5.4, "Moses" }
 	local OPENS = { [0x3A402C7E] = 0x9E77F306, [0xBCD8A25F] = 0x74113C00 } -- a tracker, and what lets you sell it
-	local PLAIN = { [0] = true, [0xFFFFFFFF] = true, [0x8BC8BE8D] = true, [0x2147F71C] = true } -- none, basic, and one the shop never refuses
+	-- none, basic, and one the shop never refuses
+	local PLAIN = { [0] = true, [0xFFFFFFFF] = true, [0x8BC8BE8D] = true, [0x2147F71C] = true }
 
 	local BARRED = { [0xFBC312FD] = true, [0xFDC63D86] = true, [0x58AA0CBE] = true }
 
@@ -69,12 +72,17 @@ return function(d: any): any
 		local item = tonumber(call("VEHICLE::_GET_CURRENT_MOD_ITEM_IN_SLOT_ON_VEHICLE", "h,u32->i32", car, Steal.TRACKER_SLOT))
 		if item == nil then
 			return "steal_unsure"
-		elseif call("VEHICLE::IS_VEHICLE_STOLEN", "h->b", car) ~= true and (known or call("VEHICLE::GET_IS_VEHICLE_ENGINE_RUNNING", "h->b", car) ~= true and call("VEHICLE::_VEHICLE_IS_KEY_LOCKED", "h->b", car) ~= true) then
-			return "sell_own" -- a car of yours is never taken to be sold. After a load the game has no "last car" (seen in play): the parked cars of the street need a key, yours do not
+		elseif call("VEHICLE::IS_VEHICLE_STOLEN", "h->b", car) ~= true
+			and (known or call("VEHICLE::GET_IS_VEHICLE_ENGINE_RUNNING", "h->b", car) ~= true
+			and call("VEHICLE::_VEHICLE_IS_KEY_LOCKED", "h->b", car) ~= true) then
+			-- a car of yours is never taken to be sold. After a load the game has no "last car" (seen in play): the parked cars of the street need a key, yours do not
+			return "sell_own"
 		end
 		item %= 4294967296
-		for hash, refused in { [0xEFBEAB71] = false, [0x50B8B193] = true, [0x4B4CB035] = true } do -- cars of the story, as the shop tells them
-			if call("DECORATOR::DECOR_EXIST_ON", "h,u32->b", car, hash) == true and call("DECORATOR::DECOR_GET_BOOL", "h,u32->b", car, hash) == refused then
+		-- cars of the story, as the shop tells them
+		for hash, refused in { [0xEFBEAB71] = false, [0x50B8B193] = true, [0x4B4CB035] = true } do
+			if call("DECORATOR::DECOR_EXIST_ON", "h,u32->b", car, hash) == true
+				and call("DECORATOR::DECOR_GET_BOOL", "h,u32->b", car, hash) == refused then
 				return "sell_story"
 			end
 		end
@@ -111,7 +119,8 @@ return function(d: any): any
 			return nil, nil, "sell_later"
 		end
 		local known = car == last or car == own or car == now
-		local no = if Sale.trip ~= nil then "sell_busy" else Sale.refusal(car, known) or Steal.refusal(car, me, partner, known, 200.0) or Sale.closed(car, buyer)
+		local no = if Sale.trip ~= nil then "sell_busy" else Sale.refusal(car, known)
+			or Steal.refusal(car, me, partner, known, 200.0) or Sale.closed(car, buyer)
 		if no == nil and Sale.loaded ~= nil and Sale.loaded(car) then
 			no = "sell_bags" -- the loot in the boot would go with the car
 		end
@@ -208,19 +217,23 @@ return function(d: any): any
 	function Sale.price(car: string, b: any): number?
 		local function key(v: any): number return (tonumber(v) or 0) % 4294967296 end
 		local function num(v: any): number return tonumber(v) or 0.0 end
-		local item = key(call("VEHICLE::_GET_ITEM_VARIANT", "u32->i32", key(call("VEHICLE::_GET_CURRENT_VEHICLE_ITEM", "h->i32", car))))
+		local item = key(call("VEHICLE::_GET_ITEM_VARIANT", "u32->i32",
+			key(call("VEHICLE::_GET_CURRENT_VEHICLE_ITEM", "h->i32", car))))
 		local kind = if table.find(b.models, model(car)) ~= nil then 0x8B79220E -- a model sold before brings less
 			elseif call("MISC::_CONDITION_IS_ACTIVE", "u32->b", 0x63F7F2EB) == true then 0xE93EDD98 else 0xF6F67907
 		local p = Sale.row(item, kind) or Sale.row(item, 0x30AA1CF3)
 		if p == nil or p <= 0 then
 			return nil
 		end
-		if call("UNLOCK::UNLOCK_IS_UNLOCKED", "u32,i32->b", 0x1BAD7D5, 0) == true and call("UNLOCK::UNLOCK_IS_UNLOCKED", "u32,i32->b", 0x4746FC61, 0) == true then
+		if call("UNLOCK::UNLOCK_IS_UNLOCKED", "u32,i32->b", 0x1BAD7D5, 0) == true
+			and call("UNLOCK::UNLOCK_IS_UNLOCKED", "u32,i32->b", 0x4746FC61, 0) == true then
 			p += math.floor(p * 0.1)
 		end
-		local hurt = (1.5 * num(call("VEHICLE::_GET_VEHICLE_ENGINE_DAMAGE_LEVEL", "h->f32", car)) + num(call("VEHICLE::_GET_VEHICLE_BODY_DAMAGE_LEVEL", "h->f32", car))
+		local hurt = (1.5 * num(call("VEHICLE::_GET_VEHICLE_ENGINE_DAMAGE_LEVEL", "h->f32",
+			car)) + num(call("VEHICLE::_GET_VEHICLE_BODY_DAMAGE_LEVEL", "h->f32", car))
 			+ 5.0 * num(call("VEHICLE::_GET_VEHICLE_PART_RELATIVE_DAMAGE_TOTAL", "h->f32", car))
-			+ (if num(call("VEHICLE::_GET_VEHICLE_PART_GROUP_DAMAGE", "h,u32->f32", car, 0xBF7DCC43)) > 0 then 0.2 else 0.0)) / 0.77 * math.sqrt(1000.0)
+			+ (if num(call("VEHICLE::_GET_VEHICLE_PART_GROUP_DAMAGE", "h,u32->f32", car, 0xBF7DCC43)) > 0 then 0.2
+				else 0.0)) / 0.77 * math.sqrt(1000.0)
 		if hurt ~= hurt then
 			return nil
 		end
@@ -315,7 +328,8 @@ return function(d: any): any
 		if not s.apart then
 			s.apart = call("PLAYER::_IS_SWITCH_PARTNER_ACTIVE", "->b") == false
 			if s.apart then
-				log(string.format("sale: parted %s, %.0f m from you", if s.parts ~= nil and s.you < 200.0 then "on purpose" else "by the game", s.you))
+				log(string.format("sale: parted %s, %.0f m from you", if s.parts ~= nil and s.you < 200.0 then "on purpose"
+					else "by the game", s.you))
 			elseif s.you < 100.0 and s.part_t >= 4.0 and mine ~= s.car and (s.parts or 0) < 4 then
 				s.part_t, s.parts, s.part = 0.0, (s.parts or 0) + 1, true
 			end
@@ -346,7 +360,8 @@ return function(d: any): any
 			elseif s.since > 5.0 then
 				stop(j)
 			end
-		elseif left <= Sale.park_m + v * 0.5 or s.about >= 20.0 or left <= Sale.near_m and s.still >= 3.0 or left <= Sale.give_up_m and s.still >= 6.0 and s.retries >= 2 then
+		elseif left <= Sale.park_m + v * 0.5 or s.about >= 20.0 or left <= Sale.near_m and s.still >= 3.0
+			or left <= Sale.give_up_m and s.still >= 6.0 and s.retries >= 2 then
 			s.parking = true
 			stop(j)
 		elseif s.age > Sale.drive_s then
@@ -380,11 +395,13 @@ return function(d: any): any
 		if s == nil or s.sale == nil or s.price == nil or Sale.trip ~= nil or (s.stage ~= "deliver" and s.stage ~= "leave") then
 			return false
 		end
-		if call("ENTITY::DOES_ENTITY_EXIST", "h->b", j.partner) == true and call("ENTITY::IS_ENTITY_DEAD", "h->b", j.partner) == true then
+		if call("ENTITY::DOES_ENTITY_EXIST", "h->b", j.partner) == true
+			and call("ENTITY::IS_ENTITY_DEAD", "h->b", j.partner) == true then
 			return false
 		end
 		s.apart = s.apart or call("PLAYER::_IS_SWITCH_PARTNER_ACTIVE", "->b") == false
-		if s.stage == "deliver" and s.you < Sale.away_m and not (s.apart and (not d.alive(s.car) or d.apart(j.partner, s.car) > 500.0)) then
+		if s.stage == "deliver" and s.you < Sale.away_m and not (s.apart and (not d.alive(s.car) or d.apart(j.partner,
+			s.car) > 500.0)) then
 			return false
 		end
 		Sale.trip = { car = s.car, price = s.price, gen = s.gen, model = s.model, buyer = s.sale, clock = 0.0, wait = 0.0,
@@ -418,7 +435,8 @@ return function(d: any): any
 				return false -- never taken when it cannot be paid
 			end
 			t.asked = true
-			call("ENTITY::SET_ENTITY_AS_MISSION_ENTITY", "h,b,b->", t.car, true, true) -- without it, removing a car of the street crashes
+			-- without it, removing a car of the street crashes
+			call("ENTITY::SET_ENTITY_AS_MISSION_ENTITY", "h,b,b->", t.car, true, true)
 			local b = buffer.create(16)
 			buffer.writestring(b, 0, t.car)
 			call("VEHICLE::DELETE_VEHICLE", "buf->", b)
@@ -436,7 +454,8 @@ return function(d: any): any
 
 	-- The text goes in your partner's own conversation too, with two answers, as after the fence. It lives in memory: nothing goes in the save.
 	local ANSWERS = {
-		fr = { "On se rejoint !", "Super ! Je te retrouve plus tard.", { "Ouais jrv", "J'arrive" }, "On se voit tout \u{E0} l'heure." },
+		fr = { "On se rejoint !", "Super ! Je te retrouve plus tard.", { "Ouais jrv", "J'arrive" },
+			"On se voit tout \u{E0} l'heure." },
 		en = { "Let's meet up!", "Great! I'll see you later.", { "Yeah omw", "On my way" }, "See you in a bit." },
 	}
 	local function text(s: string): buffer
@@ -571,7 +590,8 @@ return function(d: any): any
 		else
 			kept = vise.gameui.save_set(Sale.name, b.gen, note)
 		end
-		log(string.format("sale: sold to %s for $%d, today $%d, noted %s", t.buyer[4], paid, if t.buyer == MOSES then b.moses else b.shop, tostring(kept)))
+		log(string.format("sale: sold to %s for $%d, today $%d, noted %s", t.buyer[4], paid, if t.buyer == MOSES then b.moses
+			else b.shop, tostring(kept)))
 		return paid
 	end
 	-- The mod stops or is reloaded: a car already gone is paid now, or it never would be.
@@ -649,11 +669,15 @@ return function(d: any): any
 	end
 	-- Your partner writes that it is sold and asks whether to come. "Meet up" on the wheel is the yes; saying nothing is the no.
 	local WORDS = {
-		fr = { "J'ai vendu la voiture. Je peux te retrouver, ou on se voit plus tard.", "C'est vendu. Je peux te retrouver, ou on se voit plus tard.", "Voiture vendue. Je peux te retrouver, ou on se voit plus tard." },
-		en = { "I sold the car. I can meet you, or see you later.", "It's sold. I can meet you, or see you later.", "Car's sold. I can meet you, or see you later." },
+		fr = { "J'ai vendu la voiture. Je peux te retrouver, ou on se voit plus tard.",
+			"C'est vendu. Je peux te retrouver, ou on se voit plus tard.",
+			"Voiture vendue. Je peux te retrouver, ou on se voit plus tard." },
+		en = { "I sold the car. I can meet you, or see you later.", "It's sold. I can meet you, or see you later.",
+			"Car's sold. I can meet you, or see you later." },
 	}
 	local NAMES = { [0x072B3FF4] = "Jason", [0xD058819F] = "Lucia" }
-	local FACES = { [0x072B3FF4] = "0xAFDFB932A8245058", [0xD058819F] = "0x2B1E7A738B07F219" } -- as in the game's own conversations
+	-- as in the game's own conversations
+	local FACES = { [0x072B3FF4] = "0xAFDFB932A8245058", [0xD058819F] = "0x2B1E7A738B07F219" }
 	function Sale.busy(): boolean
 		return Sale.trip ~= nil or Sale.note ~= nil or Sale.chat ~= nil
 	end
@@ -672,7 +696,8 @@ return function(d: any): any
 	end
 	function Sale.card(who: number, said: string): any
 		local name = text(NAMES[who] or "")
-		local ok, id = pcall(call, "VISE::_PHONE_NOTIFY", "u32,buf,buf,buf,u32,u64,u32->u32", who, name, name, text(said), 1, FACES[who], 5000)
+		local ok, id = pcall(call, "VISE::_PHONE_NOTIFY", "u32,buf,buf,buf,u32,u64,u32->u32", who, name, name, text(said), 1,
+			FACES[who], 5000)
 		if ok and (tonumber(id) or 0) ~= 0 then
 			return id
 		end

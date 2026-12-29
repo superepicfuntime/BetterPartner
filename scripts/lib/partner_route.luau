@@ -59,7 +59,8 @@ function M.map(scan: any, partner: string, queue: { any }?, meets: any)
 				rays += 1
 				local ti = math.floor(key / 1000 + 0.5)
 				local tk = key - ti * 1000
-				if meets({ x = m.at.x + i * S.cell, y = m.at.y + k * S.cell, z = z }, { x = m.at.x + ti * S.cell, y = m.at.y + tk * S.cell, z = z }, 81, partner) ~= nil then
+				if meets({ x = m.at.x + i * S.cell, y = m.at.y + k * S.cell, z = z },
+					{ x = m.at.x + ti * S.cell, y = m.at.y + tk * S.cell, z = z }, 81, partner) ~= nil then
 					m.shut[c * 4 + way] = true
 					m.shut[key * 4 + (way + 2) % 4] = true
 				elseif not m.free[key] then

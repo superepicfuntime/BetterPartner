@@ -179,7 +179,8 @@ local function type_object(): (number?, string?)
 		return nil, nil
 	end
 	local r = mem(ptr(b, 16), 0x88)
-	if r == nil or u32(r, 0x10) ~= 0x0D8B32B2 or u32(r, 0x14) ~= 0x9777103E or u32(r, 0x18) ~= 0x8AE82C70 or buffer.readu16(r, 0x70) ~= 0x20 then
+	if r == nil or u32(r, 0x10) ~= 0x0D8B32B2 or u32(r, 0x14) ~= 0x9777103E or u32(r, 0x18) ~= 0x8AE82C70
+		or buffer.readu16(r, 0x70) ~= 0x20 then
 		return nil, nil
 	end
 	return p, text
@@ -198,7 +199,8 @@ function Delivery.entity(): string?
 	local a = Delivery.account()
 	local car = if owner ~= nil and a ~= nil then Delivery.car(a.service, owner) else nil
 	local e = if car ~= nil then car.entity else nil
-	return if e ~= nil and e ~= string.rep("\0", 16) and vise.native.handle_valid(e) and call("ENTITY::DOES_ENTITY_EXIST", "h->b", e) == true then e else nil
+	return if e ~= nil and e ~= string.rep("\0", 16) and vise.native.handle_valid(e)
+		and call("ENTITY::DOES_ENTITY_EXIST", "h->b", e) == true then e else nil
 end
 
 -- Everything the app checks before it sends, and nothing sent here: (why not, the order).

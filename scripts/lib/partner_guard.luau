@@ -96,7 +96,8 @@ function G.stop(mine: boolean?)
 end
 
 local function on_post(pal: string): boolean
-	return call("PED::IS_PED_DEFENSIVE_AREA_ACTIVE", "h,b->b", pal, false) == true or call("PED::IS_PED_DEFENSIVE_AREA_ACTIVE", "h,b->b", pal, true) == true
+	return call("PED::IS_PED_DEFENSIVE_AREA_ACTIVE", "h,b->b", pal, false) == true
+		or call("PED::IS_PED_DEFENSIVE_AREA_ACTIVE", "h,b->b", pal, true) == true
 end
 
 local function speak(pal: string)
@@ -121,12 +122,14 @@ local function speak(pal: string)
 	buffer.writeu32(b, 0x28, 2)
 	buffer.writeu32(b, 0x40, 2)
 	buffer.writeu32(b, 0x44, 0x00010101)
-	log(string.format("door: threat %08X %s", lines[i], tostring(call("AUDIO::PLAY_PED_AMBIENT_SPEECH_NATIVE", "h,buf->b", pal, b) == true)))
+	log(string.format("door: threat %08X %s", lines[i], tostring(call("AUDIO::PLAY_PED_AMBIENT_SPEECH_NATIVE", "h,buf->b", pal,
+		b) == true)))
 end
 
 local function walk_aiming(a: any, x: number, y: number)
 	-- No flag: aims, does not fire. The aim only lasts as long as the walk, so there is always one going on.
-	call("TASK::TASK_GO_TO_COORD_WHILE_AIMING_AT_ENTITY", "h,v3,h,f32,f32,i32,i32,u32,h->", a.pal, x, y, a.z, a.at, 1.0, 0.5, 0, 0, FULL_AUTO, NONE)
+	call("TASK::TASK_GO_TO_COORD_WHILE_AIMING_AT_ENTITY", "h,v3,h,f32,f32,i32,i32,u32,h->", a.pal, x, y, a.z, a.at, 1.0, 0.5, 0,
+		0, FULL_AUTO, NONE)
 	a.tx, a.ty, a.leg = x, y, S.t
 end
 
@@ -212,7 +215,8 @@ local function look(me: string, pal: string)
 				elseif p.back ~= nil then
 					local left = far(x, y, p.x, p.y)
 					if left <= C.home and S.t - p.back >= C.least_s or S.t - p.back > C.back_s then
-						log(string.format("door: %s, %.1f m from their place, %.1f s", if left <= C.home then "back" else "would not go back", left, S.t - p.back))
+						log(string.format("door: %s, %.1f m from their place, %.1f s", if left <= C.home then "back"
+							else "would not go back", left, S.t - p.back))
 						if left > C.home then
 							p.rest = S.t + C.rest_s
 						else
@@ -231,7 +235,8 @@ local function look(me: string, pal: string)
 						if S.t - p.up >= 0.15 then
 							p.n += 1
 							p.back, p.up, p.sit = S.t, nil, nil
-							log(string.format("door: one runs, %.1f m from the partner, %.1f m from their place, time %d", d, far(x, y, p.x, p.y), p.n))
+							log(string.format("door: one runs, %.1f m from the partner, %.1f m from their place, time %d", d,
+								far(x, y, p.x, p.y), p.n))
 							send_back(p)
 						end
 					else

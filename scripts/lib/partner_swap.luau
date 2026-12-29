@@ -62,7 +62,8 @@ function X.begin(notes: any)
 	if found == nil then
 		return
 	end
-	S = { me = found.me, pal = found.pal, car = found.car, notes = notes, t = 0.0, tries = {}, since = {}, at = vise.time.clock() }
+	S = { me = found.me, pal = found.pal, car = found.car, notes = notes, t = 0.0, tries = {}, since = {},
+		at = vise.time.clock() }
 	found = nil
 	log("swap: your partner gets out to take the wheel")
 end
@@ -104,7 +105,8 @@ function X.step(dt: number, me: string?, pal: string?, busy: boolean)
 	s.at = clock
 	if busy or me ~= s.me or pal ~= s.pal then
 		return X.stop(if busy then "another order" else "someone changed")
-	elseif call("ENTITY::DOES_ENTITY_EXIST", "h->b", s.car) ~= true or call("PLAYER::_IS_SWITCH_PARTNER_ACTIVE", "->b") == false then
+	elseif call("ENTITY::DOES_ENTITY_EXIST", "h->b", s.car) ~= true
+		or call("PLAYER::_IS_SWITCH_PARTNER_ACTIVE", "->b") == false then
 		return X.stop("the car or your partner is gone")
 	elseif car_of(s.me) ~= s.car then
 		return X.stop("you got out")

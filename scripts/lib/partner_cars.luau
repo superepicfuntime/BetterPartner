@@ -25,7 +25,8 @@ local set_deaf = env.set_deaf
 
 local Steal: any = {
 	TRACKER_SLOT = 0x8C570222,
-	TRACKERS = { [0x8BC8BE8D] = "basic", [0x3A402C7E] = "tier 2", [0xBCD8A25F] = "advanced", [0x2147F71C] = "tier 4", [0x6CFDDD3E] = "military" },
+	TRACKERS = { [0x8BC8BE8D] = "basic", [0x3A402C7E] = "tier 2", [0xBCD8A25F] = "advanced", [0x2147F71C] = "tier 4",
+		[0x6CFDDD3E] = "military" },
 	walk_s = 90.0,          -- to the car at most
 	still_s = 4.0,          -- standing about, not at work on the door: ask again
 	tries = 3,
@@ -98,7 +99,8 @@ function Steal.refusal(car: any, me: string, partner: string, mine: boolean, rea
 	item %= 4294967296
 	local keyless, shut = ask("_SUPPORTS_VEHICLE_KEYS", car), ask("_VEHICLE_IS_KEY_LOCKED", car)
 	log(string.format("car: tracker %s, lock %d, keyless %s, needs a key %s, alarm on %s",
-		Steal.TRACKERS[item] or string.format("%08X", item), lock, tostring(keyless), tostring(shut), tostring(ask("IS_VEHICLE_ALARM_ACTIVATED", car))))
+		Steal.TRACKERS[item] or string.format("%08X", item), lock, tostring(keyless), tostring(shut),
+			tostring(ask("IS_VEHICLE_ALARM_ACTIVATED", car))))
 	if Steal.TRACKERS[item] ~= nil then
 		return "steal_tracker"
 	elseif lock == 2 or lock == 8
@@ -128,7 +130,8 @@ function Steal.looked_at(me: string, but: any, wide: number?): string?
 			local dx, dy, dz = at.x - x, at.y - y, at.z - z
 			local d = math.max(math.sqrt(dx * dx + dy * dy + dz * dz), 0.1)
 			local off = math.acos(math.clamp((dx * fx + dy * fy + dz * fz) / d, -1, 1)) / (math.atan(2.2 / d) + 0.05)
-			if d <= Steal.gaze_m and off < least and (wide == nil or wheel_free(car)) then -- choosing a car: the traffic in between is looked through
+			-- choosing a car: the traffic in between is looked through
+			if d <= Steal.gaze_m and off < least and (wide == nil or wheel_free(car)) then
 				best, least = car, off
 			end
 		end
@@ -223,7 +226,8 @@ local function remember(s: any)
 	local at = position(s.lead)
 	local last = s.tracks[#s.tracks]
 	if at == nil or (last ~= nil and distance(at, last.at) < 8.0) or speed(s.lead) < 4.0
-		or call("ENTITY::IS_ENTITY_IN_AIR", "h->b", s.lead) ~= false or call("ENTITY::IS_ENTITY_IN_WATER", "h->b", s.lead) ~= false then
+		or call("ENTITY::IS_ENTITY_IN_AIR", "h->b", s.lead) ~= false
+			or call("ENTITY::IS_ENTITY_IN_WATER", "h->b", s.lead) ~= false then
 		return
 	end
 	local pitch, roll, yaw = call("ENTITY::GET_ENTITY_ROTATION", "h,i32->v3", s.lead, 2) -- radians
@@ -266,11 +270,14 @@ local function bring_back(j: any, me: string, d: number, dt: number)
 			end
 			if free then
 				s.back, s.halt = 0.0, 0.0
-				call("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", s.car, t.at.x, t.at.y, t.at.z + 0.3, false, false, false, 0.0)
+				call("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", s.car, t.at.x, t.at.y, t.at.z + 0.3, false, false,
+					false, 0.0)
 				call("ENTITY::SET_ENTITY_ROTATION", "h,v3,i32,b->", s.car, t.pitch, t.roll, t.yaw, 2, false)
 				call("VEHICLE::SET_VEHICLE_ON_GROUND_PROPERLY", "h,b,i32,b->b", s.car, false, 0, false)
-				call("VEHICLE::SET_VEHICLE_FORWARD_SPEED", "h,f32,b->", s.car, math.clamp(speed(s.lead), 8.0, 45.0), false) -- after the rotation, which stops it
-				log(string.format("car: %.0f m behind%s, back on your tracks at %.0f m", d, if halted then " and stopped" else "", far))
+				-- after the rotation, which stops it
+				call("VEHICLE::SET_VEHICLE_FORWARD_SPEED", "h,f32,b->", s.car, math.clamp(speed(s.lead), 8.0, 45.0), false)
+				log(string.format("car: %.0f m behind%s, back on your tracks at %.0f m", d, if halted then " and stopped" else "",
+					far))
 				follow(j)
 				return
 			end
@@ -338,10 +345,13 @@ end
 
 Steal.to, Steal.out, Steal.stay = to, out, stay
 local has_sale, make_sale = pcall(require, "partner_sale") -- a car taken to a buyer; without that file, no such order
-local Sale: any = if has_sale then make_sale({ valid = valid, call = call, log = log, steal = Steal, position = position, apart = apart, alive = alive, car_of = car_of, drives = drives }) else nil
+local Sale: any = if has_sale then make_sale({ valid = valid, call = call, log = log, steal = Steal, position = position,
+	apart = apart, alive = alive, car_of = car_of, drives = drives }) else nil
 Steal.sale = Sale
 local has_pick, make_pick = pcall(require, "partner_pick") -- the car is chosen after the order
-Steal.pick = if has_pick then make_pick({ call = call, log = log, words = words, valid = valid, aimed = aimed, player = player, partner = partner_ped, car_of = car_of, drives = drives, steal = Steal, boot = Boot, usable = usable, near_m = function() return CONFIG.known_car_m end, apart = apart }) else nil
+Steal.pick = if has_pick then make_pick({ call = call, log = log, words = words, valid = valid, aimed = aimed, player = player,
+	partner = partner_ped, car_of = car_of, drives = drives, steal = Steal, boot = Boot, usable = usable,
+	near_m = function() return CONFIG.known_car_m end, apart = apart }) else nil
 
 function Steal.begin(j: any, me: string, target: string?): string?
 	local now = car_of(j.partner)
@@ -432,7 +442,8 @@ end
 
 function Steal.cancel(j: any)
 	if j.steal.marked ~= nil and alive(j.partner) and not drives(j.partner, j.steal.car) then
-		call(if j.steal.picked ~= nil and j.steal.opened == nil then "TASK::CLEAR_PED_TASKS_IMMEDIATELY" else "TASK::CLEAR_PED_TASKS",
+		call(if j.steal.picked ~= nil and j.steal.opened == nil then "TASK::CLEAR_PED_TASKS_IMMEDIATELY"
+			else "TASK::CLEAR_PED_TASKS",
 			"h,b,b->", j.partner, false, false) -- losing the permission at the lock, they would break the window
 	end
 	forbid(j, drives(j.partner, j.steal.car))
@@ -511,7 +522,8 @@ function STAGES.enter(j, me, dt, mine)
 			call("VEHICLE::SET_VEHICLE_DOORS_LOCKED", "h,i32->", s.car, 1)
 			call("VEHICLE::_SET_VEHICLE_NEEDS_KEYS", "h,b->", s.car, false)
 			call("VEHICLE::SET_VEHICLE_NEEDS_TO_BE_HOTWIRED", "h,b->", s.car, true)
-			log(string.format("car: the lock is open, %.1f s after the gesture, still at it %s, glass %s", s.opened, tostring(s.busy),
+			log(string.format("car: the lock is open, %.1f s after the gesture, still at it %s, glass %s", s.opened,
+				tostring(s.busy),
 				if ask("_ARE_ALL_VEHICLE_WINDOWS_UNBROKEN", s.car) then "whole" else "broken"))
 			enter(j)
 		end
@@ -678,7 +690,8 @@ function STAGES.convoy(j, me, dt, mine)
 		end
 		if s.told >= 4.0 then
 			s.told = 0.0
-			log(string.format("car: %.0f m behind, you %.0f km/h, they %.0f km/h, %s, top speed +%.0f %%", d, yours * 3.6, v * 3.6,
+			log(string.format("car: %.0f m behind, you %.0f km/h, they %.0f km/h, %s, top speed +%.0f %%", d, yours * 3.6,
+				v * 3.6,
 				if s.other then "follow" else "chase", s.top or 0))
 		end
 	end
@@ -748,7 +761,8 @@ function Steal.step(j: any, me: string, dt: number): (boolean, string?, boolean?
 					return false, "bring_stuck", false
 				end
 			end
-			if (s.stage == "start" or s.stage == "wait" or s.stage == "deliver") and (s.back_in or 0) < 2 then -- seen in play: out by themselves
+			-- seen in play: out by themselves
+			if (s.stage == "start" or s.stage == "wait" or s.stage == "deliver") and (s.back_in or 0) < 2 then
 				s.back_in = (s.back_in or 0) + 1
 				s.work, s.shut, s.pulled, s.tried = 0.0, 0.0, false, 0
 				to(j, "enter")

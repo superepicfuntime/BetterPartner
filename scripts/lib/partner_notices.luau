@@ -164,23 +164,29 @@ N.TEXT = {
 
 -- The same reason under another name: the wheel's words, and what a key means for one order ("order:key").
 local SAME: { [string]: string } = {
-	w_gone = "no_partner", w_no_car = "no_car", w_mission = "busy", w_tracker = "steal_tracker", w_own = "sell_own", w_limit = "sell_limit", w_unsold = "sell_story", w_loaded = "sell_bags",
-	w_later = "sell_later", w_coming = "order_coming", w_premium = "order_premium", w_credit = "order_credit", w_haul_empty = "haul_empty",
+	w_gone = "no_partner", w_no_car = "no_car", w_mission = "busy", w_tracker = "steal_tracker", w_own = "sell_own",
+		w_limit = "sell_limit", w_unsold = "sell_story", w_loaded = "sell_bags",
+	w_later = "sell_later", w_coming = "order_coming", w_premium = "order_premium", w_credit = "order_credit",
+		w_haul_empty = "haul_empty",
 	w_in_car = "hand_car", w_not_now = "hand_no",
 	["hand:in_car"] = "hand_car", ["hand:failed"] = "hand_no",
-	["drive:failed"] = "drive_failed", ["haul:failed"] = "drive_failed", ["kill:failed"] = "kill_failed", ["boot:failed"] = "boot_failed",
+	["drive:failed"] = "drive_failed", ["haul:failed"] = "drive_failed", ["kill:failed"] = "kill_failed",
+		["boot:failed"] = "boot_failed",
 }
 -- What partner_delivery.luau answers when the car is not ordered. "" : nothing to say.
 local ORDER: { [string]: string } = {
 	["no premium"] = "order_premium", ["no credit"] = "order_credit", ["a delivery is under way"] = "order_coming",
-	["no record of your car, or impounded"] = "order_record", ["your car is busy"] = "order_absent", ["your car is not in the world"] = "order_absent",
+	["no record of your car, or impounded"] = "order_record", ["your car is busy"] = "order_absent",
+		["your car is not in the world"] = "order_absent",
 	["your car is damaged"] = "order_damaged", ["someone drives your car"] = "order_driven", ["wanted"] = "order_wanted",
 	["you move too fast"] = "order_moving", ["not a place for deliveries"] = "order_place",
-	["not looked up"] = "order_self", ["account not read"] = "order_self", ["the order cannot be named"] = "order_self", ["no file"] = "order_self",
+	["not looked up"] = "order_self", ["account not read"] = "order_self", ["the order cannot be named"] = "order_self",
+		["no file"] = "order_self",
 	["your car is near"] = "", ["a mission"] = "", ["you are down"] = "",
 }
 -- Known and never shown: successes, progress. After the start of an order also what you or the story decided.
-local QUIET = { going = true, following = true, done = true, order_car = true, bring_ready = true, bring_seat = true, ready_sell = true, steal_parked = true, boot_done = true, press_game = true }
+local QUIET = { going = true, following = true, done = true, order_car = true, bring_ready = true, bring_seat = true,
+	ready_sell = true, steal_parked = true, boot_done = true, press_game = true }
 local QUIET_END = { busy = true, steal_yours = true }
 local NAMES = { [0x072B3FF4] = "Jason", [0xD058819F] = "Lucia" }
 N.SAME, N.ORDER, N.QUIET = SAME, ORDER, QUIET

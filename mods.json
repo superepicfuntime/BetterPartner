@@ -29,7 +29,7 @@
     "scripts/partner_orders_badges.png",
     "scripts/partner_orders_signs.png"
   ],
-  "requires_libs": ["menu_bridge", "prompt_helpers", "ui_kit_draw", "ui_kit_font"],
+  "requires_libs": ["menu_bridge", "ui_kit_draw", "ui_kit_font"],
   "hotkeys": {
     "Hold D-pad right": "Partner wheel (right stick, or the button shown)"
   }

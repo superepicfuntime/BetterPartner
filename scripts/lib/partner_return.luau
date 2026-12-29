@@ -189,7 +189,8 @@ function R.step(dt: number, me: string?, pal: string?, busy: boolean)
 		return
 	end
 	local mine = call("PED::GET_VEHICLE_PED_IS_USING", "h,b->h", me, false)
-	local car = if call("PED::IS_PED_IN_ANY_VEHICLE", "h,b,b,b->b", pal, false, false, false) == true then call("PED::GET_VEHICLE_PED_IS_USING", "h,b->h", pal, false) else nil
+	local car = if call("PED::IS_PED_IN_ANY_VEHICLE", "h,b,b,b->b", pal, false, false,
+		false) == true then call("PED::GET_VEHICLE_PED_IS_USING", "h,b->h", pal, false) else nil
 	if car ~= nil and car ~= mine then
 		if s.told >= R.SETTINGS.out_s then
 			s.told, s.last = 0.0, math.huge

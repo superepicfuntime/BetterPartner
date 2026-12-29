@@ -28,7 +28,8 @@ T.SETTINGS = {
 	answers = 0.95,
 	done = 0.8,
 	same_no_s = 10.0,      -- the same reason is not said again sooner
-	during = { first = 12.0, every = 25.0, chance = 0.3, gap = 45.0, most = 2, fresh = 0.6 }, -- fresh: glass, a lock, the loot goes on
+	-- fresh: glass, a lock, the loot goes on
+	during = { first = 12.0, every = 25.0, chance = 0.3, gap = 45.0, most = 2, fresh = 0.6 },
 	events = {
 		fight_over = { chance = 0.7, gap = 60.0 }, police_start = { chance = 0.6, gap = 120.0 },
 		police_lost = { chance = 0.8, gap = 60.0 }, crash = { chance = 0.5, gap = 45.0 },
@@ -47,14 +48,16 @@ T.SETTINGS = {
 }
 
 -- Ends that are not failures; and the texts a line may replace (only when a line about that very reason is spoken).
-local GOOD = { done = true, boot_done = true, boot_part = true, steal_parked = true, bring_ready = true, bring_seat = true, ready_sell = true, looted = true }
+local GOOD = { done = true, boot_done = true, boot_part = true, steal_parked = true, bring_ready = true, bring_seat = true,
+	ready_sell = true, looted = true }
 T.COVER = { no_loot = "reason", no_car = "reason", bring_ready = "reason", bring_seat = "reason", failed = "any" }
 
 local call: any, log: any, show: any, story: any, enemies: any, holds: any, cash: any = nil, nil, nil, nil, nil, nil, nil
 local S: any = nil
 
 local function fresh()
-	S = { t = 0.0, run = nil, queue = {}, bad = {}, silent = {}, used = {}, last = {}, serial = {}, cooled = {}, asked = {}, no = {}, vars = {}, said = {},
+	S = { t = 0.0, run = nil, queue = {}, bad = {}, silent = {}, used = {}, last = {}, serial = {}, cooled = {}, asked = {},
+		no = {}, vars = {}, said = {},
 		cur = nil, w = nil, poll = 1.0, spoke = 0.0, free = 0.0, ev = {}, idle_at = -1000.0, game = nil, blocked = 0.0 }
 end
 fresh()
@@ -108,7 +111,8 @@ local function look(): any
 	else
 		-- 072B3FF4 is Jason, D058819F is Lucia: the partner tells who the player is.
 		local h = num(call("PLAYER::_GET_PARTNER_PLAYER_CHARACTER_HASH", "->i32")) % 4294967296
-		local lucia = if h == 0x072B3FF4 then true elseif h == 0xD058819F then false else call("PED::IS_PED_MALE", "h->b", me) == false
+		local lucia = if h == 0x072B3FF4 then true elseif h == 0xD058819F then false
+			else call("PED::IS_PED_MALE", "h->b", me) == false
 		w.voice = if lucia then { p = "L", b = "J" } else { p = "J", b = "L" }
 	end
 	w.stars = num(call("PLAYER::GET_PLAYER_WANTED_LEVEL", "h->i32", me))
@@ -116,7 +120,8 @@ local function look(): any
 	local bx, by, bz = call("ENTITY::GET_ENTITY_COORDS", "h,b->v3", pal, true)
 	w.x, w.y, w.z = num(ax), num(ay), num(az)
 	w.apart = math.sqrt((w.x - num(bx)) ^ 2 + (w.y - num(by)) ^ 2 + (w.z - num(bz)) ^ 2)
-	w.foes = num(enemies(me, { x = w.x, y = w.y, z = w.z }, 40.0)) + num(enemies(pal, { x = num(bx), y = num(by), z = num(bz) }, 40.0))
+	w.foes = num(enemies(me, { x = w.x, y = w.y, z = w.z }, 40.0)) + num(enemies(pal, { x = num(bx), y = num(by), z = num(bz) },
+		40.0))
 	w.car, w.pal_car = car_of(me), car_of(pal)
 	w.speed = if w.car ~= nil then num(call("ENTITY::GET_ENTITY_SPEED", "h->f32", w.car)) * 3.6 else 0.0
 	w.hp, w.pal_hp = num(call("ENTITY::GET_ENTITY_HEALTH", "h->i32", me)), num(call("ENTITY::GET_ENTITY_HEALTH", "h->i32", pal))
@@ -170,7 +175,8 @@ local NEEDS: { [string]: (any, any, any) -> any } = {
 	full = function(_w, j) return j ~= nil and j.full == true end,
 	purse = function(_w, j) return j ~= nil and j.purse == true end,
 	target_male = function(_w, j) return j ~= nil and j.target ~= nil and call("PED::IS_PED_MALE", "h->b", j.target) == true end,
-	target_female = function(_w, j) return j ~= nil and j.target ~= nil and call("PED::IS_PED_MALE", "h->b", j.target) == false end,
+	target_female = function(_w, j) return j ~= nil and j.target ~= nil
+		and call("PED::IS_PED_MALE", "h->b", j.target) == false end,
 	bag_cash = function() -- reading the bags is slow, they change slowly
 		if S.cash_at == nil or S.t - S.cash_at > 20.0 then
 			S.cash_at, S.has_cash = S.t, cash ~= nil and cash() == true
@@ -182,7 +188,8 @@ local NEEDS: { [string]: (any, any, any) -> any } = {
 	locked = function(_w, j) return if S.cur ~= nil and S.t - (S.cur.lock_at or -99) <= 20.0 then num(j.locked) else 0 end,
 	resumed = function() return S.cur ~= nil and S.t - (S.cur.calm_at or -99) <= 20.0 end,
 	picking = function(w, j)
-		return j ~= nil and j.steal ~= nil and j.steal.car ~= nil and call("PED::_IS_PED_STEALING_VEHICLE", "h,h->b", w.pal, j.steal.car) == true
+		return j ~= nil and j.steal ~= nil and j.steal.car ~= nil
+			and call("PED::_IS_PED_STEALING_VEHICLE", "h,h->b", w.pal, j.steal.car) == true
 	end,
 	give = function(_w, j, what) return j ~= nil and j.kind ~= nil and not j.back and (what == "any" or what == j.kind) end,
 	take = function(_w, j, what) return j ~= nil and j.kind ~= nil and j.back == true and (what == "any" or what == j.kind) end,
@@ -232,7 +239,10 @@ local function pool(key: string): { any }
 		local f = string.split(row, "\t")
 		if #f >= 8 then -- f[1]: the exchange's group; memory goes by it, its versions count as one
 			local s: any = { id = f[1], tone = f[2], player = f[3], weight = num(f[4]), cooldown = num(f[5]), pick = f[6] == "k",
-				needs = if f[7] ~= "" then string.split(f[7], ",") else {}, lines = {}, fresh = string.find(f[7], "%f[%a]smashed") ~= nil or string.find(f[7], "%f[%a]locked") ~= nil or string.find(f[7], "resumed", 1, true) ~= nil or string.find(f[7], "picking", 1, true) ~= nil, reason = string.find(f[7], "reason:", 1, true) ~= nil and string.find(f[7], "!reason:", 1, true) == nil }
+				needs = if f[7] ~= "" then string.split(f[7], ",") else {}, lines = {},
+					fresh = string.find(f[7], "%f[%a]smashed") ~= nil or string.find(f[7], "%f[%a]locked") ~= nil
+					or string.find(f[7], "resumed", 1, true) ~= nil or string.find(f[7], "picking", 1, true) ~= nil,
+					reason = string.find(f[7], "reason:", 1, true) ~= nil and string.find(f[7], "!reason:", 1, true) == nil }
 			for _, one in string.split(f[8], ";") do
 				local who, voice, hash, vars = string.match(one, "^([pb])([JL])(%x+):(.+)$")
 				if who ~= nil then
@@ -240,7 +250,8 @@ local function pool(key: string): { any }
 					for _, v in string.split(vars :: string, ",") do
 						table.insert(list, num(v))
 					end
-					table.insert(s.lines, { who = who, voice = voice, hash = tonumber(hash :: string, 16), vars = list, key = voice :: string .. hash :: string })
+					table.insert(s.lines, { who = who, voice = voice, hash = tonumber(hash :: string, 16), vars = list,
+						key = voice :: string .. hash :: string })
 				end
 			end
 			table.insert(p, s)
@@ -562,7 +573,8 @@ local function step(dt: number)
 		end
 		spent(key, s)
 		table.remove(run.steps, run.i)
-		for n, one in stamp(if l.ask == "order" and run.steps[run.i] ~= nil then mine_only(lines_of(s, w)) else lines_of(s, w), l) do
+		for n, one in stamp(if l.ask == "order" and run.steps[run.i] ~= nil then mine_only(lines_of(s, w)) else lines_of(s, w),
+			l) do
 			table.insert(run.steps, run.i + n - 1, one)
 		end
 		l = run.steps[run.i]
@@ -623,7 +635,8 @@ local function begin(name: string, action: string, moment: string, wait: number,
 		return nil
 	end
 	spent(key, s)
-	return { name = name, wait = wait, steps = stamp(lines_of(s, w), { ask = moment, action = action, reason = reason }), scene = s, tone = s.tone }
+	return { name = name, wait = wait, steps = stamp(lines_of(s, w), { ask = moment, action = action, reason = reason }),
+		scene = s, tone = s.tone }
 end
 
 local function answered(run: any, action: string)
@@ -663,7 +676,8 @@ end
 
 local function exchange(order: string): any
 	local again = S.t - (S.asked[order] or -1000.0) < T.SETTINGS.you_again_s
-	local run = if not again and T.random() < T.SETTINGS.you_speak then begin(order, order, "order", T.SETTINGS.order_wait_s) else nil
+	local run = if not again and T.random() < T.SETTINGS.you_speak then begin(order, order, "order", T.SETTINGS.order_wait_s)
+		else nil
 	if run ~= nil then
 		S.asked[order] = S.t
 	end
@@ -827,7 +841,9 @@ local function working(w: any)
 	end
 	local new = cur.new
 	cur.new = nil
-	if (cur.times or 0) < D.most and S.t - (cur.talked or -1000.0) >= D.gap and (new or S.t - cur.from >= D.first and S.t - cur.said >= D.every) and S.t >= S.free and (new or S.t - S.spoke >= 4.0) and S.run == nil and #S.queue == 0 then
+	if (cur.times or 0) < D.most and S.t - (cur.talked or -1000.0) >= D.gap
+		and (new or S.t - cur.from >= D.first and S.t - cur.said >= D.every) and S.t >= S.free and (new or S.t - S.spoke >= 4.0)
+		and S.run == nil and #S.queue == 0 then
 		cur.said = S.t
 		if T.random() < (if new then D.fresh else D.chance) then
 			local run = begin(cur.order, cur.order, "during", T.SETTINGS.event_wait_s)
@@ -872,7 +888,8 @@ local function watch(busy: boolean)
 	end
 	-- A conversation of the game (phone, scene). One that never ends while nobody speaks does not count.
 	local talks = call("AUDIO::_IS_ANY_SCRIPTED_CONVERSATION_ONGOING", "b->b", false) == true
-	local stuck = talks and S.blocked >= 30.0 -- stays so until the game itself says it is over: our own lines do not start it anew
+	-- stays so until the game itself says it is over: our own lines do not start it anew
+	local stuck = talks and S.blocked >= 30.0
 	if playing(w.me) ~= 0 or playing(w.pal) ~= 0 then
 		S.spoke, S.blocked = S.t, if stuck then S.blocked else 0.0
 	elseif talks then

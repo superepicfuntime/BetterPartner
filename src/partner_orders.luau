@@ -3,7 +3,7 @@
 --
 -- Orders for the second protagonist, in the game's own places. Hold D-pad right as usual: a wheel
 -- like the weapon wheel opens, with the game's own choices and these orders. Point with the right
--- stick and let go, or press the button shown. Aim at someone and one more button sends your partner after them.
+-- stick and let go, or press the button shown.
 --
 -- Other mods can give an order too: vise.events.emit("partner_orders:order", { order = "follow" })
 --
@@ -14,7 +14,6 @@
 
 local Draw = require("ui_kit_draw")
 local MenuBridge = require("menu_bridge")
-local Prompt = require("prompt_helpers")
 local found, Talk = pcall(require, "partner_talk") -- the voices; without that file the mod only stays quiet
 if not found or type(Talk) ~= "table" then
 	Talk = setmetatable({}, { __index = function()
@@ -43,7 +42,8 @@ if type(Talk.door) ~= "table" then
 end
 local has_order, Order = pcall(require, "partner_delivery") -- the order on Scooter Bros; without that file, only you can order
 if not has_order or type(Order) ~= "table" then
-	Order = { ready = false, setup = function() end, look = function() end, tick = function() end, account = function() return nil end,
+	Order = { ready = false, setup = function() end, look = function() end, tick = function() end,
+		account = function() return nil end,
 		failed = function() return true end, send = function() return "no file" end }
 end
 
@@ -78,7 +78,8 @@ local CONFIG = {
 
 -- From the top, clockwise. "drive", "split" and "bag" are the game's own choices (A, Y, B).
 local WHEEL = { "split", "loot", "bag", "boot", "drive", "back", "extra", "mycar" }
-local SIDES: { [string]: { string } } = { back = { "back", "follow" }, mycar = { "mycar", "callcar" } } -- one place, LT and RT between them
+-- one place, LT and RT between them
+local SIDES: { [string]: { string } } = { back = { "back", "follow" }, mycar = { "mycar", "callcar" } }
 local ORDERS = { "drive", "sell", "follow", "mycar", "callcar", "loot", "back", "boot", "kill", "haul" }
 
 local TEXT = require("partner_texts")
@@ -447,7 +448,8 @@ local function new_scan(me: string): any
 	else
 		ours[0] = true -- the street
 	end
-	return { pool = pool, me = at, inside = true, joined = ours, more = more, first = table.clone(ours), interior = if type(inside) == "number" then inside else 0,
+	return { pool = pool, me = at, inside = true, joined = ours, more = more, first = table.clone(ours),
+		interior = if type(inside) == "number" then inside else 0,
 		outdoors = type(inside) ~= "number" or inside == 0,
 		reach = if type(inside) == "number" and inside ~= 0 then 22.0 else CONFIG.outside_m, -- sight lines stop at sweep_m
 		next = 0, live = 0, near = {}, models = {}, found = {} }
@@ -703,7 +705,8 @@ do
 		local map = if own ~= nil then mem(own + 0x60, 16) else nil
 		local first = if map ~= nil then at(map, 8) else nil
 		if map ~= nil and first ~= nil and buffer.readu32(map, 0) <= 4096 then
-			search = { groups = buffer.readu32(map, 0), first = first, next = 0, rows = {}, root = buffer.tostring(Bag.root), time = 0.0 }
+			search = { groups = buffer.readu32(map, 0), first = first, next = 0, rows = {}, root = buffer.tostring(Bag.root),
+				time = 0.0 }
 		end
 	end
 
@@ -886,7 +889,8 @@ do
 			local pocket = read_row(Bag.pocket)
 			local free: number? = nil
 			for _, slot in ROW_SLOTS do
-				local n = if pocket ~= nil then call("INVENTORY::INVENTORY_GET_CHILDREN_IN_SLOT_COUNT", "i32,buf,u32->i32", Bag.inv, pocket.id, slot) else nil
+				local n = if pocket ~= nil then call("INVENTORY::INVENTORY_GET_CHILDREN_IN_SLOT_COUNT", "i32,buf,u32->i32",
+					Bag.inv, pocket.id, slot) else nil
 				if free == nil and n == 0 then
 					free = slot
 				end
@@ -919,7 +923,8 @@ do
 		local b = j.bag
 		j.bag = nil
 		if b ~= nil and b.stage == "find" then
-			local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", b.at.x, b.at.y, b.at.z, 1.0, MODEL, false, false, false)
+			local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", b.at.x, b.at.y, b.at.z, 1.0, MODEL, false,
+				false, false)
 			b.object = if valid(h) and link_of(h) == 0 then h else nil
 		end
 		if b ~= nil and b.object ~= nil and b.row == nil and valid(b.object) then
@@ -1099,7 +1104,8 @@ do
 					end
 					s.bags += if row ~= nil and Bag.is(row.item) then 1 else 0
 				end
-				local most = call("ITEMDATABASE::_ITEMDATABASE_GET_ITEM_MAX_COUNT_IN_SLOT", "u32,u32,i32->i32", item or BAG_ITEM, slot, 0)
+				local most = call("ITEMDATABASE::_ITEMDATABASE_GET_ITEM_MAX_COUNT_IN_SLOT", "u32,u32,i32->i32", item or BAG_ITEM,
+					slot, 0)
 				if n == 0 and slot ~= HELD_SLOT and type(most) == "number" and most >= 1 then
 					table.insert(s.free, slot)
 				end
@@ -1293,7 +1299,8 @@ do
 			-- After a load the game no longer knows who drove what; a parked car of the street needs a key, yours does not.
 			-- Nor does the traffic, part of which drives with nobody inside (seen live): its engine tells it.
 			if driver == partner or valid(driver) and driver == me
-				or not valid(driver) and no("GET_IS_VEHICLE_ENGINE_RUNNING", h) and no("IS_VEHICLE_STOLEN", h) and no("_VEHICLE_IS_KEY_LOCKED", h) then
+				or not valid(driver) and no("GET_IS_VEHICLE_ENGINE_RUNNING", h) and no("IS_VEHICLE_STOLEN", h)
+					and no("_VEHICLE_IS_KEY_LOCKED", h) then
 				add(h)
 			end
 		end
@@ -1354,7 +1361,8 @@ do
 				end
 			end
 			log(string.format("boot: car %.0f m away, %s", d, if store ~= nil
-				then string.format("storage %08X, %d slots, %d used, room for %d", store.item, store.slots, store.used, store.room)
+				then string.format("storage %08X, %d slots, %d used, room for %d", store.item, store.slots, store.used,
+					store.room)
 				else tostring(no)))
 			if store ~= nil and store.room >= 1 then
 				return car, inv, #rows, nil
@@ -1600,7 +1608,8 @@ do
 	local function watch_check(j: any, dt: number)
 		local b = j.boot
 		b.idle = if busy(j.partner) then 0.0 else b.idle + dt
-		local waits = b.idle < (if b.quick then 0.05 else 0.5) and b.t < 8.0 -- the gesture is left to end, and the object to come back
+		-- the gesture is left to end, and the object to come back
+		local waits = b.idle < (if b.quick then 0.05 else 0.5) and b.t < 8.0
 		if b.back then
 			if not waits then
 				if call("ENTITY::DOES_ENTITY_EXIST", "h->b", b.bag) == true and not attached(b.bag, j.partner) then
@@ -1783,7 +1792,8 @@ do
 	-- The car with a bag in its boot, or any when the partner carries one: yours, theirs or one you both used; never one somebody else is driving.
 	function Boot.loaded(me: string, partner: string, target: string?): (string?, string)
 		local cars = Boot.cars(partner)
-		local first: { any } = { car_of(me) or false, car_of(partner) or false, if target ~= nil and table.find(cars, target) ~= nil then target else false }
+		local first: { any } = { car_of(me) or false, car_of(partner) or false, if target ~= nil
+			and table.find(cars, target) ~= nil then target else false }
 		for _, car in first do
 			if car then
 				local i = table.find(cars, car)
@@ -1796,7 +1806,8 @@ do
 		local why, has = "no_car", Boot.holds(partner)
 		for i = 1, math.min(#cars, 8) do
 			local car = cars[i]
-			if (usable(car, partner, math.huge) or Boot.at_wheel(me, car)) and call("VEHICLE::IS_VEHICLE_DRIVEABLE", "h,b,b->b", car, false, false) == true then
+			if (usable(car, partner, math.huge) or Boot.at_wheel(me, car))
+				and call("VEHICLE::IS_VEHICLE_DRIVEABLE", "h,b,b->b", car, false, false) == true then
 				if apart(partner, car) <= CONFIG.known_car_m then
 					local store = Boot.look(car)
 					if has or store ~= nil and store.bags > 0 then
@@ -1877,8 +1888,10 @@ function Walk.indoors(scan: any, x: number, y: number, z: number): boolean
 	if scan.strict == nil then
 		scan.strict = call("INTERIOR::GET_INTERIOR_FROM_COLLISION", "v3->i32", scan.me.x, scan.me.y, scan.me.z) == scan.interior
 	end
-	return scan.joined[call(if scan.strict then "INTERIOR::GET_INTERIOR_FROM_COLLISION" else "INTERIOR::GET_INTERIOR_AT_COORDS", "v3->i32", x, y, z) or 0] == true
-		or scan.strict and next(scan.more) ~= nil and scan.more[call("INTERIOR::GET_INTERIOR_AT_COORDS", "v3->i32", x, y, z) or 0] == true
+	return scan.joined[call(if scan.strict then "INTERIOR::GET_INTERIOR_FROM_COLLISION" else "INTERIOR::GET_INTERIOR_AT_COORDS",
+		"v3->i32", x, y, z) or 0] == true
+		or scan.strict and next(scan.more) ~= nil and scan.more[call("INTERIOR::GET_INTERIOR_AT_COORDS", "v3->i32", x, y, z)
+			or 0] == true
 end
 
 -- Walking from here to there leads into a room next to this one: it belongs to the place too. Not the one after.
@@ -1890,7 +1903,8 @@ function Walk.next_room(scan: any, a: Point, b: Point): boolean
 			return true
 		end
 	end
-	if type(id) ~= "number" or id == 0 or scan.joined[id] or not scan.first[call("INTERIOR::GET_INTERIOR_FROM_COLLISION", "v3->i32", a.x, a.y, scan.me.z) or 0] then
+	if type(id) ~= "number" or id == 0 or scan.joined[id] or not scan.first[call("INTERIOR::GET_INTERIOR_FROM_COLLISION",
+		"v3->i32", a.x, a.y, scan.me.z) or 0] then
 		return false
 	end
 	scan.joined[id], scan.more[id] = true, true
@@ -1924,7 +1938,8 @@ function Walk.doors(scan: any): boolean
 			for i = 0, if b ~= nil then n * 16 - 1 else -1 do
 				local from = i // 16 * 0x110
 				if buffer.readu8(b, from + i % 16) < 128 then
-					local at = buffer.readu32(b, from + 28 + i % 16 * 16) * 4294967296 + buffer.readu32(b, from + 24 + i % 16 * 16)
+					local at = buffer.readu32(b, from + 28 + i % 16 * 16) * 4294967296 + buffer.readu32(b,
+						from + 24 + i % 16 * 16)
 					if at >= 0x10000 and at < 0x800000000000 then
 						table.insert(r.rows, at)
 					end
@@ -1936,7 +1951,8 @@ function Walk.doors(scan: any): boolean
 		elseif #r.near > 0 then
 			local o = mem(scan.pool.items + table.remove(r.near) * scan.pool.size + 0x70, 16)
 			if o ~= nil then
-				local at = { x = buffer.readf32(o, 0) + 32 * buffer.readi16(o, 12), y = buffer.readf32(o, 4) + 32 * buffer.readi16(o, 14), z = buffer.readf32(o, 8) }
+				local at = { x = buffer.readf32(o, 0) + 32 * buffer.readi16(o, 12),
+					y = buffer.readf32(o, 4) + 32 * buffer.readi16(o, 14), z = buffer.readf32(o, 8) }
 				if distance(at, scan.me) < scan.reach + 3.0 then
 					table.insert(scan.doors, at)
 				end
@@ -2056,8 +2072,10 @@ end
 end
 
 Walk.cell = require("partner_grid")(CONFIG.sweep_m)
-Walk.quick = { pass = true, grab = true, drawer = true, turn = true, strike = true, check = true, stowed = true, next = true, climb = true, hop = true }
-Walk.bundles = { "835467D409DEC45F", "A696888355E27D7A", "A58F01EEDEA115E1", "12607DC663ABA62B", "7B6FEE9FCA26241B", "4AC0C875D0CA22B7" }
+Walk.quick = { pass = true, grab = true, drawer = true, turn = true, strike = true, check = true, stowed = true, next = true,
+	climb = true, hop = true }
+Walk.bundles = { "835467D409DEC45F", "A696888355E27D7A", "A58F01EEDEA115E1", "12607DC663ABA62B", "7B6FEE9FCA26241B",
+	"4AC0C875D0CA22B7" }
 
 Walk.money = {}
 for _, model in Walk.bundles do
@@ -2069,18 +2087,21 @@ end
 function Walk.near_cash(scan: any): number
 	local at, n = scan.me, 0
 	for _, model in Walk.bundles do
-		local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", at.x, at.y, at.z, scan.reach, "0x" .. model, false, false, false)
+		local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", at.x, at.y, at.z, scan.reach, "0x" .. model,
+			false, false, false)
 		if type(h) == "string" and vise.native.handle_valid(h) and not scan.seen[h] and not looted[h]
 			and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true then
 			local where = position(h)
 			local item = call("ENTITY::_GET_OBJECT_ITEM_HASH", "h->i32", h)
-			if where ~= nil and math.abs(where.z - at.z) <= CONFIG.floor_m and type(item) == "number" and item % 4294967296 == LOOT_CASH
+			if where ~= nil and math.abs(where.z - at.z) <= CONFIG.floor_m and type(item) == "number"
+				and item % 4294967296 == LOOT_CASH
 				and scan.joined[call("INTERIOR::GET_INTERIOR_AT_COORDS", "v3->i32", where.x, where.y, at.z) or 0] then
 				scan.seen[h] = true
 				scan.live += 1
 				scan.total += 1
 				n += 1
-				table.insert(scan.found, { slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h, item = LOOT_CASH })
+				table.insert(scan.found, { slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h,
+					item = LOOT_CASH })
 			end
 		end
 	end
@@ -2147,7 +2168,8 @@ function Walk.whole(scan: any, me: string)
 	if w == nil then
 		local pool = table.clone(scan.pool)
 		pool.pages = {}
-		w = { pool = pool, me = scan.me, interior = scan.interior, joined = scan.joined, outdoors = false, next = 0, live = 0, near = {}, models = {}, found = {},
+		w = { pool = pool, me = scan.me, interior = scan.interior, joined = scan.joined, outdoors = false, next = 0, live = 0,
+			near = {}, models = {}, found = {},
 			spared = CONFIG.scan_ms - 3.0, spots = {}, ticks = 0, new = 0, known = 0, lost = 0 }
 		scan.whole = w
 	end
@@ -2166,7 +2188,8 @@ function Walk.whole(scan: any, me: string)
 		local item = table.remove(w.found)
 		if item == nil then
 			w.done = true
-			log(string.format("loot: the game's list gave %d more things, %d known already, %d out of touch, in %d ticks", w.new, w.known, w.lost, w.ticks))
+			log(string.format("loot: the game's list gave %d more things, %d known already, %d out of touch, in %d ticks", w.new,
+				w.known, w.lost, w.ticks))
 			return
 		end
 		local at, h = item.at, nil
@@ -2175,7 +2198,8 @@ function Walk.whole(scan: any, me: string)
 			table.insert(scan.safes, at)
 			continue
 		end
-		if (CASH[item.model] or Walk.stands[item.model]) and math.abs(at.z - scan.me.z) > 1.6 and distance({ x = at.x, y = at.y, z = scan.me.z }, scan.me) <= scan.reach
+		if (CASH[item.model] or Walk.stands[item.model]) and math.abs(at.z - scan.me.z) > 1.6
+			and distance({ x = at.x, y = at.y, z = scan.me.z }, scan.me) <= scan.reach
 			and Walk.indoors(scan, at.x, at.y, at.z) then
 			local taken = mem(w.pool.items + item.slot * w.pool.size + 0xEE, 1)
 			if taken ~= nil and buffer.readu8(taken, 0) % 2 == 0 then
@@ -2187,7 +2211,8 @@ function Walk.whole(scan: any, me: string)
 		if Walk.desks[item.model] and Walk.here(scan, at) then
 			for turn = 0, 11 do
 				local a = turn * math.pi / 6
-				local _, found = meets({ x = at.x + 0.9 * math.cos(a), y = at.y + 0.9 * math.sin(a), z = at.z + 0.6 }, { x = at.x, y = at.y, z = at.z + 0.6 }, SOLID, me)
+				local _, found = meets({ x = at.x + 0.9 * math.cos(a), y = at.y + 0.9 * math.sin(a), z = at.z + 0.6 },
+					{ x = at.x, y = at.y, z = at.z + 0.6 }, SOLID, me)
 				if found ~= nil and call("ENTITY::GET_ENTITY_MODEL", "h->u64", found) == "0x" .. item.model then
 					Walk.spot_till(scan, found :: string, item.model, position(found :: string) or at)
 					break
@@ -2195,10 +2220,14 @@ function Walk.whole(scan: any, me: string)
 			end
 			return
 		end
-		if not CASH[item.model] and distance(at, scan.me) <= scan.reach and at.z < scan.me.z + 1.0 and at.z > scan.me.z - 1.15 then
-			for _, off in { { 0.0, 0.0 }, { 0.03, 0.03 }, { -0.03, -0.03 }, { 0.03, -0.03 }, { -0.03, 0.03 }, { 0.07, 0.0 }, { -0.07, 0.0 }, { 0.0, 0.07 }, { 0.0, -0.07 } } do
-				local _, found = meets({ x = at.x + off[1], y = at.y + off[2], z = at.z + 0.15 }, { x = at.x + off[1], y = at.y + off[2], z = at.z - 0.01 }, ANYTHING, me)
-				local there = if found ~= nil and call("ENTITY::GET_ENTITY_MODEL", "h->u64", found) == "0x" .. item.model then position(found) else nil
+		if not CASH[item.model] and distance(at, scan.me) <= scan.reach and at.z < scan.me.z + 1.0
+			and at.z > scan.me.z - 1.15 then
+			for _, off in { { 0.0, 0.0 }, { 0.03, 0.03 }, { -0.03, -0.03 }, { 0.03, -0.03 }, { -0.03, 0.03 }, { 0.07, 0.0 },
+				{ -0.07, 0.0 }, { 0.0, 0.07 }, { 0.0, -0.07 } } do
+				local _, found = meets({ x = at.x + off[1], y = at.y + off[2], z = at.z + 0.15 },
+					{ x = at.x + off[1], y = at.y + off[2], z = at.z - 0.01 }, ANYTHING, me)
+				local there = if found ~= nil and call("ENTITY::GET_ENTITY_MODEL", "h->u64",
+					found) == "0x" .. item.model then position(found) else nil
 				if there ~= nil and distance(there, at) < 0.05 then
 					h = found
 					break
@@ -2214,13 +2243,15 @@ function Walk.whole(scan: any, me: string)
 					other.slot, other.flags, other.index, other.known = item.slot, item.flags, item.index, true
 					w.known += 1
 				end
-			elseif what == 0x961EDE90 or what == 0xF0C21B48 or what == 0xC7E59BAC or what == 0x8F07F1C7 or what == 0xC79E8AFA or what == LOOT_CASH or Walk.drugs[what] then
+			elseif what == 0x961EDE90 or what == 0xF0C21B48 or what == 0xC7E59BAC or what == 0x8F07F1C7 or what == 0xC79E8AFA
+				or what == LOOT_CASH or Walk.drugs[what] then
 				scan.seen[h] = true
 				scan.live += 1
 				if not looted[h] and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true then
 					scan.total += 1
 					w.new += 1
-					table.insert(scan.found, { slot = item.slot, flags = item.flags, index = item.index, at = at, model = item.model, d = 0, h = h,
+					table.insert(scan.found, { slot = item.slot, flags = item.flags, index = item.index, at = at,
+						model = item.model, d = 0, h = h,
 						item = what, what = if what ~= LOOT_CASH and not Walk.drugs[what] then "jewels" else nil, known = true })
 				end
 			end
@@ -2263,12 +2294,14 @@ local function sweep(scan: any, me: string): boolean
 			local block = math.floor(x) .. ":" .. math.floor(y)
 			if scan.room[block] == nil then
 				rays += 1
-				scan.room[block] = scan.joined[call("INTERIOR::GET_INTERIOR_AT_COORDS", "v3->i32", math.floor(x) + 0.5, math.floor(y) + 0.5, at.z) or 0] == true
+				scan.room[block] = scan.joined[call("INTERIOR::GET_INTERIOR_AT_COORDS", "v3->i32", math.floor(x) + 0.5,
+					math.floor(y) + 0.5, at.z) or 0] == true
 			end
 			if scan.room[block] then
 				rays += 1
 				local hit = meets({ x = x, y = y, z = at.z + 1.0 }, { x = x, y = y, z = at.z - 0.85 }, THROUGH_GLASS, me)
-				if hit ~= nil and (not scan.whole.read or scan.whole.live < 1000 or scan.whole.spots[math.floor(x * 2) * 100000 + math.floor(y * 2)]) then
+				if hit ~= nil and (not scan.whole.read or scan.whole.live < 1000
+					or scan.whole.spots[math.floor(x * 2) * 100000 + math.floor(y * 2)]) then
 					for i = 0, 3 do
 						table.insert(scan.fine, { x = x + (i % 2) * 0.1, y = y + (i // 2) * 0.1 })
 					end
@@ -2277,7 +2310,8 @@ local function sweep(scan: any, me: string): boolean
 		else
 			for _, top in LEVELS do
 				rays += 1
-				local _, h = meets({ x = c.x, y = c.y, z = at.z + top }, { x = c.x, y = c.y, z = at.z + top - 0.36 }, THROUGH_GLASS, me)
+				local _, h = meets({ x = c.x, y = c.y, z = at.z + top }, { x = c.x, y = c.y, z = at.z + top - 0.36 },
+					THROUGH_GLASS, me)
 				if h ~= nil and not scan.seen[h] then
 					scan.seen[h] = true
 					scan.live += 1
@@ -2291,7 +2325,8 @@ local function sweep(scan: any, me: string): boolean
 					if where ~= nil and model == WALL_CASE then
 						table.insert(cases, where)
 					end
-					if where ~= nil and not looted[h] and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true and model ~= "CC8B2EC5037E818D"
+					if where ~= nil and not looted[h] and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true
+						and model ~= "CC8B2EC5037E818D"
 						and (CASH[model] or what == LOOT_CASH or (what ~= 0 and Bag.most(what) > 0)) then
 						scan.total += 1
 						if scan.total == 1 then
@@ -2299,7 +2334,8 @@ local function sweep(scan: any, me: string): boolean
 						end
 						table.insert(scan.found, { slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h,
 							item = if what ~= 0 then what else nil,
-							what = if what == 0x961EDE90 or what == 0xF0C21B48 or what == 0xC7E59BAC or what == 0x8F07F1C7 or what == 0xC79E8AFA then "jewels" else nil })
+							what = if what == 0x961EDE90 or what == 0xF0C21B48 or what == 0xC7E59BAC or what == 0x8F07F1C7
+								or what == 0xC79E8AFA then "jewels" else nil })
 						scan.by = scan.by or {}
 						scan.by[h] = scan.found[#scan.found]
 					end
@@ -2373,7 +2409,8 @@ local function displayed(partner: string, item: Loot): boolean
 		item.shown = false
 		for turn = 0, 11 do
 			local a = turn * math.pi / 6
-			local _, object = meets({ x = item.at.x + 0.8 * math.cos(a), y = item.at.y + 0.8 * math.sin(a), z = item.at.z + 0.08 },
+			local _, object = meets({ x = item.at.x + 0.8 * math.cos(a), y = item.at.y + 0.8 * math.sin(a),
+				z = item.at.z + 0.08 },
 				above(item.at), 80, partner)
 			if is_model(object, WALL_CASE) then
 				item.shown = true
@@ -2401,7 +2438,8 @@ function Walk.on_shelf(partner: string, item: Loot): boolean
 		return false
 	end
 	local to = { x = item.at.x, y = item.at.y, z = item.at.z + 0.1 }
-	local wall, object = meets({ x = p.x, y = p.y, z = math.max(p.z - 0.3, math.min(to.z + 0.05, p.z + 0.65)) }, to, SOLID, partner)
+	local wall, object = meets({ x = p.x, y = p.y, z = math.max(p.z - 0.3, math.min(to.z + 0.05, p.z + 0.65)) }, to, SOLID,
+		partner)
 	if wall == nil or object ~= nil then
 		return false
 	end
@@ -2468,8 +2506,10 @@ function Walk.beside(partner: string, item: Loot): Point?
 		for _, far in { 0.8, 1.1, 1.4 } do
 			local x, y = item.at.x + far * math.cos(a), item.at.y + far * math.sin(a)
 			local clear = you == nil or (you.x - x) ^ 2 + (you.y - y) ^ 2 > 0.6 ^ 2 or math.abs(you.z - p.z) > 1.5
-			if clear and (w.been[math.floor((x - me.x) / 0.4 + 0.5) * 1000 + math.floor((y - me.y) / 0.4 + 0.5)] or straight(x, y)) then
-				table.insert(spots, { x = x, y = y, z = p.z, d = (Talk.home.walk(p, x, y) or math.sqrt((x - p.x) ^ 2 + (y - p.y) ^ 2)) + 2.0 * (far - 0.8) })
+			if clear and (w.been[math.floor((x - me.x) / 0.4 + 0.5) * 1000 + math.floor((y - me.y) / 0.4 + 0.5)]
+				or straight(x, y)) then
+				table.insert(spots, { x = x, y = y, z = p.z,
+					d = (Talk.home.walk(p, x, y) or math.sqrt((x - p.x) ^ 2 + (y - p.y) ^ 2)) + 2.0 * (far - 0.8) })
 			end
 		end
 	end
@@ -2477,7 +2517,8 @@ function Walk.beside(partner: string, item: Loot): Point?
 	local to = above(item.at)
 	local function sees(x: number, y: number, z: number, onto: Point): boolean
 		local hit, object = meets({ x = x, y = y, z = z }, onto, SOLID, partner)
-		return hit == nil or distance(hit, item.at) <= 0.1 or is_model(object, item.model) or (object ~= nil and object == (item :: any).lid)
+		return hit == nil or distance(hit, item.at) <= 0.1 or is_model(object, item.model)
+			or (object ~= nil and object == (item :: any).lid)
 	end
 	local over = { x = to.x, y = to.y, z = to.z + 0.5 }
 	local open_above = sees(over.x, over.y, over.z, to);
@@ -2485,7 +2526,8 @@ function Walk.beside(partner: string, item: Loot): Point?
 	-- Going round a counter takes longer than leaning over it: first the spots with nothing between them and your partner.
 	local this, other = {}, {}
 	for _, s in spots do
-		table.insert(if meets({ x = p.x, y = p.y, z = p.z - 0.35 }, { x = s.x, y = s.y, z = p.z - 0.35 }, SOLID, partner) == nil then this else other, s)
+		table.insert(if meets({ x = p.x, y = p.y, z = p.z - 0.35 }, { x = s.x, y = s.y, z = p.z - 0.35 }, SOLID,
+			partner) == nil then this else other, s)
 	end
 	-- One can see under a counter on legs, and its floor counts as floor: nobody stands there.
 	local function stands(s: Point): boolean
@@ -2552,8 +2594,10 @@ function Walk.behind_glass(partner: string, item: any): boolean
 			if glass ~= nil and far > 0.1 and far < 0.7 and not is_model(glass, item.model) then
 				local _, first = meets(from, to, 81, partner)
 				local k = (far - 0.04) / distance(from, to)
-				local wall, what = meets({ x = to.x + (from.x - to.x) * k, y = to.y + (from.y - to.y) * k, z = to.z + (from.z - to.z) * k }, to, SOLID, partner)
-				if first == glass and (wall == nil or what == nil or what == glass or is_model(what, item.model) or distance(wall, to) <= 0.1) then
+				local wall, what = meets({ x = to.x + (from.x - to.x) * k, y = to.y + (from.y - to.y) * k,
+					z = to.z + (from.z - to.z) * k }, to, SOLID, partner)
+				if first == glass and (wall == nil or what == nil or what == glass or is_model(what, item.model)
+					or distance(wall, to) <= 0.1) then
 					item.niche, item.front = true, { x = math.cos(a), y = math.sin(a) }
 					table.insert(Walk.niches, { x = item.at.x, y = item.at.y, z = item.at.z, front = item.front })
 					return true
@@ -2620,7 +2664,8 @@ local function shut_in(partner: string, item: Loot, there: boolean?): boolean
 		end
 	end
 	if hit == nil or distance(hit, item.at) <= 0.06 or is_model(object, item.model) then
-		item.stand = if there then nil else Walk.beside(partner, item) -- open from above only: without a spot the game went round the counter
+		-- open from above only: without a spot the game went round the counter
+		item.stand = if there then nil else Walk.beside(partner, item)
 		return false
 	elseif Walk.behind_glass(partner, item) then
 		item.stand = Walk.before(item)
@@ -2684,7 +2729,8 @@ function Walk.held_here(item: Loot): (number?, boolean?)
 	local kind = base + 0xABBF3B0 + 4 * 0x238 -- objects
 	local words, column = u32_at(kind + 0x14), mem(kind + 0x59, 1)
 	local index, stores = u64_at(kind + 0x20), u64_at(kind + 0x30)
-	if words == nil or words == 0 or words > 4096 or column == nil or buffer.readu8(column, 0) == 0xFF or index == nil or stores == nil then
+	if words == nil or words == 0 or words > 4096 or column == nil or buffer.readu8(column, 0) == 0xFF or index == nil
+		or stores == nil then
 		return nil
 	end
 	local row = mem(index + (words * item.index + buffer.readu8(column, 0)) * 2, 2)
@@ -2790,7 +2836,10 @@ end
 -- refused, they strike the car with the game's own blow, the window breaks, the door opens, and they start it with the wires.
 -- What stays out of their reach is refused before the walk, with the reason.
 
-local Steal: any = require("partner_cars")({ CONFIG = CONFIG, words = words, log = log, call = call, say = say, valid = valid, alive = alive, position = position, distance = distance, apart = apart, player = player, partner_ped = partner_ped, car_of = car_of, wheel_free = wheel_free, drives = drives, aimed = aimed, cars_near = cars_near, usable = usable, Boot = Boot, set_armed = set_armed, set_deaf = set_deaf })
+local Steal: any = require("partner_cars")({ CONFIG = CONFIG, words = words, log = log, call = call, say = say, valid = valid,
+	alive = alive, position = position, distance = distance, apart = apart, player = player, partner_ped = partner_ped,
+	car_of = car_of, wheel_free = wheel_free, drives = drives, aimed = aimed, cars_near = cars_near, usable = usable, Boot = Boot,
+	set_armed = set_armed, set_deaf = set_deaf })
 
 local Bring: any = {
 	mine = {}, most = 8, clock = 0.0,
@@ -2832,7 +2881,8 @@ local function finish(message: string?, clear: boolean)
 		end
 	end
 	if j.order == "loot" and j.queue ~= nil then
-		log(string.format("loot: stopped with %d still to take, %d pieces and $%d so far, room %s", #j.queue + (if j.loot ~= nil and j.stage == "fetch" then 1 else 0),
+		log(string.format("loot: stopped with %d still to take, %d pieces and $%d so far, room %s",
+			#j.queue + (if j.loot ~= nil and j.stage == "fetch" then 1 else 0),
 			j.pieces, j.took, if j.scan ~= nil and j.scan.swept then "looked over" else "not yet looked over"))
 	end
 	log(string.format("%s ended after %.0f s (%s)", j.order, j.age, message or "replaced"))
@@ -2852,7 +2902,8 @@ local function give(j: Job, me: string)
 		local at = (j.loot :: Loot).stand or (j.loot :: Loot).at
 		local p = position(j.partner)
 		call("TASK::TASK_GO_TO_COORD_ANY_MEANS", "h,v3,f32,h,b,u32,f32->", j.partner, at.x, at.y, at.z,
-			if p ~= nil and distance(p, at) > 1.5 or ((j.loot :: any).across and not (j.loot :: any).hopped) then 2.0 else 1.0, string.rep("\0", 16), false, 0, 0.0)
+			if p ~= nil and distance(p, at) > 1.5 or ((j.loot :: any).across and not (j.loot :: any).hopped) then 2.0 else 1.0,
+				string.rep("\0", 16), false, 0, 0.0)
 	elseif j.stage == "attack" then
 		call("TASK::TASK_COMBAT_PED", "h,h,u32,i32,i32,i32->", j.partner, j.target, 0, 16, 0, 0)
 	elseif j.stage == "return" and not Talk.home.seated(me, j.partner, true) then
@@ -3022,7 +3073,8 @@ local function drive(j: any, me: string)
 		-- By the roads a car facing away never turns round: it left until your partner was gone (seen live). This one turns
 		-- on the spot and takes the shortest way. The roads are only for when it is stuck.
 		if s.tried % 2 == 0 then
-			call("TASK::TASK_VEHICLE_GOTO_NAVMESH", "h,h,v3,f32,u32,f32->", j.partner, s.car, at.x, at.y, at.z, Bring.speed, Bring.flags, 5.0)
+			call("TASK::TASK_VEHICLE_GOTO_NAVMESH", "h,h,v3,f32,u32,f32->", j.partner, s.car, at.x, at.y, at.z, Bring.speed,
+				Bring.flags, 5.0)
 		else
 			log("my car: by the road")
 			call("TASK::TASK_VEHICLE_DRIVE_TO_COORD", "h,h,v3,f32,i32,u64,i32,f32,f32->", j.partner, s.car, at.x, at.y, at.z,
@@ -3075,7 +3127,8 @@ function Bring.begin(j: any, me: string, ring: boolean?): string?
 	if car == nil and mine ~= nil and mine == Bring.mine[1] and not ask("IS_VEHICLE_STOLEN", mine) then
 		return "steal_yours"
 	end
-	j.stage, j.bring = "bring", { stage = if car ~= nil then "enter" else "phone", car = car, ring = ring, age = 0.0, since = 0.0, still = 0.0, tried = 0 }
+	j.stage, j.bring = "bring", { stage = if car ~= nil then "enter" else "phone", car = car, ring = ring, age = 0.0, since = 0.0,
+		still = 0.0, tried = 0 }
 	return nil
 end
 
@@ -3089,7 +3142,8 @@ function Bring.go(j: any, me: string)
 		say("order_car")
 		return
 	end
-	log(string.format("my car: %.0f m from your partner, %.0f m from you, stolen %s", apart(j.partner, s.car), apart(me, s.car), tostring(ask("IS_VEHICLE_STOLEN", s.car))))
+	log(string.format("my car: %.0f m from your partner, %.0f m from you, stolen %s", apart(j.partner, s.car), apart(me, s.car),
+		tostring(ask("IS_VEHICLE_STOLEN", s.car))))
 	say("going")
 	set_deaf(j.partner)
 	if not drives(j.partner, s.car) then
@@ -3172,7 +3226,8 @@ function Bring.step(j: any, me: string, dt: number): (boolean, string?, boolean?
 			return false, "steal_taken", true
 		elseif s.age > Bring.walk_s then
 			return false, "steal_path", true
-		elseif s.since >= (if s.near then CONFIG.enter_reissue_s else CONFIG.reissue_s) or not s.near and apart(p, car) <= Bring.door_m then
+		elseif s.since >= (if s.near then CONFIG.enter_reissue_s else CONFIG.reissue_s) or not s.near
+			and apart(p, car) <= Bring.door_m then
 			walk(j)
 		end
 		return true
@@ -3378,7 +3433,8 @@ do
 	end
 
 	local function near_free(me: string, pal: string): boolean
-		return call("TASK::_IS_HANDOVER_POSSIBLE", "h,h->b", pal, me) == true or call("TASK::_IS_HANDOVER_POSSIBLE", "h,h->b", me, pal) == true
+		return call("TASK::_IS_HANDOVER_POSSIBLE", "h,h->b", pal, me) == true
+			or call("TASK::_IS_HANDOVER_POSSIBLE", "h,h->b", me, pal) == true
 	end
 
 	local function long_in_hand(ped: string): boolean
@@ -3404,12 +3460,15 @@ do
 					if no == nil and back and kind == "bag" and held > 0 and not Give.by_hand then
 						no = "w_your_bag" -- the game gives you a bag only when you carry none
 					elseif no == nil and why == nil and not (back and (kind == "weapon" or held > 0))
-						and not offers(from, to, kind) and not (back and near_free(me, pal)) and not (kind == "bag" and long_in_hand(to)) then
-						no = "w_not_now" -- the game refuses; only a shoulder weapon in the taker's hand can be helped: put away first
+						and not offers(from, to, kind) and not (back and near_free(me, pal))
+							and not (kind == "bag" and long_in_hand(to)) then
+						-- the game refuses; only a shoulder weapon in the taker's hand can be helped: put away first
+						no = "w_not_now"
 					end
 					for i = 1, if kind == "bag" then 1 else #rows do
 						table.insert(out, { kind = kind, back = back, name = kind .. (if back then "_back" else ""),
-							id = if kind == "weapon" then rows[i].id else nil, item = if kind == "weapon" then rows[i].item else nil,
+							id = if kind == "weapon" then rows[i].id else nil, item = if kind == "weapon" then rows[i].item
+								else nil,
 							why = why or no })
 					end
 				end
@@ -3488,10 +3547,12 @@ do
 			log("hand: " .. e.name .. " refused: " .. why)
 			return why
 		end
-		local r: any = { name = e.name, kind = e.kind, back = e.back, giver = if e.back then pal else me, taker = if e.back then me else pal,
+		local r: any = { name = e.name, kind = e.kind, back = e.back, giver = if e.back then pal else me,
+			taker = if e.back then me else pal,
 			me = me, pal = pal, id = e.id, item = e.item, stage = "come", t = 0.0, since = math.huge, lost = 0.0 }
 		Give.run = r
-		log(string.format("hand: %s begins, %.1f m apart%s", r.name, apart(me, pal), if r.item ~= nil then string.format(", weapon %08X", r.item) else ""))
+		log(string.format("hand: %s begins, %.1f m apart%s", r.name, apart(me, pal),
+			if r.item ~= nil then string.format(", weapon %08X", r.item) else ""))
 		return nil
 	end
 
@@ -3614,7 +3675,8 @@ do
 				over(r, "hand_no")
 			elseif r.since >= 3.0 then
 				r.since, r.walks = 0.0, true
-				call("TASK::TASK_GO_TO_ENTITY", "h,h,i32,f32,f32->", r.pal, r.me, -1, 1.2, if apart(r.me, r.pal) > 8.0 then 2.0 else 1.0)
+				call("TASK::TASK_GO_TO_ENTITY", "h,h,i32,f32,f32->", r.pal, r.me, -1, 1.2, if apart(r.me, r.pal) > 8.0 then 2.0
+					else 1.0)
 			end
 		elseif r.stage == "ready" then
 			-- A partner puts a drawn weapon away again after a second: hand it over the moment it is in hand
@@ -3643,7 +3705,8 @@ do
 				end
 			elseif r.lost >= Give.lost_s then
 				Give.stopped = true
-				log(string.format("hand: STOP, item %08X is with %s", r.item, if at == "none" then "neither of them" else "both of them"))
+				log(string.format("hand: STOP, item %08X is with %s", r.item, if at == "none" then "neither of them"
+					else "both of them"))
 				over(r, "failed")
 			elseif at == "giver" and r.back and r.kind == "bag" and not r.again and r.t >= 3.6 then
 				r.again = true
@@ -3688,7 +3751,8 @@ local function start(order: string, target: string?)
 		say("no_partner")
 		return
 	end
-	local j: Job = { order = order, partner = partner, age = 0.0, since = 0.0, stage = "", took = 0, cash_before = 0, pieces = 0, smashed = 0, locked = 0 }
+	local j: Job = { order = order, partner = partner, age = 0.0, since = 0.0, stage = "", took = 0, cash_before = 0, pieces = 0,
+		smashed = 0, locked = 0 }
 	if order == "follow" or order == "sell" then
 		local no = Steal.begin(j, me, target)
 		if no ~= nil then
@@ -3839,12 +3903,14 @@ local function gain(key: string, n: number, money: number?)
 	table.insert(gains, { key = key, money = money, n = n, age = 0.0 })
 end
 
-Gain.icons = { n_jewels = "~BLIP_BAG_JEWELRY~", n_cash = "~BLIP_BAG_CASH~", n_drugs = "~BLIP_BAG_DRUG~", ["$"] = "~BLIP_STYLE_CASH_TYPE_POCKET~" }
+Gain.icons = { n_jewels = "~BLIP_BAG_JEWELRY~", n_cash = "~BLIP_BAG_CASH~", n_drugs = "~BLIP_BAG_DRUG~",
+	["$"] = "~BLIP_STYLE_CASH_TYPE_POCKET~" }
 function Gain.line(g: any): string
 	local hard = "\u{00A0}" -- as in the game's line: "+ 540 $ " and the icon
 	local much = if g.money == nil then "+ " .. g.n else "+ " .. Gain.money(g.money)
 	local icon = Gain.icons[g.key]
-	return much .. (if icon ~= nil then " " .. icon else "") .. hard .. (if Gain.taker == 2 then "~BLIP_PICKER_LUCIA~" else "~BLIP_PICKER_JASON~")
+	return much .. (if icon ~= nil then " " .. icon else "") .. hard .. (if Gain.taker == 2 then "~BLIP_PICKER_LUCIA~"
+		else "~BLIP_PICKER_JASON~")
 end
 
 -- Where the game keeps the price in force: one for each family, they change apart from each other.
@@ -3938,7 +4004,8 @@ end
 
 -- Shut tills. Your partner opens them with the game's own gesture, from the cashier's side; safes and
 -- locked doors stay yours.
-Walk.tills = { ["4306C6398CC9A8B8"] = true, ["6A54FCE6354A2F0D"] = true, ["37EED4C419F3AB47"] = true, ["7BA37DEC1485C5B0"] = true, ["2F2FFA11161ED137"] = true }
+Walk.tills = { ["4306C6398CC9A8B8"] = true, ["6A54FCE6354A2F0D"] = true, ["37EED4C419F3AB47"] = true, ["7BA37DEC1485C5B0"] = true,
+	["2F2FFA11161ED137"] = true }
 Walk.drawer = { point = 0xFCACFC25, sheet = 0x84F4A6E6, desk = 0xE1F0B6DD } -- the drawer's place on the till, and the gesture
 
 -- The drawers under the desks of a bank, and the bundles of marked bills in them.
@@ -3955,14 +4022,16 @@ function Walk.notes_of(j: any, till: any): ({ Loot }, boolean, boolean)
 	till.stand = till.stand or Walk.cashier(j, till)
 	for _, model in Walk.notes do
 		for side = -2, 2 do
-			local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", till.at.x + fy * side * 0.05, till.at.y - fx * side * 0.05, till.at.z + 0.75, 0.45, "0x" .. model, false, false, false)
+			local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", till.at.x + fy * side * 0.05,
+				till.at.y - fx * side * 0.05, till.at.z + 0.75, 0.45, "0x" .. model, false, false, false)
 			local where = if type(h) == "string" and valid(h) and not met[h] then position(h) else nil
 			if where ~= nil then
 				met[h] = true
 				if not looted[h] and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true then
 					any_left = true
 					if (where.x - till.at.x) * fx + (where.y - till.at.y) * fy < 0.03 then
-						local item: any = { slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h, desk = till.h, stand = till.stand, drawer = true }
+						local item: any = { slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h,
+							desk = till.h, stand = till.stand, drawer = true }
 						table.insert(free, item)
 					else
 						shut = true
@@ -4000,14 +4069,16 @@ function Walk.drawer_of(j: any, till: any): ({ Loot }, boolean, boolean)
 	local free, shut, gone, met = {}, false, false, {}
 	for _, off in { { 0, 0 }, { 0.15, 0 }, { -0.15, 0 }, { 0, 0.15 }, { 0, -0.15 } } do
 		for _, model in Walk.bundles do
-			local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", till.at.x + off[1], till.at.y + off[2], till.at.z, 0.7, "0x" .. model, false, false, false)
+			local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", till.at.x + off[1], till.at.y + off[2],
+				till.at.z, 0.7, "0x" .. model, false, false, false)
 			if type(h) == "string" and valid(h) and not met[h] then
 				met[h] = true
 				local where = position(h)
 				if looted[h] or call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) == true then
 					gone = true
 				elseif where ~= nil then
-					local item: Loot = { slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h, item = LOOT_CASH } :: any
+					local item: Loot = { slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h,
+						item = LOOT_CASH } :: any
 					if shut_in(j.partner, item) then
 						shut = true
 					else
@@ -4029,7 +4100,8 @@ function Walk.in_till(j: any, item: Loot): boolean
 	local model = if h ~= nil then string.sub(tostring(call("ENTITY::GET_ENTITY_MODEL", "h->u64", h)), 3) else ""
 	local at = if h ~= nil then position(h) else nil
 	if h == nil or at == nil or not Walk.tills[model] then
-		log(string.format("loot: %s is shut in %s, not a till your partner knows", item.model, if model ~= "" then model else "a wall"))
+		log(string.format("loot: %s is shut in %s, not a till your partner knows", item.model, if model ~= "" then model
+			else "a wall"))
 		return false
 	end
 	Walk.spot_till(j.scan, h, model, at)
@@ -4063,7 +4135,8 @@ end
 
 function Walk.walk_to(j: any, at: Point)
 	j.since = 0.0
-	call("TASK::TASK_GO_TO_COORD_ANY_MEANS", "h,v3,f32,h,b,u32,f32->", j.partner, at.x, at.y, at.z, 1.0, string.rep("\0", 16), false, 0, 0.0)
+	call("TASK::TASK_GO_TO_COORD_ANY_MEANS", "h,v3,f32,h,b,u32,f32->", j.partner, at.x, at.y, at.z, 1.0, string.rep("\0", 16),
+		false, 0, 0.0)
 end
 
 function Walk.emptied(j: any, till: any): boolean
@@ -4151,7 +4224,8 @@ function Walk.till_step(j: any): boolean
 			buffer.writeu32(b, 0x30, Walk.drawer.point)
 			buffer.writei32(b, 0x34, 4) -- the target is that point of the object
 			local fine = call("TASK::_TASK_ENTITY_INTERACTION", "h,buf->b", j.partner, b)
-			log(string.format("loot: opening till %s, %.1f m from it, %s, %.1f %.1f for %.1f %.1f, looking %.1f away", till.model, off, tostring(fine), p.x, p.y, till.at.x, till.at.y, Walk.off(j.partner, p, till.at)))
+			log(string.format("loot: opening till %s, %.1f m from it, %s, %.1f %.1f for %.1f %.1f, looking %.1f away", till.model,
+				off, tostring(fine), p.x, p.y, till.at.x, till.at.y, Walk.off(j.partner, p, till.at)))
 			looted[till.h] = true -- one try each
 			j.stage, j.age, j.peek = "drawer", 0.0, 1.0
 		elseif halted and not till.again then
@@ -4445,7 +4519,8 @@ local function next_loot(j: Job, me: string)
 				mark_looted(item) -- you emptied it meanwhile
 			elseif not Walk.here(j.scan, item.at) then
 				log(string.format("loot: %s is out of this room, at %.1f %.1f %.1f", item.model, item.at.x, item.at.y, item.at.z))
-			elseif (item :: any).desk == nil and not Walk.open_to_you(j.scan, item.at, me, if displayed(j.partner, item) or Walk.by_case(item) or Walk.behind_glass(j.partner, item) then 0.9 else 0.3) then
+			elseif (item :: any).desk == nil and not Walk.open_to_you(j.scan, item.at, me, if displayed(j.partner, item)
+				or Walk.by_case(item) or Walk.behind_glass(j.partner, item) then 0.9 else 0.3) then
 				j.doors = (j.doors or 0) + 1
 				log(string.format("loot: %s cannot be walked to, at %.1f %.1f %.1f", item.model, item.at.x, item.at.y, item.at.z))
 				Walk.miss(item)
@@ -4461,7 +4536,9 @@ local function next_loot(j: Job, me: string)
 				j.last, j.closest, j.closer = item.at, math.huge, 0.0
 				local p, to = position(j.partner), item.stand
 				if p ~= nil then
-					log(string.format("loot: from %.1f %.1f to %s for %.2f %.2f%s", p.x, p.y, if to ~= nil then string.format("%.1f %.1f", to.x, to.y) else (item :: any).why or "it", item.at.x, item.at.y, if (item :: any).across then ", other side" else ""))
+					log(string.format("loot: from %.1f %.1f to %s for %.2f %.2f%s", p.x, p.y,
+						if to ~= nil then string.format("%.1f %.1f", to.x, to.y) else (item :: any).why or "it", item.at.x,
+						item.at.y, if (item :: any).across then ", other side" else ""))
 				end
 				j.from, j.moved, j.asked = position(j.partner), false, false
 				set_deaf(j.partner)
@@ -4519,7 +4596,8 @@ local function next_loot(j: Job, me: string)
 	end
 	j.locked += #(j.shut or {})
 	log(string.format("loot: worth $%d", j.value or 0))
-	log(string.format("loot: %d real gestures, %d of them in a row, %d simple ones, %d behind closed doors", j.gestures or 0, j.chained or 0, j.plain or 0, j.doors or 0))
+	log(string.format("loot: %d real gestures, %d of them in a row, %d simple ones, %d behind closed doors", j.gestures or 0,
+		j.chained or 0, j.plain or 0, j.doors or 0))
 	log(string.format("loot: %d times a little off the chosen spot", j.settled or 0))
 	local spent = {}
 	for stage, s in j.spent or {} do
@@ -4527,7 +4605,8 @@ local function next_loot(j: Job, me: string)
 	end
 	table.sort(spent)
 	log("loot: seconds: " .. table.concat(spent, ", "))
-	log(string.format("loot: %d pieces, $%d, %d panes, %d locked away%s", j.pieces, j.took, j.smashed, j.locked, if j.full then ", no more room" else ""))
+	log(string.format("loot: %d pieces, $%d, %d panes, %d locked away%s", j.pieces, j.took, j.smashed, j.locked,
+		if j.full then ", no more room" else ""))
 	if j.pieces > 0 or j.took > 0 then
 		tell("loot", if j.full then "no_room" elseif j.purse then "purse" else nil, true)
 	elseif Bag.pocket == nil and Bag.search() then
@@ -4621,7 +4700,8 @@ local function put_away(item: Loot): boolean
 	end
 	call("ENTITY::SET_ENTITY_VISIBLE", "h,b->", h, false)
 	call("ENTITY::SET_ENTITY_COLLISION", "h,b,b,b->", h, false, false, false)
-	call("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", h, item.at.x, item.at.y, item.at.z - 20.0, false, false, false, 0.0)
+	call("ENTITY::SET_ENTITY_COORDS_NO_OFFSET", "h,v3,b,b,b,f32->", h, item.at.x, item.at.y, item.at.z - 20.0, false, false,
+		false, 0.0)
 	local now = position(h)
 	if now ~= nil and now.z < item.at.z - 15.0 then
 		return true
@@ -4660,7 +4740,8 @@ Walk.better = 0.23 -- where nothing is known yet: 11 of 48 displays seen
 -- and the one next to it, still shut, is not.
 function Walk.together(j: any, item: any, other: Loot): boolean
 	local top = above(other.at)
-	if not Walk.same_glass(j, item, other) and (Walk.behind_glass(j.partner, other) or meets({ x = top.x, y = top.y, z = top.z + 0.5 }, top, GLASS, j.partner) ~= nil) then
+	if not Walk.same_glass(j, item, other) and (Walk.behind_glass(j.partner, other) or meets({ x = top.x, y = top.y,
+		z = top.z + 0.5 }, top, GLASS, j.partner) ~= nil) then
 		log("loot: " .. other.model .. " left for now, glass in the way")
 		return false
 	elseif shut_in(j.partner, other, true) then
@@ -4708,13 +4789,15 @@ function Walk.paces(j: any, item: any, at: Point): boolean
 		return false
 	end
 	t.due = j.age + 0.5
-	if not item.again and not Talk.home.mapped() and j.from ~= nil and distance(j.from, item.at) < 3.5 and distance(at, item.at) > distance(j.from, item.at) + 1.5 then
+	if not item.again and not Talk.home.mapped() and j.from ~= nil and distance(j.from, item.at) < 3.5
+		and distance(at, item.at) > distance(j.from, item.at) + 1.5 then
 		j.trail = nil
 		log(string.format("loot: the long way round after %.0f s, something else first", j.age))
 		return true
 	end
 	for _, p in t do
-		if type(p) == "table" and p.age ~= nil and j.age - p.age >= 3.0 and t.long - p.long >= 3.0 and distance(at, p.at) < 0.6 then
+		if type(p) == "table" and p.age ~= nil and j.age - p.age >= 3.0 and t.long - p.long >= 3.0
+			and distance(at, p.at) < 0.6 then
 			j.trail = nil
 			log(string.format("loot: up and down after %.0f s, something else first", j.age))
 			return true
@@ -4734,7 +4817,8 @@ function Walk.handful(j: any, item: any): number
 		return 2
 	end
 	for _, at in j.scan.safes or {} do
-		if math.abs(at.x - item.at.x) < 0.55 and math.abs(at.y - item.at.y) < 0.55 and item.at.z > at.z - 0.1 and item.at.z < at.z + 1.6 then
+		if math.abs(at.x - item.at.x) < 0.55 and math.abs(at.y - item.at.y) < 0.55 and item.at.z > at.z - 0.1
+			and item.at.z < at.z + 1.6 then
 			return 4
 		end
 	end
@@ -4765,7 +4849,8 @@ function Walk.heap(j: any, item: any)
 	local p, listed, n = position(j.partner), {}, 0
 	item.desk = item.desk or item.h or loot_key(item.slot, item.flags)
 	for _, other in j.queue do
-		if NAMES[item_of(other)] == "n_cash" and distance(other.at, item.at) < 0.4 and math.abs(other.at.z - item.at.z) < 0.16 then
+		if NAMES[item_of(other)] == "n_cash" and distance(other.at, item.at) < 0.4
+			and math.abs(other.at.z - item.at.z) < 0.16 then
 			other.desk, other.stand = item.desk, p
 		end
 		local h = object_of(other)
@@ -4778,13 +4863,18 @@ function Walk.heap(j: any, item: any)
 		k += 1
 		local c = around[k]
 		for _, model in { Walk.notes[1], Walk.notes[2], Walk.notes[3], "12ED3C80EFE31982", "BDC9610CA967B2BB" } do
-			for _, off in { { 0, 0, 0 }, { 0.08, 0, 0 }, { -0.08, 0, 0 }, { 0, 0.08, 0 }, { 0, -0.08, 0 }, { 0, 0, 0.05 }, { 0, 0, -0.05 } } do
-				local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", c.x + off[1], c.y + off[2], c.z + off[3], 0.3, "0x" .. model, false, false, false)
-				if type(h) == "string" and valid(h) and h ~= item.h and h ~= j.held_h and not listed[h] and not looted[h] and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true then
+			for _, off in { { 0, 0, 0 }, { 0.08, 0, 0 }, { -0.08, 0, 0 }, { 0, 0.08, 0 }, { 0, -0.08, 0 }, { 0, 0, 0.05 },
+				{ 0, 0, -0.05 } } do
+				local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", c.x + off[1], c.y + off[2],
+					c.z + off[3], 0.3, "0x" .. model, false, false, false)
+				if type(h) == "string" and valid(h) and h ~= item.h and h ~= j.held_h and not listed[h] and not looted[h]
+					and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true then
 					listed[h] = true
 					local where = position(h)
-					local other: any = { slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h, desk = item.desk, stand = p, drawer = item.drawer }
-					if where ~= nil and math.abs(where.z - item.at.z) < 0.16 and distance(where, item.at) < 0.4 and NAMES[item_of(other)] == "n_cash" then
+					local other: any = { slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h,
+						desk = item.desk, stand = p, drawer = item.drawer }
+					if where ~= nil and math.abs(where.z - item.at.z) < 0.16 and distance(where, item.at) < 0.4
+						and NAMES[item_of(other)] == "n_cash" then
 						if j.scan.seen ~= nil then
 							j.scan.seen[h] = true
 						end
@@ -4810,7 +4900,8 @@ local function along_with(j: Job, item: Loot): { Loot }
 		end
 		for i = #queue, 1, -1 do
 			local other: any = queue[i]
-			if other.desk == (item :: any).desk and NAMES[item_of(other)] == "n_cash" and distance(other.at, item.at) < 0.3 and not Walk.yours(other) and same_object(j.scan.pool, other)
+			if other.desk == (item :: any).desk and NAMES[item_of(other)] == "n_cash" and distance(other.at, item.at) < 0.3
+				and not Walk.yours(other) and same_object(j.scan.pool, other)
 				and Bag.room(j.partner, item_of(item), 1, (#out + 1) / math.max(Bag.most(item_of(other)), 1)) ~= nil
 				and (other.desk ~= nil or not shut_in(j.partner, other, true)) then
 				table.insert(out, table.remove(queue, i))
@@ -4906,7 +4997,8 @@ function Walk.pay(j: any, item: Loot)
 	-- Fixed by the game, else drawn as the game does, else nothing: never a sum of ours.
 	local amount = math.min(j.cash or j.drawn or 0, Walk.purse())
 	if j.cash == nil then
-		log(string.format("loot: %s: %s", item.model, if j.drawn ~= nil then "$" .. j.drawn .. " by the game's table" else "amount not told by the game, nothing paid"))
+		log(string.format("loot: %s: %s", item.model, if j.drawn ~= nil then "$" .. j.drawn .. " by the game's table"
+			else "amount not told by the game, nothing paid"))
 	end
 	log(string.format("loot: cash, %s", if j.cash ~= nil then "$" .. j.cash .. " in it" else "amount not told by the game"))
 	if now ~= nil and now > j.cash_before then
@@ -4947,7 +5039,8 @@ function Walk.next_bundle(j: any, item: Loot, level: boolean?): Loot?
 		if item_of(other) == LOOT_CASH and distance(other.at, item.at) < 0.6 and same_object(j.scan.pool, other)
 			and not (level and math.abs(other.at.z - item.at.z) > 0.15) then
 			local h = object_of(other)
-			if h ~= nil and h ~= j.held_h and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true and not shut_in(j.partner, other) then
+			if h ~= nil and h ~= j.held_h and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true
+				and not shut_in(j.partner, other) then
 				table.remove(queue, i)
 				return other
 			end
@@ -4955,12 +5048,15 @@ function Walk.next_bundle(j: any, item: Loot, level: boolean?): Loot?
 	end
 	for _, off in { { 0, 0 }, { 0.12, 0 }, { -0.12, 0 }, { 0, 0.12 }, { 0, -0.12 } } do
 		for _, model in Walk.bundles do
-			local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", item.at.x + off[1], item.at.y + off[2], item.at.z, 0.5, "0x" .. model, false, false, false)
+			local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", item.at.x + off[1], item.at.y + off[2],
+				item.at.z, 0.5, "0x" .. model, false, false, false)
 			if type(h) == "string" and vise.native.handle_valid(h) and h ~= j.held_h and not looted[h]
 				and call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) ~= true then
 				local where = position(h)
-				local other: Loot = { slot = 0, flags = 0, index = 0, at = where or item.at, model = model, d = 0, h = h, item = nil } :: any
-				if where ~= nil and item_of(other) == LOOT_CASH and not (level and math.abs(where.z - item.at.z) > 0.15) and not shut_in(j.partner, other) then
+				local other: Loot = { slot = 0, flags = 0, index = 0, at = where or item.at, model = model, d = 0, h = h,
+					item = nil } :: any
+				if where ~= nil and item_of(other) == LOOT_CASH and not (level and math.abs(where.z - item.at.z) > 0.15)
+					and not shut_in(j.partner, other) then
 					if j.scan.seen ~= nil then
 						j.scan.seen[h] = true
 					end
@@ -4976,12 +5072,15 @@ end
 function Walk.same_pile(j: any, item: Loot)
 	for n = 0, 7 do
 		local model = if n < 4 then "835467D409DEC45F" else "A696888355E27D7A"
-		local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", item.at.x, item.at.y, item.at.z, 0.35, "0x" .. model, false, false, false)
-		if type(h) ~= "string" or not valid(h) or looted[h] or h == j.held_h or call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) == true then
+		local h = call("OBJECT::GET_CLOSEST_OBJECT_OF_TYPE", "v3,f32,u64,b,b,b->h", item.at.x, item.at.y, item.at.z, 0.35,
+			"0x" .. model, false, false, false)
+		if type(h) ~= "string" or not valid(h) or looted[h] or h == j.held_h
+			or call("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", h) == true then
 			continue
 		end
 		local told, where = call("ENTITY::_GET_LEFTOVER_LOOT_CASH_AMOUNT", "h->i32", h), position(h)
-		if type(told) ~= "number" or told <= 0 or j.cash == nil or where == nil or not put_away({ slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h } :: any) then
+		if type(told) ~= "number" or told <= 0 or j.cash == nil or where == nil
+			or not put_away({ slot = 0, flags = 0, index = 0, at = where, model = model, d = 0, h = h } :: any) then
 			continue
 		end
 		call("ENTITY::_SET_ENTITY_FULLY_LOOTED", "h,b->", h, true)
@@ -5056,7 +5155,8 @@ end
 local function grab_move(partner: string, item: Loot)
 	free_hand(partner)
 	if is_low(partner, item) then
-		call("TASK::TASK_START_SCENARIO_IN_PLACE_HASH", "h,u32,i32,b,u32,f32,b->", partner, BROWSE_LOW, 4000, true, 0, -1.0, false)
+		call("TASK::TASK_START_SCENARIO_IN_PLACE_HASH", "h,u32,i32,b,u32,f32,b->", partner, BROWSE_LOW, 4000, true, 0, -1.0,
+			false)
 	else
 		hand = { ped = partner, at = item.at, age = 0.0 }
 	end
@@ -5070,12 +5170,14 @@ function Walk.shatter(j: any, item: any)
 	end
 	for _, list in { j.queue, j.later or {}, j.across or {} } do
 		for _, other in list do
-			if n < 24 and other.what == "jewels" and math.abs(other.at.z - item.at.z) < 0.4 and (other.at.x - item.at.x) ^ 2 + (other.at.y - item.at.y) ^ 2 < 2.0 ^ 2 then
+			if n < 24 and other.what == "jewels" and math.abs(other.at.z - item.at.z) < 0.4
+				and (other.at.x - item.at.x) ^ 2 + (other.at.y - item.at.y) ^ 2 < 2.0 ^ 2 then
 				local top = above(other.at)
 				local hit, glass = meets({ x = top.x, y = top.y, z = top.z + 0.5 }, top, GLASS, j.partner)
 				if hit ~= nil and glass == item.glass then
 					local d = math.max(distance(p, hit), 0.1)
-					call("PHYSICS::BREAK_ENTITY_GLASS", "h,v3,f32,v3,u64,i32,b->", glass, hit.x, hit.y, hit.z, 0.5, (hit.x - p.x) / d, (hit.y - p.y) / d, (hit.z - p.z) / d, 0, 0, true)
+					call("PHYSICS::BREAK_ENTITY_GLASS", "h,v3,f32,v3,u64,i32,b->", glass, hit.x, hit.y, hit.z, 0.5,
+						(hit.x - p.x) / d, (hit.y - p.y) / d, (hit.z - p.z) / d, 0, 0, true)
 					table.insert(Walk.broken, hit)
 					n += 1
 				end
@@ -5110,7 +5212,8 @@ function Walk.climb(j: any, me: string): string
 			for _, d in { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } do
 				local i, k = cell[1] + d[1], cell[2] + d[2]
 				local key, z = i .. ":" .. k .. ":", math.floor(cell[3] + 0.5)
-				if (i * i + k * k) * 0.16 < scan.reach ^ 2 and not (c.been[key .. z] or c.been[key .. z + 1] or c.been[key .. z - 1]) then
+				if (i * i + k * k) * 0.16 < scan.reach ^ 2 and not (c.been[key .. z] or c.been[key .. z + 1]
+					or c.been[key .. z - 1]) then
 					local x, y = scan.me.x + i * 0.4, scan.me.y + k * 0.4
 					rays += 2
 					if meets({ x = cx, y = cy, z = cell[3] + 1.1 }, { x = x, y = y, z = cell[3] + 1.1 }, 81, me) == nil then
@@ -5254,7 +5357,8 @@ local function step_loot(j: Job, me: string)
 		end
 		return
 	end
-	if (j.stage == "fetch" or j.stage == "turn" and j.age >= 0.3 or j.stage == "grab" and not j.own and not j.mine and j.age >= CONFIG.grab_s) and Walk.yours(item) then
+	if (j.stage == "fetch" or j.stage == "turn" and j.age >= 0.3 or j.stage == "grab" and not j.own and not j.mine
+		and j.age >= CONFIG.grab_s) and Walk.yours(item) then
 		log("loot: you took it first (" .. j.stage .. ")")
 		next_loot(j, me)
 		return
@@ -5274,11 +5378,13 @@ local function step_loot(j: Job, me: string)
 			mark = { item = item, at = at, age = j.age };
 			(j :: any).mark = mark
 		end
-		local stuck = if j.moved then j.age >= CONFIG.stuck_s and (mark == nil or j.age - mark.age >= 2.5 or j.age >= 30.0) else j.age >= CONFIG.still_s
+		local stuck = if j.moved then j.age >= CONFIG.stuck_s and (mark == nil or j.age - mark.age >= 2.5 or j.age >= 30.0)
+			else j.age >= CONFIG.still_s
 		if at ~= nil and not stuck and Walk.paces(j, item, at) then
 			stuck, (item :: any).loose = true, true
 		end
-		if item.stand ~= nil and not (item :: any).loose and at ~= nil and (stuck or not j.moved and j.age >= 1.5) and d > 1.2 then
+		if item.stand ~= nil and not (item :: any).loose and at ~= nil and (stuck or not j.moved and j.age >= 1.5)
+			and d > 1.2 then
 			log(string.format("loot: no way to %.1f %.1f, the game chooses", item.stand.x, item.stand.y))
 			table.insert(Walk.noway, item.stand);
 			(item :: any).loose, item.stand = true, nil
@@ -5292,7 +5398,8 @@ local function step_loot(j: Job, me: string)
 			local flat = math.sqrt((at.x - item.at.x) ^ 2 + (at.y - item.at.y) ^ 2)
 			local left = if item.stand ~= nil then math.sqrt((at.x - item.stand.x) ^ 2 + (at.y - item.stand.y) ^ 2) else flat
 			near = item.stand ~= nil and left < 0.35
-				or flat <= 1.0 and (item.stand == nil or meets({ x = at.x, y = at.y, z = at.z + 0.65 }, above(item.at), SOLID, j.partner) == nil)
+				or flat <= 1.0 and (item.stand == nil or meets({ x = at.x, y = at.y, z = at.z + 0.65 }, above(item.at), SOLID,
+					j.partner) == nil)
 			if left < j.closest - 0.08 then
 				j.closest, j.closer = left, j.age
 			elseif not near and j.age - j.closer >= 0.6 then
@@ -5301,14 +5408,16 @@ local function step_loot(j: Job, me: string)
 			end
 		end
 		if near or (stuck and d <= CONFIG.counter_m) then
-			log(string.format("loot: there in %.1f s, %.1f m from the start", j.age, if at ~= nil and j.from ~= nil then distance(at, j.from) else -1))
+			log(string.format("loot: there in %.1f s, %.1f m from the start", j.age, if at ~= nil
+				and j.from ~= nil then distance(at, j.from) else -1))
 			Walk.hold(j.partner, 4.0)
 			j.stage, j.age = "turn", 0.3 -- the gesture turns them by itself
 			j.cash_before = wallet(0) or 0
 		elseif stuck and not j.moved and Talk.home.loose(j, item, me, call, log) then
 			return
 		elseif stuck then
-			log(string.format("loot: %s not reached, %.0f m away, %s", item.model, d, if j.moved then "blocked" else "your partner did not move"))
+			log(string.format("loot: %s not reached, %.0f m away, %s", item.model, d, if j.moved then "blocked"
+				else "your partner did not move"))
 			if not Walk.once_more(j, item, j.moved) then
 				Walk.miss(item)
 			end
@@ -5322,11 +5431,15 @@ local function step_loot(j: Job, me: string)
 	elseif j.stage == "turn" and j.age >= 0.3 then
 		local at, glass = pane(j.partner, item)
 		if at ~= nil and glass ~= nil and not is_model(glass, item.model) and (item.panes or 0) < CONFIG.panes then
-			if not item.struck and not Walk.stubborn[call("ENTITY::GET_ENTITY_MODEL", "h->u64", glass) or ""] and call("TASK::TASK_MELEE", "buf->i32", blow(j.partner, glass, item.at)) ~= nil then
+			if not item.struck and not Walk.stubborn[call("ENTITY::GET_ENTITY_MODEL", "h->u64", glass) or ""]
+				and call("TASK::TASK_MELEE", "buf->i32", blow(j.partner, glass, item.at)) ~= nil then
 				free_hand(j.partner)
 				item.struck, (item :: any).glass = true, glass -- the game walks them up to it and strikes
 				local p = position(j.partner)
-				log(string.format("loot: strikes from %.1f m of the glass, looking %.1f away, %.1f m of the jewel", if p ~= nil then math.sqrt((p.x - at.x) ^ 2 + (p.y - at.y) ^ 2) else -1, if p ~= nil then Walk.off(j.partner, p, at) else -1, if p ~= nil then math.sqrt((p.x - item.at.x) ^ 2 + (p.y - item.at.y) ^ 2) else -1))
+				log(string.format("loot: strikes from %.1f m of the glass, looking %.1f away, %.1f m of the jewel",
+					if p ~= nil then math.sqrt((p.x - at.x) ^ 2 + (p.y - at.y) ^ 2) else -1,
+					if p ~= nil then Walk.off(j.partner, p, at) else -1,
+					if p ~= nil then math.sqrt((p.x - item.at.x) ^ 2 + (p.y - item.at.y) ^ 2) else -1))
 				j.stage, j.age, j.swing = "strike", 0.0, nil;
 				(j :: any).blow_at, (j :: any).blow_again, (j :: any).still = p, false, 0.0
 				return
@@ -5350,11 +5463,14 @@ local function step_loot(j: Job, me: string)
 			if p ~= nil then
 				local wall, what = meets({ x = p.x, y = p.y, z = p.z + 0.65 }, above(item.at), SOLID, j.partner)
 				log(string.format("loot: your partner %.2f %.2f %.2f, meant to stand %s, stopped by %s %.2f m before it, cases at %s",
-					p.x, p.y, p.z, if item.stand ~= nil then string.format("%.2f %.2f", item.stand.x, item.stand.y) else "anywhere",
-					if what ~= nil then string.sub(tostring(call("ENTITY::GET_ENTITY_MODEL", "h->u64", what)), 3, 8) else "a wall",
+					p.x, p.y, p.z, if item.stand ~= nil then string.format("%.2f %.2f", item.stand.x, item.stand.y)
+						else "anywhere",
+					if what ~= nil then string.sub(tostring(call("ENTITY::GET_ENTITY_MODEL", "h->u64", what)), 3, 8)
+						else "a wall",
 					if wall ~= nil then distance(wall, item.at) else -1, table.concat(near, " ")))
 			end
-			log(string.format("loot: %s is behind something closed, at %.1f %.1f %.1f, %s", item.model, item.at.x, item.at.y, item.at.z, if at ~= nil then "glass" else "solid"))
+			log(string.format("loot: %s is behind something closed, at %.1f %.1f %.1f, %s", item.model, item.at.x, item.at.y,
+				item.at.z, if at ~= nil then "glass" else "solid"))
 			next_loot(j, me)
 		else
 			free_hand(j.partner)
@@ -5393,10 +5509,12 @@ local function step_loot(j: Job, me: string)
 			end
 		end
 		-- The blow lands about a third of a second in; without one, the glass is broken all the same.
-		if j.swing ~= nil and j.age - j.swing >= 0.35 or (j.swing == nil and (j.age >= 2.2 or j.blow_again and j.age - (j.still or 0.0) >= 0.55)) then
+		if j.swing ~= nil and j.age - j.swing >= 0.35 or (j.swing == nil and (j.age >= 2.2 or j.blow_again and j.age - (j.still
+			or 0.0) >= 0.55)) then
 			log(string.format("loot: %s the glass after %.1f s", if j.swing ~= nil then "struck" else "no blow at", j.age))
 			local wall, me = if j.swing == nil and item.glass ~= nil then position(item.glass) else nil, position(j.partner)
-			if wall ~= nil and me ~= nil and wall.z > me.z + 0.5 then -- the game cannot strike some wall cases: no more waiting at that kind
+			-- the game cannot strike some wall cases: no more waiting at that kind
+			if wall ~= nil and me ~= nil and wall.z > me.z + 0.5 then
 				Walk.stubborn[call("ENTITY::GET_ENTITY_MODEL", "h->u64", item.glass) or ""] = true
 				log("loot: this kind of wall case is broken without a blow from now on")
 			end
@@ -5410,7 +5528,8 @@ local function step_loot(j: Job, me: string)
 				give(j, me)
 				return
 			end
-			j.stage, j.age = "turn", if j.swing ~= nil then 0.05 else 0.3 -- the blow goes to its end; the hand then turns them by itself
+			-- the blow goes to its end; the hand then turns them by itself
+			j.stage, j.age = "turn", if j.swing ~= nil then 0.05 else 0.3
 		end
 	elseif j.stage == "grab" and j.own then
 		if j.picked == nil and call("TASK::GET_IS_TASK_ACTIVE", "h,i32->b", j.partner, PICKING) == true then
@@ -5529,7 +5648,8 @@ local function step_loot(j: Job, me: string)
 end
 
 -- True while a fight keeps your partner from the loot. A gesture under way is let through: it lasts a second or two.
-Walk.guard = { near_m = 40.0, close_m = 12.0, hidden_m = 6.0, calm_s = 4.0, far_s = 8.0, hidden_s = 20.0, left_m = 45.0, longest_s = 180.0 }
+Walk.guard = { near_m = 40.0, close_m = 12.0, hidden_m = 6.0, calm_s = 4.0, far_s = 8.0, hidden_s = 20.0, left_m = 45.0,
+	longest_s = 180.0 }
 Walk.breaks = { scan = true, next = true, fetch = true, turn = true, strike = true, till = true, climb = true }
 function Walk.enemies(ped: string, at: Point, reach: number): number
 	local n = call("PED::COUNT_PEDS_IN_COMBAT_WITH_TARGET_WITHIN_RADIUS", "h,v3,f32,i32->i32", ped, at.x, at.y, at.z, reach, 0)
@@ -5619,7 +5739,8 @@ function Walk.fight(j: any, me: string, dt: number): boolean
 	return false
 end
 
-local LOOT_STAGES: { [string]: boolean } = { out = true, pass = true, climb = true, hop = true, pocket = true, till = true, drawer = true, next = true, bag = true, fetch = true, turn = true, strike = true, grab = true, check = true, stowed = true }
+local LOOT_STAGES: { [string]: boolean } = { out = true, pass = true, climb = true, hop = true, pocket = true, till = true,
+	drawer = true, next = true, bag = true, fetch = true, turn = true, strike = true, grab = true, check = true, stowed = true }
 
 local function step(dt: number)
 	Bring.note(dt)
@@ -5820,7 +5941,8 @@ local option_flags: buffer? = nil
 local menu: Menu? = nil
 local since_poll = 0.0
 -- quiet: no wheel until you let go of D-pad right. no_sub: the game's second question never came.
-local Now: any = { frozen = false, still_open = false, yaw_from = nil, yaw_moved = 0.0, waited = 0.0, since_sync = 0.0, warm = false, quiet = false, no_sub = false }
+local Now: any = { frozen = false, still_open = false, yaw_from = nil, yaw_moved = 0.0, waited = 0.0, since_sync = 0.0,
+	warm = false, quiet = false, no_sub = false }
 
 local function read_options(): buffer?
 	if not options then
@@ -5860,14 +5982,13 @@ local MARKS: { [string]: number } = { -- the small round mark on some
 }
 local ICONS: { [string]: number } = {
 	boot = 20, glow = 21, bag_back = 22, weapon_back = 23, help = 24,
-	haul = 0, apart = 6, drive = 0, sell = 1, follow = 2, mycar = 3, callcar = 3, loot = 4, back = 5, split = 6, join = 7, bag = 8, fence = 9,
+	haul = 0, apart = 6, drive = 0, sell = 1, follow = 2, mycar = 3, callcar = 3, loot = 4, back = 5, split = 6, join = 7,
+		bag = 8, fence = 9,
 	weapon = 10, swap = 11, distract = 12, wait = 13, stop = 14, speed = 15, slow = 16, food = 17, call = 18, other = 19,
 }
 
 -- The game's font as VISE draws it has no accented capitals: the letter, then its accent.
 local title = require("partner_title")
-
-
 
 -- A button's choice changes, so the game's words are shown and pick the picture. First match counts.
 local KINDS: { { string } } = TEXT.kinds
@@ -5877,7 +5998,9 @@ local function kind_said(said: string): string
 	said = string.lower(said)
 	for _, k in KINDS do
 		if string.find(said, k[1], 1, true) ~= nil then
-			local back = (k[2] == "bag" or k[2] == "weapon") and (string.find(said, "repren", 1, true) or string.find(said, "prendre l", 1, true) or string.find(said, "take", 1, true))
+			local back = (k[2] == "bag" or k[2] == "weapon")
+				and (string.find(said, "repren", 1, true) or string.find(said, "prendre l", 1, true)
+				or string.find(said, "take", 1, true))
 			return if back then k[2] .. "_back" else k[2]
 		end
 	end
@@ -5955,7 +6078,18 @@ function Now.giving(m: Menu): string? -- the answer to the game's "Donner..."
 	return if e ~= nil and e.order == "bag" then e.name else nil
 end
 
+function Now.pair(m: Menu, i: number): { string }?
+	if WHEEL[i] == "drive" then
+		return if m.at.A == nil or Now.means(m, "A") == "drive" then Now.wheel else Now.asked
+	end
+	return nil
+end
+
 function Now.sides_of(m: Menu, i: number): (number, number)
+	local pair = Now.pair(m, i)
+	if pair ~= nil then
+		return m.side[i] or 1, #pair
+	end
 	if WHEEL[i] ~= "bag" then
 		return m.side[i] or 1, if SIDES[WHEEL[i]] ~= nil then #SIDES[WHEEL[i]] else 0
 	end
@@ -6003,6 +6137,10 @@ end
 
 -- What tile i holds now: the game's X choice replaces the sale, the last tile needs one on B.
 local function tile_order(m: Menu, i: number): string
+	local pair = Now.pair(m, i)
+	if pair ~= nil then
+		return pair[m.side[i] or 1]
+	end
 	local order = WHEEL[i]
 	local sides = SIDES[order]
 	if sides ~= nil then
@@ -6081,30 +6219,6 @@ function Now.no(m: Menu, order: string): string?
 	return Now.why[order]
 end
 
-Now.old_sides, Now.old_order = Now.sides_of, tile_order
-function Now.pair(m: Menu, i: number): { string }?
-	if WHEEL[i] == "drive" then
-		return if m.at.A == nil or Now.means(m, "A") == "drive" then Now.wheel else Now.asked
-	end
-	return nil
-end
-
-function Now.sides_of(m: Menu, i: number): (number, number)
-	local pair = Now.pair(m, i)
-	if pair ~= nil then
-		return m.side[i] or 1, #pair
-	end
-	return Now.old_sides(m, i)
-end
-
-tile_order = function(m: Menu, i: number): string
-	local order, sides = Now.old_order(m, i), Now.pair(m, i)
-	if sides ~= nil then
-		order = sides[m.side[i] or 1]
-	end
-	return order
-end
-
 Now.sale = false
 Now.unsold = TEXT.unsold
 if Steal.sale ~= nil then
@@ -6113,6 +6227,7 @@ if Steal.sale ~= nil then
 		return store ~= nil and store.bags > 0
 	end
 end
+
 function Now.swap(m: any): boolean
 	if not m.swap or m.at.A ~= nil then
 		return false
@@ -6122,6 +6237,7 @@ function Now.swap(m: any): boolean
 	Talk.home.swap.begin(Talk.notes)
 	return true
 end
+
 function Now.opened(m: any, pal: string?)
 	local me = m.me
 	Now.why = {}
@@ -6143,7 +6259,8 @@ function Now.opened(m: any, pal: string?)
 		end
 	end
 	local seat = car_of(me)
-	if not m.off.mycar and seat ~= nil and call("VEHICLE::IS_VEHICLE_STOLEN", "h->b", seat) ~= true and Bring.own(me, pal) == nil then
+	if not m.off.mycar and seat ~= nil and call("VEHICLE::IS_VEHICLE_STOLEN", "h->b", seat) ~= true
+		and Bring.own(me, pal) == nil then
 		m.off.mycar, Now.why.mycar = true, "w_seated"
 	end
 	if not m.off.callcar then
@@ -6387,7 +6504,8 @@ local function draw_tile(m: Menu, i: number, cx: number, cy: number)
 		title(side .. " / " .. sides, cx + PLACES[i][1], under, 27, 100, if on then WHITE else GREY)
 	end
 	if icons ~= nil then
-		local doing = job ~= nil and job.order == order or order == "hand" and Give.run ~= nil and Give.run.name == Now.entry(m).name
+		local doing = job ~= nil and job.order == order or order == "hand" and Give.run ~= nil
+			and Give.run.name == Now.entry(m).name
 		local band = if doing then "doing" elseif off and order == "hand" then Now.entry(m).why
 			elseif off and Now.no(m, order) ~= nil then Now.no(m, order) :: string else nil
 		local kind, color, up = kind_of(m, order), { 255, 255, 255, if off then 0.35 else 1 }, 0
@@ -6411,7 +6529,8 @@ local function draw_tile(m: Menu, i: number, cx: number, cy: number)
 	end
 	local key = KEYS[order]
 	if key ~= nil and (GAME[order] ~= nil or not m.taken[key]) then
-		Now.button(if key == "RS" then "btn_r3" else "btn_" .. string.lower(key), x + TILE_W - 19, y + 17, if key == "LB" then 32 else 26, if off then 0.35 else 1)
+		Now.button(if key == "RS" then "btn_r3" else "btn_" .. string.lower(key), x + TILE_W - 19, y + 17, if key == "LB" then 32
+			else 26, if off then 0.35 else 1)
 	end
 end
 
@@ -6444,7 +6563,10 @@ local function draw_wheel(m: Menu, dt: number)
 	if m.pick == nil then
 		Now.button("btn_rs", cx, cy + 27, 34, 1)
 	else
-		title(if e ~= nil and (order == "hand" or order ~= "none" and not off and e.item ~= nil) then Now.about(e) else Give.words(if off and Now.no(m, order) ~= nil then Now.no(m, order) :: string elseif off then "s_off" elseif GAME[order] ~= nil then "s_other" elseif order == "mycar" and Now.by_phone(m) then Now.ordered() else "s_" .. order), cx, cy + 15, 25, 284, GREY)
+		title(if e ~= nil and (order == "hand" or order ~= "none" and not off and e.item ~= nil) then Now.about(e)
+			else Give.words(if off and Now.no(m, order) ~= nil then Now.no(m,
+			order) :: string elseif off then "s_off" elseif GAME[order] ~= nil then "s_other" elseif order == "mycar"
+			and Now.by_phone(m) then Now.ordered() else "s_" .. order), cx, cy + 15, 25, 284, GREY)
 	end
 	Draw.set_alpha(1)
 	Draw.end_frame()
@@ -6454,7 +6576,8 @@ end
 -- game's A and Y and the character switch stay as they are.
 local LOOK = { 0xA987235F, 0xD2047988 }
 local TRIGGERS = { 0xF84FA74F, 0x07CE1E61, 0xD7CAFCEF, 0xF4330038, 0x5B9FD4E2, 0x6E1F639B } -- aim, fire, accelerate, brake
-Now.keys = { 0xAC4BD4F1, 0x080B8809, 0x9469BE68, 0x9959A6F0, 0xCAE9B017, 0xCEE12B50 } -- weapon wheel, select, draw, look behind (foot, car), special
+-- weapon wheel, select, draw, look behind (foot, car), special
+Now.keys = { 0xAC4BD4F1, 0x080B8809, 0x9469BE68, 0x9959A6F0, 0xCAE9B017, 0xCEE12B50 }
 function Now.hush()
 	for _, control in Now.keys do
 		call("PAD::DISABLE_CONTROL_ACTION", "i32,u32,b->", 0, control, false)
@@ -6514,7 +6637,8 @@ local function point_wheel(m: Menu, dt: number)
 end
 
 -- A game choice: given back to the game, then its action is simulated while the menu is kept open.
-type Force = { order: string, key: string, menu: Menu, frames: number, pressed: number, sub: string?, from: number?, trip: any, part: boolean?, want: boolean?, open: number? }
+type Force = { order: string, key: string, menu: Menu, frames: number, pressed: number, sub: string?, from: number?, trip: any,
+	part: boolean?, want: boolean?, open: number? }
 local force: Force? = nil
 
 local function hold_menu()
@@ -6527,7 +6651,8 @@ function Now.answer(f: Force)
 	hold_menu()
 	f.frames += 1
 	for _, key in { "A", "B", "X", "Y" } do
-		if m ~= nil and m.at[key] ~= nil and m.slots[m.at[key]] ~= nil and m.ids[key] ~= f.from and kind_said(m.says[key] or "") == f.sub and string.find(m.says[key], "%.%.%.$") == nil then
+		if m ~= nil and m.at[key] ~= nil and m.slots[m.at[key]] ~= nil and m.ids[key] ~= f.from
+			and kind_said(m.says[key] or "") == f.sub and string.find(m.says[key], "%.%.%.$") == nil then
 			call("PLAYER::_INCLUDE_INTERACTION", "i32->", m.ids[key])
 			f.key, f.menu, f.frames, f.pressed, f.sub, f.from, f.open = key, m, 0, 0, nil, nil, 0
 			return
@@ -6544,7 +6669,10 @@ function Now.find(f: Force)
 	local m = menu
 	hold_menu()
 	f.frames += 1
-	local order = if m == nil then nil elseif f.want then (if (Now.means(m, "Y") == "join" or Now.means(m, "Y") == "help") and m.slots[m.at.Y] ~= nil and not m.off.split then "split" else nil) elseif not f.part then Now.fence_of(m) else Now.fence_of(m, "split") or Now.fence_of(m) -- with bags on them the game only offers the fence
+	-- with bags on them the game only offers the fence
+	local order = if m == nil then nil elseif f.want then (if (Now.means(m, "Y") == "join" or Now.means(m, "Y") == "help")
+		and m.slots[m.at.Y] ~= nil and not m.off.split then "split" else nil) elseif not f.part then Now.fence_of(m)
+		else Now.fence_of(m, "split") or Now.fence_of(m)
 	if job ~= (f.trip or nil) then
 		force = nil
 	elseif m ~= nil and order ~= nil then
@@ -6569,10 +6697,12 @@ function Now.trip(dt: number)
 	local want = if Steal.sale ~= nil then Steal.sale.want else nil
 	if want and j == nil and force == nil and menu == nil and not vise.input.pad_is_down("DPAD_RIGHT") then
 		Steal.sale.want, Now.quiet = nil, true
-		force = { order = "split", key = "Y", menu = nil :: any, frames = 0, pressed = 0, from = 0, trip = false, part = true, want = want }
+		force = { order = "split", key = "Y", menu = nil :: any, frames = 0, pressed = 0, from = 0, trip = false, part = true,
+			want = want }
 		return
 	end
-	if j ~= nil and j.steal ~= nil and j.steal.part and force == nil and menu == nil and not vise.input.pad_is_down("DPAD_RIGHT") then
+	if j ~= nil and j.steal ~= nil and j.steal.part and force == nil and menu == nil
+		and not vise.input.pad_is_down("DPAD_RIGHT") then
 		j.steal.part, Now.quiet = nil, true
 		force = { order = "split", key = "Y", menu = nil :: any, frames = 0, pressed = 0, from = 0, trip = j, part = true }
 		return
@@ -6655,7 +6785,8 @@ local function step_force(): string?
 	elseif not gone and f.frames < 50 then
 		hold_menu()
 		-- Lets the game see the choice again, and your own press end, first.
-		if f.open == nil and (m.late[f.key] == nil or f.frames > 25) and (f.frames > 25 or f.key == "other" or not vise.input.pad_is_down(f.key)) then
+		if f.open == nil and (m.late[f.key] == nil or f.frames > 25)
+			and (f.frames > 25 or f.key == "other" or not vise.input.pad_is_down(f.key)) then
 			f.open = f.frames
 			call("PLAYER::_INCLUDE_INTERACTION", "i32->", m.ids[f.key])
 		elseif f.open ~= nil and f.frames == f.open + 2 and u32_at(options.items + m.at[f.key] * OPTION_SIZE + 0x78) == 0x25 then
@@ -6672,7 +6803,8 @@ local function step_force(): string?
 		return nil
 	end
 	force = nil
-	log(string.format("the game did not take %s (%s, %d presses)", f.order, if gone then "menu closed" else "still open", f.pressed))
+	log(string.format("the game did not take %s (%s, %d presses)", f.order, if gone then "menu closed" else "still open",
+		f.pressed))
 	if f.part then
 		return nil -- asked again a little later
 	elseif f.trip and job == f.trip and f.trip.order == "haul" then
@@ -6693,6 +6825,11 @@ end
 
 local function make_choice(m: Menu, order: string)
 	local key = GAME[order]
+	local means = Now.means(m, key)
+	Talk.home.chose(means)
+	if means == "fence" then
+		finish(nil, true) -- a new order replaces the one going on
+	end
 	Talk.game(kind_said(m.says[key] or ""))
 	local sub = if order == "bag" then Now.giving(m) else nil
 	Now.quiet = sub ~= nil or not Now.asks(m.says[key])
@@ -6712,16 +6849,7 @@ function Now.hand(m: Menu, how: string)
 	end
 end
 
-Now.old_make = make_choice
-make_choice = function(m: Menu, order: string)
-	Talk.home.chose(Now.means(m, GAME[order]))
-	if Now.means(m, GAME[order]) == "fence" then
-		finish(nil, true) -- a new order replaces the one going on
-	end
-	Now.old_make(m, order)
-end
-
-local function choose(m: Menu, order: string): string?
+local function take(m: Menu, order: string): string? -- answers an order of ours; the game's own choice is made at once
 	if order == "hand" then
 		if is_off(m, order) then
 			log("hand: not now: " .. Now.entry(m).why)
@@ -6742,18 +6870,18 @@ local function choose(m: Menu, order: string): string?
 	return nil
 end
 
-Now.old_choose = choose
-choose = function(m: Menu, order: string): string?
+local function choose(m: Menu, order: string): string?
 	if order == "drive" and Now.swap(m) then
 		return nil
 	end
-	local taken = Now.old_choose(m, order)
+	local taken = take(m, order)
 	local me, pal = m.me, if taken == "haul" then partner_ped() else nil
 	if me == nil or pal == nil then
 		return taken
 	end
 	local car = Boot.loaded(me, pal, list_target)
-	if car ~= nil and not Talk.home.bare(Boot, pal, car) and not Steal.pick.wants(taken, me, pal) and not Boot.at_wheel(pal, car) and Now.means(m, "A") == "drive" and m.ids.A ~= nil and not m.off.drive
+	if car ~= nil and not Talk.home.bare(Boot, pal, car) and not Steal.pick.wants(taken, me, pal) and not Boot.at_wheel(pal, car)
+		and Now.means(m, "A") == "drive" and m.ids.A ~= nil and not m.off.drive
 		and (car_of(me) == car or call("PLAYER::GET_PLAYERS_LAST_VEHICLE", "->h") == car) then
 		make_choice(m, "drive")
 		if force ~= nil then
@@ -6791,7 +6919,8 @@ local function watch_wheel(m: Menu, dt: number, held: boolean): string?
 		Talk.notes.why(Now.no(m, "drive"), "drive")
 	end
 	for order, key in GAME do
-		if key ~= "other" and (key ~= "B" or tile_order(m, 3) == "bag") and vise.input.pad_just_pressed(key) and m.ids[key] ~= nil and not m.off[order] then
+		if key ~= "other" and (key ~= "B" or tile_order(m, 3) == "bag") and vise.input.pad_just_pressed(key) and m.ids[key] ~= nil
+			and not m.off[order] then
 			m.done = true
 			log("pressed " .. key .. " for " .. order .. ": " .. tostring(m.says[key]))
 			make_choice(m, order)
@@ -6799,7 +6928,8 @@ local function watch_wheel(m: Menu, dt: number, held: boolean): string?
 		end
 	end
 	for key, order in SHORTCUT do
-		if vise.input.pad_just_pressed(key) and not (m.act ~= nil and call("PAD::IS_CONTROL_PRESSED", "i32,u32->b", 0, m.act) == true) then
+		if vise.input.pad_just_pressed(key) and not (m.act ~= nil and call("PAD::IS_CONTROL_PRESSED", "i32,u32->b", 0,
+			m.act) == true) then
 			if m.off[order] then
 				log(order .. " is not available")
 				Talk.notes.why(Now.no(m, order) or "busy", order)
@@ -6926,7 +7056,8 @@ local function watch_menu(dt: number): string?
 		end
 	end
 	since_poll += dt
-	if since_poll < (if held or force ~= nil then 0.0 elseif m ~= nil then 0.1 else 1.0) then -- every tick: no line is seen before it is hidden
+	-- every tick: no line is seen before it is hidden
+	if since_poll < (if held or force ~= nil then 0.0 elseif m ~= nil then 0.1 else 1.0) then
 		return chosen
 	end
 	since_poll = 0.0
@@ -7022,20 +7153,11 @@ local function watch_menu(dt: number): string?
 	return chosen
 end
 
--- Aiming at someone ---------------------------------------------------------------------
---
--- The game shows its own choices while you aim (whistle, mark...). One more is added on a button
--- that none of the choices made since you began to aim uses.
+-- The game's table of choices ------------------------------------------------------------
 
-local AIM_FREE = {} -- none: the game shows only its own choices there, a line of ours stays unseen (seen in play)
-
--- A choice names an action of the game's; which button that is comes out when you press it.
-local KEY_OF: { [number]: string } = { [0x37933367] = "A", [0x22A3B800] = "B", [0xA4DB0458] = "X", [0x771D6E13] = "Y" }
-for _, key in { "A", "B", "X", "Y" } do
-	for action in string.gmatch(tostring(vise.storage.get("aim_" .. key) or ""), "%x+") do
-		KEY_OF[tonumber(action, 16) :: number] = key
-	end
-end
+-- A choice names an action of the game's; this is the button behind it. The last three were seen in play.
+local KEY_OF: { [number]: string } = { [0x37933367] = "A", [0x22A3B800] = "B", [0xA4DB0458] = "X", [0x771D6E13] = "Y",
+	[0xF8982F00] = "X", [0x26A18F47] = "X", [0xC70BFBB8] = "X" }
 
 local DEFS = 0xA9B3EB8              -- -> definitions, then their number
 local DEF_SIZE = 0x150
@@ -7066,126 +7188,6 @@ local function load_defs()
 	end
 end
 
-type Aim = { before: buffer?, seen: { [number]: number }, taken: { [string]: boolean }, actions: { [number]: boolean },
-	target: string?, polls: number, id: number?, key: string? }
-local aim: Aim? = nil
-local since_aim = 0.0
-
-local function drop_aim_line(a: Aim)
-	if a.id ~= nil then
-		Prompt.remove(a.id)
-	end
-	a.id, a.key = nil, nil
-end
-
-local function note_choices(a: Aim)
-	local flags = read_options()
-	if flags == nil then
-		return
-	end
-	local before = a.before or flags
-	a.before = before
-	local budget = 6
-	for slot = 0, options.count - 1 do
-		local f = buffer.readu32(flags, slot * 4)
-		if f ~= buffer.readu32(before, slot * 4) and a.seen[slot] ~= f
-			and bit32.band(options.mask, bit32.bnot(f)) == 0 and budget > 0 then
-			budget -= 1
-			a.seen[slot] = f
-			local o = mem(options.items + slot * OPTION_SIZE, 0x250)
-			if o ~= nil and buffer.readu32(o, 0x248) ~= a.id then
-				local def = buffer.readu32(o, 0x24)
-				local action = action_of[def] or 0
-				if not a.actions[action] then
-					a.actions[action] = true
-					log(string.format("aim choice %08X on %08X %s", def, action, KEY_OF[action] or "?"))
-				end
-			end
-		end
-	end
-end
-
--- Learns the button behind each action while you press one.
-local function learn_keys(a: Aim)
-	for _, key in { "A", "B", "X", "Y" } do
-		if vise.input.pad_is_down(key) then
-			for action in a.actions do
-				if KEY_OF[action] == nil and call("PAD::IS_CONTROL_PRESSED", "i32,u32->b", 0, action) == true then
-					KEY_OF[action] = key
-					vise.storage.set("aim_" .. key, tostring(vise.storage.get("aim_" .. key) or "") .. string.format(" %X", action))
-					log(string.format("action %08X is %s", action, key))
-				end
-			end
-		end
-	end
-	for action in a.actions do
-		local key = KEY_OF[action]
-		if key ~= nil then
-			a.taken[key] = true
-		end
-	end
-end
-
--- Called every tick. The person to attack, once.
-local function watch_aim(dt: number): string?
-	local a = aim
-	if not vise.input.pad_is_down("LT") or menu ~= nil then
-		if a ~= nil then
-			drop_aim_line(a)
-			aim = nil
-		end
-		return nil
-	end
-	if a == nil then
-		a = { before = option_flags, seen = {}, taken = {}, actions = {}, target = nil, polls = 0, id = nil, key = nil }
-		aim = a
-	end
-	local now = a :: Aim
-	learn_keys(now)
-	if now.id ~= nil and Prompt.pressed(now.id) then
-		local target = now.target
-		log("take out, with " .. tostring(now.key))
-		drop_aim_line(now)
-		now.polls = -8 -- not again at once
-		return target
-	end
-	since_aim += dt
-	if since_aim < 0.25 then
-		return nil
-	end
-	since_aim = 0.0
-	local me, partner = player(), partner_ped()
-	local target = aimed()
-	if me == nil or partner == nil or target == nil or target == partner or in_story() or car_of(me) ~= nil
-		or call("ENTITY::IS_ENTITY_A_PED", "h->b", target) ~= true
-		or (job ~= nil and (job :: Job).target == target) then
-		drop_aim_line(now)
-		now.target = nil
-		now.polls = math.min(now.polls, 0)
-		return nil
-	end
-	note_choices(now)
-	now.target = target
-	now.polls += 1
-	if now.key ~= nil and now.taken[now.key] then
-		drop_aim_line(now)
-	end
-	if now.id == nil and now.polls >= 2 then
-		for _, free in AIM_FREE do
-			local key = free[1] :: string
-			if not now.taken[key] then
-				Prompt.DEFINITION = free[2] :: number
-				local id, why = Prompt.on(me, words("kill"))
-				now.id, now.key = id, key
-				log(if id ~= nil then "take out shown on " .. key else "take out not shown: " .. tostring(why))
-				break
-			end
-		end
-	end
-	return nil
-end
-
-
 function Switch.tick(dt: number)
 	Switch.look -= dt
 	if Switch.id == nil and Switch.look <= 0.0 then -- the mod's tile on the phone
@@ -7211,10 +7213,6 @@ function Switch.tick(dt: number)
 			menu, force, pending = nil, nil, nil
 			Now.give_back()
 			free_camera()
-			if aim ~= nil then
-				drop_aim_line(aim)
-				aim = nil
-			end
 		end
 		log(if Switch.on then "turned on" else "turned off")
 	end
@@ -7230,7 +7228,8 @@ Talk.notes.setup({ call = call, log = log, story = in_story, voices = Talk, fren
 	return french
 end })
 Talk.door.setup({ call = call, log = log })
-Talk.setup({ call = call, log = log, show = log, story = in_story, enemies = Walk.enemies, holds = Boot.holds, cash = function(): boolean
+Talk.setup({ call = call, log = log, show = log, story = in_story, enemies = Walk.enemies, holds = Boot.holds,
+	cash = function(): boolean
 	for item, name in if Bag.pocket ~= nil then NAMES else {} do
 		if name == "n_cash" and Bag.count(item) > 0 then
 			return true
@@ -7293,10 +7292,6 @@ vise.on_tick(function(dt: number)
 	if picked ~= nil then
 		start(picked, Steal.pick.target or list_target)
 	end
-	local victim = watch_aim(dt)
-	if victim ~= nil then
-		start("kill", victim)
-	end
 
 	if pending ~= nil then
 		local order = pending :: string
@@ -7327,10 +7322,12 @@ vise.on_tick(function(dt: number)
 	end
 	if j ~= nil and j.scan ~= nil and j.scan.done and not j.scan.told then
 		j.scan.told = true
-		log(string.format("loot: %d objects seen, %d to grab, %s, %.1f s, %d wall cases", j.scan.live, math.max(j.scan.total or 0, #j.scan.found),
+		log(string.format("loot: %d objects seen, %d to grab, %s, %.1f s, %d wall cases", j.scan.live,
+			math.max(j.scan.total or 0, #j.scan.found),
 			if j.scan.outdoors then "outside" else "inside", j.scan.time, #cases))
 	end
-	if j ~= nil and j.stage == "scan" and j.danger == nil and (j.scan.done or (#j.scan.found > 0 or #(j.scan.tills or {}) > 0) and j.scan.inside and not j.scan.swept) and not Walk.money_waits(j) and (Walk.cash_there(j) or Bag.search()) then
+	if j ~= nil and j.stage == "scan" and j.danger == nil and (j.scan.done or (#j.scan.found > 0 or #(j.scan.tills or {}) > 0)
+		and j.scan.inside and not j.scan.swept) and not Walk.money_waits(j) and (Walk.cash_there(j) or Bag.search()) then
 		local me = player()
 		j.queue = j.scan.found
 		if me ~= nil then
@@ -7344,7 +7341,17 @@ vise.on_tick(function(dt: number)
 	end
 	Talk.home.step(dt, player(), partner_ped(), job ~= nil and job.order ~= "back")
 	Now.waited += dt
-	if Now.waited >= (if job ~= nil and (job.steal ~= nil or job.bring ~= nil and job.bring.stage ~= "phone") then 0.0 elseif job ~= nil and Walk.quick[job.stage] then 0.04 elseif job ~= nil and job.stage == "fetch" then 0.1 else CONFIG.tick_s) then
+	local every = CONFIG.tick_s
+	if job ~= nil then
+		if job.steal ~= nil or job.bring ~= nil and job.bring.stage ~= "phone" then
+			every = 0.0 -- driving
+		elseif Walk.quick[job.stage] then
+			every = 0.04
+		elseif job.stage == "fetch" then
+			every = 0.1
+		end
+	end
+	if Now.waited >= every then
 		local spent = math.min(Now.waited, 1.0)
 		Now.waited = 0.0
 		step(spent)
@@ -7373,9 +7380,6 @@ vise.on_unload(function(reason: string)
 	if reason ~= "shutdown" then
 		free_camera()
 		Steal.pick.stop()
-		if aim ~= nil then
-			drop_aim_line(aim)
-		end
 		Now.give_back()
 		Talk.door.stop(true)
 		if Steal.sale ~= nil then
