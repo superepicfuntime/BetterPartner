@@ -4,7 +4,7 @@
 
 Un mod gratuit et open source pour GTA VI (version 1.0.2.1, mode histoire hors ligne). Il permet de donner de vrais ordres à ton partenaire, dans une roue qui ressemble à la roue des armes du jeu.
 
-> **Alpha.** Le mod a beaucoup été joué sur un seul PC, avec un VISE légèrement modifié. Avec le VISE 0.9.7 d'origine, il a eu un seul test court : la roue, le butin d'un magasin, une vente de voiture, les retrouvailles et « Suis-moi en voiture » ont marché. Les autres ordres n'ont pas été essayés avec lui. Sauvegarde ta partie avant.
+> **Alpha.** Le mod a beaucoup été joué sur un seul PC, avec un VISE légèrement modifié. Avec le VISE 0.9.7 d'origine, il a eu un seul test court : la roue, le butin d'un magasin, une vente de voiture et les retrouvailles ont marché ; pour « Suis-moi en voiture », le partenaire a pris une voiture et attendu au volant, le trajet n'a pas été testé. Les autres ordres n'ont pas été essayés avec lui. Sauvegarde ta partie avant.
 
 Ce dépôt ne contient que le mod : aucun fichier, aucune image et aucun son du jeu, et aucun lien pour les obtenir. Les répliques sont celles du jeu, appelées par leur numéro.
 

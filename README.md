@@ -4,7 +4,7 @@
 
 A free, open source mod for GTA VI (build 1.0.2.1, offline story mode). It gives your partner real orders, in a wheel that looks like the game's own weapon wheel.
 
-> **Alpha.** It has been played a lot on one PC, with a slightly modified VISE. With the original VISE 0.9.7 it had one short test: the wheel, looting a shop, a car sale, meeting up again and following by car all worked. The other orders have not been tried with it. Back up your save first.
+> **Alpha.** It has been played a lot on one PC, with a slightly modified VISE. With the original VISE 0.9.7 it had one short test: the wheel, looting a shop, a car sale and meeting up again all worked; for "Follow me by car", your partner took a car and waited at the wheel, the drive was not tested. The other orders have not been tried with it. Back up your save first.
 
 This repository holds the mod only: no game file, no game picture, no game sound, and no link to any of them. The spoken lines are the game's own, played by their number.
 
