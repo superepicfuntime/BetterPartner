@@ -376,8 +376,9 @@ return function(d: any): any
 			log("sale: stopped, sent again")
 			drive(j)
 		else
-			if v > 5.0 and s.since > 20.0 then
-				s.retries = 0
+			s.mark = s.mark or left
+			if v > 5.0 and s.since > 20.0 or left < s.mark - 30.0 then -- they do get closer
+				s.retries, s.mark = 0, math.min(left, s.mark)
 			end
 			local pace = if left < Sale.slow_m then Sale.slow else Sale.speed
 			if pace ~= s.pace and s.since > 0.5 then
