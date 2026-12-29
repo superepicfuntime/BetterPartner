@@ -104,8 +104,50 @@ function R.begin(me: string?, pal: string?, c: any, l: any, st: any): boolean
 	return true
 end
 
+-- The car they drive to the fence. The game removes a car of the street once it is far from you: your partner then stood
+-- nowhere, no money, no way to meet again (seen live). Yours it keeps itself. Kept until you are together again.
+local kept: any = nil
+local function let_car()
+	local k = kept
+	kept = nil
+	if k ~= nil and k.native("ENTITY::DOES_ENTITY_EXIST", "h->b", k.car) == true then
+		k.native("ENTITY::SET_ENTITY_LOAD_COLLISION_FLAG", "h,b->", k.car, false)
+		local b = buffer.create(16)
+		buffer.writestring(b, 0, k.car)
+		k.native("ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED", "buf->", b)
+	end
+end
+
+function R.keep(car: string, native: any)
+	let_car()
+	if native("ENTITY::IS_ENTITY_A_MISSION_ENTITY", "h->b", car) == false then
+		native("ENTITY::SET_ENTITY_AS_MISSION_ENTITY", "h,b,b->", car, true, true)
+		native("ENTITY::SET_ENTITY_LOAD_COLLISION_FLAG", "h,b->", car, true)
+		kept = { car = car, native = native, t = 0.0, look = 0.0, apart = false }
+	end
+end
+
+local function watch_car(dt: number)
+	local k = kept
+	if k == nil then
+		return
+	end
+	k.t += dt
+	k.look += dt
+	if k.look < 1.0 then
+		return
+	end
+	k.look = 0.0
+	local with = k.native("PLAYER::_IS_SWITCH_PARTNER_ACTIVE", "->b") ~= false
+	k.apart = k.apart or not with
+	if with and (k.apart or k.t > 120.0) then
+		let_car()
+	end
+end
+
 function R.step(dt: number, me: string?, pal: string?, busy: boolean)
 	now += dt
+	watch_car(dt)
 	R.swap.step(dt, me, pal, busy)
 	local s = S
 	if s == nil then
@@ -215,6 +257,44 @@ local function let_go(native: any, pal: string, bag: string)
 	buffer.writestring(r, 4, bag)
 	native("TASK::CLEAR_PED_TASKS", "h,b,b->", pal, false, false)
 	native("TASK::_TASK_DROP_ENTITY", "h,buf->", pal, r)
+end
+
+-- Taking a bag back from your partner when the game played its gesture and left the bag on their shoulder (seen in play).
+-- Moving the row by hand would leave the bag tied to the old row, and the next exchange would take one without the other:
+-- it is set down and taken up instead, and the game moves the row itself. r = { giver, taker, pal, object, gave, t }.
+local function there(native: any, r: any, who: string): boolean
+	return native("ENTITY::IS_ENTITY_ATTACHED_TO_ENTITY", "h,h->b", r.object, who) == true
+end
+function R.put_down(r: any, native: any): boolean
+	if type(r.object) ~= "string" or native("ENTITY::DOES_ENTITY_EXIST", "h->b", r.object) ~= true then
+		return false
+	end
+	let_go(native, r.giver, r.object)
+	r.down = { from = r.t, asked = r.t }
+	return true
+end
+-- held = how many bags the giver still has. False: it did not work.
+function R.passing(r: any, native: any, held: number, say: any): boolean
+	local d = r.down
+	d.from, d.asked = math.min(d.from, r.t), math.min(d.asked, r.t) -- the clock starts again with the next stage
+	if d.up ~= nil and there(native, r, r.taker) then
+		return true
+	elseif r.t - d.from > 9.0 or native("ENTITY::DOES_ENTITY_EXIST", "h->b", r.object) ~= true then
+		return false
+	elseif d.up == nil and (there(native, r, r.giver) or held >= r.gave) then
+		if r.t - d.asked >= 1.0 then
+			d.asked = r.t
+			let_go(native, r.giver, r.object)
+		end
+	elseif d.up == nil or r.t - d.up >= 3.0 then
+		if r.giver == r.pal then -- with nothing to do they take it up again within a second
+			native("TASK::TASK_STAND_STILL", "h,i32->", r.pal, 4000)
+		end
+		say(if d.up == nil then "hand: set down, now taken up" else "hand: taken up once more")
+		d.up = r.t
+		native("TASK::TASK_CARRIABLE", "h,u32,h,i32,i32->", r.object, 0, r.taker, 0, 512)
+	end
+	return true
 end
 -- The new bag did not come, because your partner took the full one up again in the same moment (seen in play): they
 -- keep it, and the loot goes on from there. Not one that you hold.
@@ -475,6 +555,39 @@ function R.left(j: any, me: string, native: any, say: any)
 	vise.events.emit("partner_orders:order", { order = "back" })
 end
 
+-- To the fence: the game only drives off with a bag in the boot; with one on the shoulder alone its choice stays grey
+-- (seen live, six times out of six). So the bag goes in the boot first, and the trip is asked for after that.
+function R.bare(boot: any, pal: string, car: string): boolean
+	local store = if boot.holds(pal) == true then boot.look(car) else nil
+	return store ~= nil and store.bags == 0 and store.room > 0
+end
+
+function R.stow(order: string, target: string?, me: string?, pal: string?, boot: any): (string, string?)
+	local before = R.trip
+	R.trip = nil
+	if order ~= "haul" or before == "go" or me == nil or pal == nil then
+		return order, target
+	end
+	local car = boot.loaded(me, pal, target)
+	if car == nil or not R.bare(boot, pal, car) then
+		return order, target
+	end
+	R.trip = car
+	return "boot", car
+end
+
+-- The boot order is over: with a bag in it, the trip.
+function R.stowed(j: any)
+	if R.trip == nil or j.boot == nil or j.boot.car ~= R.trip then
+		return
+	end
+	R.trip = nil
+	if j.boot.stored > 0 then
+		R.trip = "go"
+		vise.events.emit("partner_orders:order", { order = "haul" })
+	end
+end
+
 function R.bags(j: any, me: string, rows: () -> { any }, native: any, say: any)
 	R.left(j, me, native, say)
 	R.steady(j, native)
@@ -532,6 +645,21 @@ function R.walk(from: any, x: number, y: number): number?
 end
 function R.next(queue: any, from: any, last: any, side: any): number?
 	return if mapped then Route.pick(room, queue, from, last, side) else nil
+end
+
+-- The car they bring you drives, and comes no nearer: round and round in a closed yard whose way out the shortest way
+-- does not know (seen in play for two minutes). True: change between the shortest way and the road. s = j.bring, d in m.
+-- The road leads out, and then on the way the car faces, until the game takes your partner back to you (240 m, seen in
+-- play): once it is well outside, the shortest way again.
+function R.circling(s: any, d: number): boolean
+	local road = s.tried % 2 == 1
+	if s.best == nil or d < s.best - 8.0 or s.best_at > s.age then
+		s.best, s.best_at = d, s.age
+	elseif s.age - s.best_at >= (if road then 45.0 else 15.0) or road and d > s.best + 40.0 then
+		s.best, s.best_at = d, s.age
+		return true
+	end
+	return false
 end
 
 return R

@@ -4,7 +4,7 @@
 
 A free, open source mod for GTA VI (build 1.0.2.1, offline story mode). It gives your partner real orders, in a wheel that looks like the game's own weapon wheel.
 
-> **Alpha.** It has been played a lot on one PC, with a slightly modified VISE. With the original VISE 0.9.7 it had one short test: the wheel, looting a shop, a car sale and meeting up again all worked; for "Follow me by car", your partner took a car and waited at the wheel, the drive was not tested. The other orders have not been tried with it. Back up your save first.
+> **Alpha.** It has been played a lot on one PC, with a slightly modified VISE. With the original VISE 0.9.7, every order in the table below was seen working in the game, on that same PC, once or twice each. Giving a weapon and watching hostages were only tried with our modified VISE. Back up your save first.
 
 This repository holds the mod only: no game file, no game picture, no game sound, and no link to any of them. The spoken lines are the game's own, played by their number.
 
@@ -34,12 +34,11 @@ To remove it, delete `partner_orders.luau`, the three `partner_orders_*.png` and
 | Bring my car | Fetches your car and drives it to you. |
 | Order my car | Orders it on Scooter Bros and brings it. Only with the premium subscription and a delivery left. |
 | Follow me by car | Pick a car; your partner takes it and stays behind you. |
-| Drive to the fence | Pick the car; your partner takes the bags there. |
+| Drive to the fence | Pick the car; your partner leaves with the bags. They go in the boot first: the game refuses the trip with a bag on the shoulder only. The money comes after a few minutes: it is a real drive. An ordinary street car can stay behind, and your partner comes back in another one. |
 | Car to sell | Pick a **stolen** car; your partner sells it alone and the money comes in. Your own cars are always refused. The price rules and the daily limit are copied from the shop's. |
 | Take the wheel | You are driving and stopped: your partner gets out, you slide over, they drive. |
 | Come back to me | Drops everything and returns. |
 
-- **Aim at someone**: one more button sends your partner after them.
 - **Giving things**: the bag or the weapon can be given and taken back from the wheel.
 - **Hostages**: your partner watches the door and sends runners back.
 - **Get in a car** while they loot and they join you by themselves.
@@ -54,7 +53,10 @@ Turn it off, or switch the texts between English and French, in VISE's menu, pag
 - With Lucia as partner, her message after a sale cannot be answered in the conversation.
 - A PlayStation controller handled by the runner itself may be taken for a keyboard: the mod works but shows keys. The PlayStation marks have not been seen in the game yet.
 - In a busy street your partner may end up out of a stolen car. They try again, then give up: the car stays where it is, and you can give the order again.
-- Reloading the mod cuts the order in progress.
+- Sending your partner after someone you aim at has no button: while you aim, the game shows only its own choices. Another mod can give that order (`kill`).
+- A car parked in a private yard can take them a while: they circle a little before leaving by the road.
+- After "To the fence", your partner only leaves once you walk away a little. That is the game's doing.
+- Reloading the mod cuts the order in progress. The money of a sale already made still comes in.
 
 `vise-patch/` holds our changes to VISE 0.9.7 as source, for those who build it themselves. The mod does not need them.
 
@@ -66,7 +68,7 @@ Open an issue with your VISE version, what you asked, what happened, and the lin
 
 - `src/partner_orders.luau` is the source with its comments. `scripts/partner_orders.luau` is made from it by `python tools/strip_comments.py`, because VISE loads 256 KiB at most.
 - `lib/partner_texts.luau` holds the words; copy a block to add a language.
-- Tests: `vise-mod-test scripts --tests tests --lib <VISE>/scripts/lib --natives <VISE>/profiles/natives.1.0.2.1.json`, with the files of `scripts/lib` copied into that `lib` folder.
+- Tests: `vise-mod-test scripts --tests tests --lib <VISE>/scripts/lib --natives <VISE>/profiles/natives.1.0.2.1.json --seconds 300`, with the files of `scripts/lib` copied into that `lib` folder.
 - Other mods can give an order: `vise.events.emit("partner_orders:order", { order = "follow" })`.
 
 This mod was written with the help of an AI assistant (Claude).

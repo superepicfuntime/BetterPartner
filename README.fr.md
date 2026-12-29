@@ -4,7 +4,7 @@
 
 Un mod gratuit et open source pour GTA VI (version 1.0.2.1, mode histoire hors ligne). Il permet de donner de vrais ordres à ton partenaire, dans une roue qui ressemble à la roue des armes du jeu.
 
-> **Alpha.** Le mod a beaucoup été joué sur un seul PC, avec un VISE légèrement modifié. Avec le VISE 0.9.7 d'origine, il a eu un seul test court : la roue, le butin d'un magasin, une vente de voiture et les retrouvailles ont marché ; pour « Suis-moi en voiture », le partenaire a pris une voiture et attendu au volant, le trajet n'a pas été testé. Les autres ordres n'ont pas été essayés avec lui. Sauvegarde ta partie avant.
+> **Alpha.** Le mod a beaucoup été joué sur un seul PC, avec un VISE légèrement modifié. Avec le VISE 0.9.7 d'origine, chaque ordre du tableau ci-dessous a été vu marcher en jeu, sur le même PC, une ou deux fois chacun. Donner une arme et surveiller des otages n'ont été essayés qu'avec notre VISE modifié. Sauvegarde ta partie avant.
 
 Ce dépôt ne contient que le mod : aucun fichier, aucune image et aucun son du jeu, et aucun lien pour les obtenir. Les répliques sont celles du jeu, appelées par leur numéro.
 
@@ -34,12 +34,11 @@ Pour l'enlever, supprime `partner_orders.luau`, les trois `partner_orders_*.png`
 | Amène ma voiture | Va chercher ta voiture et te l'amène. |
 | Commande ma voiture | La commande sur Scooter Bros et te l'amène. Seulement avec l'abonnement premium et une livraison restante. |
 | Suis-moi en voiture | Tu choisis une voiture, ton partenaire la prend et reste derrière toi. |
-| Conduis au receleur | Tu choisis la voiture, ton partenaire y emmène les sacs. |
+| Conduis au receleur | Tu choisis la voiture, ton partenaire part avec les sacs. Il les range d'abord dans le coffre : le jeu refuse ce trajet si le sac est seulement sur l'épaule. L'argent arrive après quelques minutes : c'est une vraie conduite. Une voiture ordinaire de la rue peut rester là-bas, et ton partenaire revient dans une autre. |
 | Voiture à vendre | Tu choisis une voiture **volée**, ton partenaire la vend seul et l'argent arrive. Tes propres voitures sont toujours refusées. Les règles de prix et la limite par jour sont reprises de la boutique. |
 | Prends le volant | Tu es au volant, à l'arrêt : ton partenaire sort, tu changes de siège, il conduit. |
 | Reviens avec moi | Lâche tout et revient. |
 
-- **Vise quelqu'un** : un bouton en plus envoie ton partenaire s'en occuper.
 - **Donner** : le sac ou l'arme se donnent et se reprennent depuis la roue.
 - **Otages** : ton partenaire surveille la porte et renvoie ceux qui s'enfuient.
 - **Monte en voiture** pendant le butin : ton partenaire te rejoint tout seul.
@@ -54,7 +53,10 @@ Pour couper le mod ou passer les textes en français ou en anglais : menu de VIS
 - Avec Lucia comme partenaire, on ne peut pas répondre à son message dans la conversation après une vente.
 - Une manette PlayStation gérée par le lanceur lui-même peut être prise pour un clavier : le mod marche mais affiche des touches. Les symboles PlayStation n'ont pas encore été vus en jeu.
 - Dans une rue passante, ton partenaire peut se retrouver hors d'une voiture volée. Il réessaie, puis abandonne : la voiture reste sur place et tu peux redonner l'ordre.
-- Recharger le mod coupe l'ordre en cours.
+- Envoyer ton partenaire sur quelqu'un que tu vises n'a pas de bouton : quand tu vises, le jeu ne montre que ses propres choix. Un autre mod peut donner cet ordre (`kill`).
+- Une voiture garée dans une cour privée peut lui prendre du temps : il tourne un moment avant de sortir par la route.
+- Après « Pour le receleur », ton partenaire part seulement quand tu t'éloignes un peu. C'est le jeu qui fait ça.
+- Recharger le mod coupe l'ordre en cours. L'argent d'une vente déjà faite arrive quand même.
 
 `vise-patch/` contient nos changements à VISE 0.9.7, en code source, pour ceux qui le compilent. Le mod n'en a pas besoin.
 

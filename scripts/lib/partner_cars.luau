@@ -159,7 +159,7 @@ function Steal.choose(target: string?, me: string, partner: string): (string?, s
 			break
 		end
 		if car ~= last and car ~= car_of(me)
-			and call("VEHICLE::IS_THIS_MODEL_A_CAR", "u64->b", call("ENTITY::GET_ENTITY_MODEL", "h->u64", car)) == true
+			and call("VEHICLE::IS_THIS_MODEL_A_CAR", "u64->b", (call("ENTITY::GET_ENTITY_MODEL", "h->u64", car))) == true
 			and ask("IS_VEHICLE_STOPPED", car) then
 			local no = Steal.refusal(car, me, partner, false, CONFIG.car_scan_m)
 			if no == nil then

@@ -365,3 +365,82 @@ T.test("beside you, but a wall between: not there yet; both in or both out: ther
 	theirs = 0; T.equal(R.seated(ME, PAL), false); mine, theirs = 7, 9; T.equal(R.seated(ME, PAL), false)
 	N["INTERIOR::GET_INTERIOR_FROM_ENTITY"] = function() return 0 end
 end)
+
+-- Taking one bag back: BAG on the partner's shoulder, its row theirs or yours; the game moves the row with the bag.
+local BAG = T.handle(9)
+local function hand(o: any): (any, (string) -> any)
+	local w: any = { on = PAL, row = PAL, drops = 0, ups = 0, still = 0, logs = {}, t = 0.0 }
+	for k, v in o do w[k] = v end
+	local r: any = { giver = PAL, taker = ME, pal = PAL, object = BAG, gave = 1, t = 3.6 }
+	local function native(name: string, _s: string, a: any, b: any, c: any): any
+		if name == "ENTITY::DOES_ENTITY_EXIST" then return not w.gone
+		elseif name == "ENTITY::IS_ENTITY_ATTACHED_TO_ENTITY" then return w.on == b
+		elseif name == "TASK::_TASK_DROP_ENTITY" then w.drops += 1; T.equal(a, PAL); T.equal(buffer.readstring(b, 4, 16), BAG); if w.drops > (w.deaf or 0) then w.on, w.row = nil, nil end
+		elseif name == "TASK::TASK_STAND_STILL" then T.equal(a, PAL); w.still += 1
+		elseif name == "TASK::TASK_CARRIABLE" then T.equal(a, BAG); T.equal(c, ME); w.ups += 1; if w.ups > (w.missed or 0) then w.on, w.row = ME, ME end
+		elseif name ~= "TASK::CLEAR_PED_TASKS" then error("another native: " .. name) end
+		return nil
+	end
+	w.begun = R.put_down(r, native)
+	function w.run(s: number): boolean
+		for _ = 1, math.floor(s * 10 + 0.5) do r.t += 0.1; if not R.passing(r, native, if w.row == PAL then 1 else 0, function(t) table.insert(w.logs, t) end) then return false end end
+		return true
+	end
+	return w, r
+end
+T.test("a bag back: set down, then taken up, with its row", function()
+	local w = hand({}); T.equal(w.begun, true); T.equal(w.run(4), true); T.equal(w.on, ME); T.equal(w.row, ME); T.equal(w.drops, 1); T.equal(w.ups, 1); T.equal(w.still, 1)
+end)
+T.test("a bag back: asked again when the bag stays on, or stays on the ground", function()
+	local w = hand({ deaf = 2, missed = 1 }); T.equal(w.run(8), true); T.equal(w.on, ME); T.equal(w.drops, 3); T.equal(w.ups, 2)
+end)
+T.test("a bag back: given up when it never comes off, or is gone", function()
+	local w = hand({ deaf = 99 }); T.equal(w.run(10), false); T.equal(w.on, PAL); T.equal(w.ups, 0); T.truthy(w.drops <= 10)
+	w = hand({}); w.gone = true; T.equal(w.run(1), false); w = hand({ gone = true }); T.equal(w.begun, false)
+end)
+
+-- To the fence with the bag on the shoulder: the game only drives off with one in the boot (seen live).
+local function trip(o: any): any
+	T.clear_events(); R.stow("back")
+	local boot = { holds = function() return o.holds end, loaded = function() return o.car end, look = function() return o.store end }
+	local order, target = R.stow("haul", nil, ME, PAL, boot)
+	return { order = order, target = target, boot = boot }
+end
+T.test("to the fence, bag on the shoulder and nothing in the boot: stored first, then the trip, once", function()
+	local w = trip({ holds = true, car = "c", store = { bags = 0, room = 2 } }); T.equal(w.order, "boot"); T.equal(w.target, "c")
+	R.stowed({ boot = { car = "c", stored = 1 } }); T.equal(#T.events("partner_orders:order"), 1)
+	T.equal((R.stow("haul", nil, ME, PAL, w.boot)), "haul"); R.stowed({ boot = { car = "c", stored = 1 } }); T.equal(#T.events("partner_orders:order"), 1)
+end)
+T.test("to the fence: straight on with a bag in the boot, none on them, or no car", function()
+	T.equal(trip({ holds = true, car = "c", store = { bags = 1, room = 1 } }).order, "haul"); T.equal(trip({ holds = false, car = "c", store = { bags = 0, room = 1 } }).order, "haul")
+	T.equal(trip({ holds = true, store = { bags = 0, room = 1 } }).order, "haul"); T.equal(trip({ holds = true, car = "c" }).order, "haul")
+end)
+T.test("to the fence: nothing stored, or another order in between: no trip afterwards", function()
+	trip({ holds = true, car = "c", store = { bags = 0, room = 2 } }); R.stowed({ boot = { car = "c", stored = 0 } }); T.equal(#T.events("partner_orders:order"), 0)
+	trip({ holds = true, car = "c", store = { bags = 0, room = 2 } }); R.stow("boot", "c", ME, PAL, {}); R.stowed({ boot = { car = "c", stored = 1 } }); T.equal(#T.events("partner_orders:order"), 0)
+end)
+
+-- The car to the fence: the game removes a car of the street once far from you, and your partner with it (seen live).
+local function kept_car(mission: boolean): any
+	local w: any = { active = true, set = 0, gone = 0 }
+	function w.native(name: string, _s: string, a: any): any
+		if name == "ENTITY::IS_ENTITY_A_MISSION_ENTITY" then return mission
+		elseif name == "ENTITY::SET_ENTITY_AS_MISSION_ENTITY" then T.equal(a, CAR); w.set += 1
+		elseif name == "ENTITY::SET_ENTITY_AS_NO_LONGER_NEEDED" then T.equal(buffer.readstring(a, 0, 16), CAR); w.gone += 1
+		elseif name == "ENTITY::DOES_ENTITY_EXIST" then return true
+		elseif name == "PLAYER::_IS_SWITCH_PARTNER_ACTIVE" then return w.active
+		elseif name ~= "ENTITY::SET_ENTITY_LOAD_COLLISION_FLAG" then error("another native: " .. name) end
+		return nil
+	end
+	function w.run(s: number) for _ = 1, s * 10 do R.step(0.1, ME, PAL, false) end end
+	R.keep(CAR, w.native)
+	return w
+end
+T.test("to the fence: the car is kept while they are away, let go once you are together again", function()
+	new({ together = true }); local w = kept_car(false); T.equal(w.set, 1); w.run(20); T.equal(w.gone, 0)
+	w.active = false; w.run(400); T.equal(w.gone, 0); w.active = true; w.run(3); T.equal(w.gone, 1); w.run(5); T.equal(w.gone, 1)
+end)
+T.test("to the fence: a car the game keeps itself is left alone; one they never left with is let go", function()
+	new({ together = true }); local w = kept_car(true); w.run(200); T.equal(w.set, 0); T.equal(w.gone, 0)
+	w = kept_car(false); w.run(100); T.equal(w.gone, 0); w.run(40); T.equal(w.gone, 1)
+end)

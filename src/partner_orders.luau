@@ -237,7 +237,7 @@ end
 
 -- What you aim at right now.
 local function aimed(): string?
-	local id = call("PLAYER::PLAYER_ID", "->i32")
+	local id = call("PLAYER::GET_PLAYER_INDEX", "->i32")
 	if type(id) ~= "number" then
 		return nil
 	end
@@ -3223,7 +3223,7 @@ function Bring.step(j: any, me: string, dt: number): (boolean, string?, boolean?
 			brake(j)
 		elseif s.age > Bring.drive_s or s.still >= 8.0 and s.tried >= 8 then -- a red light takes a minute
 			return false, "bring_stuck", true
-		elseif s.still >= 8.0 then
+		elseif s.still >= 8.0 or Talk.home.circling(s, d) then
 			s.tried += 1
 			s.still = 0.0
 			drive(j, me)
@@ -3377,6 +3377,10 @@ do
 		return false
 	end
 
+	local function near_free(me: string, pal: string): boolean
+		return call("TASK::_IS_HANDOVER_POSSIBLE", "h,h->b", pal, me) == true or call("TASK::_IS_HANDOVER_POSSIBLE", "h,h->b", me, pal) == true
+	end
+
 	local function long_in_hand(ped: string): boolean
 		for _, w in weapons_of(ped) do
 			if w.point <= 1 then
@@ -3400,7 +3404,7 @@ do
 					if no == nil and back and kind == "bag" and held > 0 and not Give.by_hand then
 						no = "w_your_bag" -- the game gives you a bag only when you carry none
 					elseif no == nil and why == nil and not (back and (kind == "weapon" or held > 0))
-						and not offers(from, to, kind) and not (kind == "bag" and long_in_hand(to)) then
+						and not offers(from, to, kind) and not (back and near_free(me, pal)) and not (kind == "bag" and long_in_hand(to)) then
 						no = "w_not_now" -- the game refuses; only a shoulder weapon in the taker's hand can be helped: put away first
 					end
 					for i = 1, if kind == "bag" then 1 else #rows do
@@ -3520,19 +3524,7 @@ do
 
 	-- The last resort: the row by the mod, then its object on the other's shoulder.
 	local function by_hand(r: any): boolean
-		local from, to, pocket, free = Boot.way(r.giver, r.taker)
-		if from == nil or free == nil or r.object == nil then
-			return false
-		end
-		local got = buffer.create(16)
-		local ok = call("INVENTORY::_INVENTORY_TRANSFER_ITEM", "i32,i32,buf,u64,buf,i32,buf->b", from, to, r.row.id, 1, pocket.id, free, got)
-		log("hand: moved by the mod: " .. tostring(ok))
-		if ok ~= true then
-			return false
-		end
-		call("INVENTORY::_SET_ITEM_FOR_ENTITY", "i32,h,buf->", to, r.object, got)
-		call("TASK::TASK_CARRIABLE", "h,u32,h,i32,i32->", r.object, 0, r.taker, 0, 512)
-		return true
+		return Talk.home.put_down(r, call)
 	end
 
 	local function act(r: any)
@@ -3577,7 +3569,7 @@ do
 		elseif r.back and #things(r.giver, "bag") > 1 and possible(r) and free_hand(r) then
 			r.freed = r.t
 			return false
-		elseif offers(r.giver, r.taker, "bag") then
+		elseif r.back or offers(r.giver, r.taker, "bag") then
 			return true
 		end
 		if r.since >= 1.5 then
@@ -3635,8 +3627,15 @@ do
 			end
 		elseif r.stage == "act" then
 			local at = place(r)
-			r.lost = if at == "none" or at == "both" then r.lost + dt else 0.0
-			if at == "taker" then
+			r.lost = if (at == "none" or at == "both") and r.down == nil then r.lost + dt else 0.0
+			if r.down ~= nil and (at ~= "taker" or not tied(r.object, r.taker)) then
+				r.kept = 0.0
+				if not Talk.home.passing(r, call, #things(r.giver, "bag"), log) then
+					log("hand: it did not reach the other one")
+					tidy(r, r.giver)
+					over(r, "failed")
+				end
+			elseif at == "taker" then
 				r.kept = (r.kept or 0.0) + dt
 				if r.kept >= 2.0 then
 					tidy(r, r.taker)
@@ -3648,10 +3647,14 @@ do
 				over(r, "failed")
 			elseif at == "giver" and r.back and r.kind == "bag" and not r.again and r.t >= 3.6 then
 				r.again = true
-				free_hand(r)
+				if not free_hand(r) then
+					by_hand(r) -- the gesture played and the bag stayed on the shoulder
+				end
 			elseif at == "giver" and r.t >= (if r.back and r.kind == "bag" then 9.0 else Give.act_s) then
-				tidy(r, r.giver)
-				over(r, "failed")
+				if not (r.back and r.kind == "bag" and by_hand(r)) then
+					tidy(r, r.giver)
+					over(r, "failed")
+				end
 			end
 		end
 	end
@@ -3671,6 +3674,7 @@ end
 local function start(order: string, target: string?)
 	local ring = order == "callcar"
 	order = if ring then "mycar" else order
+	order, target = Talk.home.stow(order, target, player(), partner_ped(), Boot)
 	if Give.run ~= nil then
 		say("hand_busy")
 		return
@@ -5656,6 +5660,7 @@ local function step(dt: number)
 	if j.order == "loot" and (j.stage == "scan" or j.stage == "next" or j.stage == "fetch") then
 		free_hand(j.partner)
 		if j.stage == "scan" then
+			Talk.home.left(j, me, call, log)
 			j.held = (j.held or 0.0) + dt
 			if j.held >= 5.0 then
 				j.held = 0.0
@@ -5678,6 +5683,7 @@ local function step(dt: number)
 	elseif j.boot ~= nil then
 		local on, key = Boot.step(j, me, dt)
 		if not on then
+			Talk.home.stowed(j)
 			Boot.cancel(j)
 			if key ~= nil then
 				tell("boot", key)
@@ -5689,7 +5695,7 @@ local function step(dt: number)
 		end
 	elseif j.stage == "enter" then
 		local car = j.car :: string
-		if drives(j.partner, car) then
+		if drives(j.partner, car) and (j.order ~= "haul" or Boot.at_wheel(j.partner, car)) then
 			if j.order == "haul" then
 				j.stage, j.age = "ask", 0.0
 				Walk.hold(j.partner, 12.0) -- without a task they get out before the trip is asked for
@@ -5722,7 +5728,7 @@ local function step(dt: number)
 			give(j, me)
 		end
 	elseif j.stage == "attack" then
-		if not alive(j.target) then
+		if not alive(j.target) or call("PED::WAS_PED_KNOCKED_OUT", "h->b", j.target) == true then
 			finish("done", true)
 		elseif j.age > CONFIG.kill_timeout_s then
 			finish("failed", true)
@@ -6575,6 +6581,7 @@ function Now.trip(dt: number)
 		return
 	end
 	if j.stage == "press" then
+		Talk.home.keep(j.car, call)
 		finish(nil, false) -- the trip is the game's from here
 	elseif j.stage == "seat" then
 		local car, me = car_of(j.partner), player()
@@ -6668,6 +6675,9 @@ local function step_force(): string?
 	log(string.format("the game did not take %s (%s, %d presses)", f.order, if gone then "menu closed" else "still open", f.pressed))
 	if f.part then
 		return nil -- asked again a little later
+	elseif f.trip and job == f.trip and f.trip.order == "haul" then
+		f.trip.stage, f.trip.clock = "ask", 0.0
+		return nil
 	elseif f.order == "haul" then
 		if job ~= nil and (job :: Job).stage == "seat" then
 			(job :: Job).age = 15.0 -- then without the game's choice
@@ -6743,7 +6753,7 @@ choose = function(m: Menu, order: string): string?
 		return taken
 	end
 	local car = Boot.loaded(me, pal, list_target)
-	if car ~= nil and not Steal.pick.wants(taken, me, pal) and not Boot.at_wheel(pal, car) and Now.means(m, "A") == "drive" and m.ids.A ~= nil and not m.off.drive
+	if car ~= nil and not Talk.home.bare(Boot, pal, car) and not Steal.pick.wants(taken, me, pal) and not Boot.at_wheel(pal, car) and Now.means(m, "A") == "drive" and m.ids.A ~= nil and not m.off.drive
 		and (car_of(me) == car or call("PLAYER::GET_PLAYERS_LAST_VEHICLE", "->h") == car) then
 		make_choice(m, "drive")
 		if force ~= nil then
@@ -7017,7 +7027,7 @@ end
 -- The game shows its own choices while you aim (whistle, mark...). One more is added on a button
 -- that none of the choices made since you began to aim uses.
 
-local AIM_FREE = { { "Y", 0xA06704BC }, { "X", 0x2FE1502C }, { "B", 0x8EF9F631 } }
+local AIM_FREE = {} -- none: the game shows only its own choices there, a line of ours stays unseen (seen in play)
 
 -- A choice names an action of the game's; which button that is comes out when you press it.
 local KEY_OF: { [number]: string } = { [0x37933367] = "A", [0x22A3B800] = "B", [0xA4DB0458] = "X", [0x771D6E13] = "Y" }
