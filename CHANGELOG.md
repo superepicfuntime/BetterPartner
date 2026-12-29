@@ -19,4 +19,4 @@ First public version. Since the last private build:
 - "Drive to the fence" asks the game again when its choice is not ready yet.
 - "Drive to the fence" keeps the car until you are together again. A car of the street used to vanish on the way, and your partner could not come back.
 - Getting in a car far from your partner: they stood still for two minutes before coming. They now come at once.
-- "Car to sell": a drive with many stops (crossings, lights) is no longer given up while your partner still gets closer.
+- "Car to sell": a drive with many stops (crossings, lights) is no longer given up while your partner still gets closer, and they wait up to four minutes in a queue.

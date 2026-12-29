@@ -370,7 +370,7 @@ return function(d: any): any
 			if mine == s.car or s.you > 8.0 then -- else you stand in their way (seen in play): they wait for you to move
 				s.retries += 1
 			end
-			if s.retries > 12 then -- a red light with cars in front takes a minute (seen in play)
+			if s.retries > 30 then -- a red light with cars in front took more than two minutes (seen in play)
 				return false, "bring_stuck", true
 			end
 			log("sale: stopped, sent again")
