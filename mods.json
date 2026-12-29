@@ -3,7 +3,7 @@
   "id": "partner-orders",
   "name": "Partner Orders",
   "version": "0.1.0-alpha.1",
-  "author": "Partner Orders contributors",
+  "author": "silvereyes",
   "description": "Real orders for your partner, in a wheel like the game's own.",
   "type": "luau",
   "target_build": "1.0.2.1",
