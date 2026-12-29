@@ -31,7 +31,6 @@
   ],
   "requires_libs": ["menu_bridge", "prompt_helpers", "ui_kit_draw", "ui_kit_font"],
   "hotkeys": {
-    "Hold D-pad right": "Partner wheel (right stick, or the button shown)",
-    "Aim (LT) at someone, then the button shown": "Your partner takes them out"
+    "Hold D-pad right": "Partner wheel (right stick, or the button shown)"
   }
 }
