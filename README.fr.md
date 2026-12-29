@@ -6,7 +6,7 @@ Un mod gratuit et open source pour GTA VI (version 1.0.2.1, mode histoire hors l
 
 > **Alpha.** Le mod a beaucoup été joué sur un seul PC, avec un VISE légèrement modifié. Avec le VISE 0.9.7 d'origine, chaque ordre du tableau ci-dessous a été vu marcher en jeu, sur le même PC, une ou deux fois chacun. Donner une arme et surveiller des otages n'ont été essayés qu'avec notre VISE modifié. Sauvegarde ta partie avant.
 
-Ce dépôt ne contient que le mod : aucun fichier, aucune image et aucun son du jeu, et aucun lien pour les obtenir. Les répliques sont celles du jeu, appelées par leur numéro.
+Ce paquet ne contient que le mod : aucun fichier, aucune image et aucun son du jeu, et aucun lien pour les obtenir. Les répliques sont celles du jeu, appelées par leur numéro.
 
 ## Ce qu'il faut
 
@@ -62,7 +62,7 @@ Pour couper le mod ou passer les textes en français ou en anglais : menu de VIS
 
 ## Signaler un problème
 
-Ouvre un ticket avec ta version de VISE, l'ordre donné, ce qui s'est passé, et les lignes de `vise.log` qui commencent par `partner orders`. Relis-les avant et enlève ce que tu ne veux pas rendre public.
+Sur la page où tu as pris le mod, écris ta version de VISE, l'ordre donné, ce qui s'est passé, et les lignes de `vise.log` qui commencent par `partner orders`. Relis-les avant et enlève ce que tu ne veux pas rendre public.
 
 Ce mod a été écrit avec l'aide d'une IA (Claude).
 

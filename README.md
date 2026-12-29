@@ -6,7 +6,7 @@ A free, open source mod for GTA VI (build 1.0.2.1, offline story mode). It gives
 
 > **Alpha.** It has been played a lot on one PC, with a slightly modified VISE. With the original VISE 0.9.7, every order in the table below was seen working in the game, on that same PC, once or twice each. Giving a weapon and watching hostages were only tried with our modified VISE. Back up your save first.
 
-This repository holds the mod only: no game file, no game picture, no game sound, and no link to any of them. The spoken lines are the game's own, played by their number.
+This package holds the mod only: no game file, no game picture, no game sound, and no link to any of them. The spoken lines are the game's own, played by their number.
 
 ## What you need
 
@@ -18,7 +18,7 @@ This repository holds the mod only: no game file, no game picture, no game sound
 ## Install
 
 1. Back up your save.
-2. Copy everything in this repository's `scripts` folder into VISE's `scripts` folder, `lib` included.
+2. Copy everything in this package's `scripts` folder into VISE's `scripts` folder, `lib` included.
 3. Optional: in `vise.ini`, under `[vise]`, set `max_memory_bytes = 33554432`. The default was enough in our test; this leaves more room.
 
 To remove it, delete `partner_orders.luau`, the three `partner_orders_*.png` and `lib/partner_*.luau`.
@@ -62,7 +62,7 @@ Turn it off, or switch the texts between English and French, in VISE's menu, pag
 
 ## Reporting a problem
 
-Open an issue with your VISE version, what you asked, what happened, and the lines of `vise.log` that start with `partner orders`. Look through them first, and remove anything you do not want public.
+On the page where you got the mod, write your VISE version, what you asked, what happened, and the lines of `vise.log` that start with `partner orders`. Look through them first, and remove anything you do not want public.
 
 ## For developers
 
