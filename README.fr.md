@@ -4,7 +4,7 @@
 
 Un mod gratuit et open source pour GTA VI (version 1.0.2.1, mode histoire hors ligne). Il permet de donner de vrais ordres à ton partenaire, dans une roue qui ressemble à la roue des armes du jeu.
 
-> **Alpha.** Le mod a beaucoup été joué sur un seul PC, avec un VISE légèrement modifié. Il n'a **pas encore** été joué avec le VISE d'origine. Sauvegarde ta partie avant.
+> **Alpha.** Le mod a beaucoup été joué sur un seul PC, avec un VISE légèrement modifié. Avec le VISE 0.9.7 d'origine, il a eu un seul test court : la roue, le butin d'un magasin, une vente de voiture, les retrouvailles et « Suis-moi en voiture » ont marché. Les autres ordres n'ont pas été essayés avec lui. Sauvegarde ta partie avant.
 
 Ce dépôt ne contient que le mod : aucun fichier, aucune image et aucun son du jeu, et aucun lien pour les obtenir. Les répliques sont celles du jeu, appelées par leur numéro.
 
@@ -19,7 +19,7 @@ Ce dépôt ne contient que le mod : aucun fichier, aucune image et aucun son du 
 
 1. Fais une copie de ta sauvegarde.
 2. Copie tout le contenu du dossier `scripts` dans le dossier `scripts` de VISE, `lib` compris.
-3. Dans `vise.ini`, sous `[vise]`, mets `max_memory_bytes = 33554432`. Sans ça, le mod marche, avec de petits à-coups pendant le butin.
+3. Facultatif : dans `vise.ini`, sous `[vise]`, mets `max_memory_bytes = 33554432`. La valeur de base a suffi dans notre test ; celle-ci laisse plus de marge.
 
 Pour l'enlever, supprime `partner_orders.luau`, les trois `partner_orders_*.png` et `lib/partner_*.luau`.
 
@@ -50,9 +50,10 @@ Pour couper le mod ou passer les textes en français ou en anglais : menu de VIS
 
 ## Limites connues
 
-- Avec le VISE d'origine, la lecture de la mémoire du jeu est plus lente : le butin peut prendre plus de temps. L'acheteur n'a pas de nom dans l'appli de la banque après une vente, et on ne répond au message qui propose de se retrouver que par « Se retrouver » dans la roue.
+- Avec le VISE d'origine, l'acheteur n'a pas de nom dans l'appli de la banque après une vente, et on ne répond au message qui propose de se retrouver que par « Se retrouver » dans la roue, que le jeu grise un moment après la vente.
 - Avec Lucia comme partenaire, on ne peut pas répondre à son message dans la conversation après une vente.
 - Une manette PlayStation gérée par le lanceur lui-même peut être prise pour un clavier : le mod marche mais affiche des touches. Les symboles PlayStation n'ont pas encore été vus en jeu.
+- Dans une rue passante, ton partenaire peut se retrouver hors d'une voiture volée. Il réessaie, puis abandonne : la voiture reste sur place et tu peux redonner l'ordre.
 - Recharger le mod coupe l'ordre en cours.
 
 `vise-patch/` contient nos changements à VISE 0.9.7, en code source, pour ceux qui le compilent. Le mod n'en a pas besoin.

@@ -4,7 +4,7 @@
 
 A free, open source mod for GTA VI (build 1.0.2.1, offline story mode). It gives your partner real orders, in a wheel that looks like the game's own weapon wheel.
 
-> **Alpha.** It has been played a lot on one PC, with a slightly modified VISE. It has **not** been played yet with the original VISE. Back up your save first.
+> **Alpha.** It has been played a lot on one PC, with a slightly modified VISE. With the original VISE 0.9.7 it had one short test: the wheel, looting a shop, a car sale, meeting up again and following by car all worked. The other orders have not been tried with it. Back up your save first.
 
 This repository holds the mod only: no game file, no game picture, no game sound, and no link to any of them. The spoken lines are the game's own, played by their number.
 
@@ -19,7 +19,7 @@ This repository holds the mod only: no game file, no game picture, no game sound
 
 1. Back up your save.
 2. Copy everything in this repository's `scripts` folder into VISE's `scripts` folder, `lib` included.
-3. In `vise.ini`, under `[vise]`, set `max_memory_bytes = 33554432`. It works without, with small hitches while your partner loots.
+3. Optional: in `vise.ini`, under `[vise]`, set `max_memory_bytes = 33554432`. The default was enough in our test; this leaves more room.
 
 To remove it, delete `partner_orders.luau`, the three `partner_orders_*.png` and `lib/partner_*.luau`.
 
@@ -50,9 +50,10 @@ Turn it off, or switch the texts between English and French, in VISE's menu, pag
 
 ## Known limits
 
-- With the original VISE: reading the game's memory is slower, so looting may take longer. The buyer has no name in the bank app after a sale, and the message asking whether to meet up can only be answered with "Meet up" on the wheel.
+- With the original VISE: the buyer has no name in the bank app after a sale, and the message asking whether to meet up can only be answered with "Meet up" on the wheel, which the game greys out for a moment after the sale.
 - With Lucia as partner, her message after a sale cannot be answered in the conversation.
 - A PlayStation controller handled by the runner itself may be taken for a keyboard: the mod works but shows keys. The PlayStation marks have not been seen in the game yet.
+- In a busy street your partner may end up out of a stolen car. They try again, then give up: the car stays where it is, and you can give the order again.
 - Reloading the mod cuts the order in progress.
 
 `vise-patch/` holds our changes to VISE 0.9.7 as source, for those who build it themselves. The mod does not need them.
