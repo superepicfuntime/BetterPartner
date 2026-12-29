@@ -1,0 +1,1586 @@
+diff --git a/core/CMakeLists.txt b/core/CMakeLists.txt
+index 265153c..5b1eb11 100644
+--- a/core/CMakeLists.txt
++++ b/core/CMakeLists.txt
+@@ -62,6 +62,7 @@ add_library(vise_offline_core STATIC
+     src/text_labels.cpp
+     src/text_messages.cpp
+     src/phone_comms.cpp
++    src/loot_display.cpp
+     src/thread_suspend.cpp
+     "${PROJECT_SOURCE_DIR}/compat/scripthookvi/src/shvi_bridge.cpp"
+ )
+diff --git a/core/include/vise/game_ui_runtime.hpp b/core/include/vise/game_ui_runtime.hpp
+index b470caa..5cd821b 100644
+--- a/core/include/vise/game_ui_runtime.hpp
++++ b/core/include/vise/game_ui_runtime.hpp
+@@ -291,6 +291,10 @@ vise_status_t game_ui_text_override(GameUiRuntime& runtime, uint32_t hash, const
+ // Native 3D Phone Messages app (UiTextMessengerApp, 0xFACE6FBE, class 0xCBA665B2).
+ // Injects/updates/removes custom conversation rows directly in _conversationsDataList
+ // without mutating game saves, and polls user click events on those rows.
++// True when texts sent under this character hash go in the character's own thread.
++bool game_ui_phone_messenger_story(uint32_t character) noexcept;
++// One pass over the inbox and the open chat, as the game's event peek runs it. For tests.
++void game_ui_phone_messenger_pump(GameUiRuntime& runtime, uint32_t thread);
+ vise_status_t game_ui_phone_messenger_upsert(GameUiRuntime& runtime, uint32_t contact_id,
+                                              const char* sender, const char* preview, bool unread,
+                                              uint64_t picture_key, bool outgoing = false) noexcept;
+@@ -755,6 +759,7 @@ struct GameUiRuntime {
+     struct PhoneMessengerChatMessage {
+         uint32_t label_hash = 0u;
+         bool outgoing = false;
++        uint32_t after = 0u; // stock bubbles already in the thread when first shown, 0 = not shown yet
+     };
+     static constexpr std::size_t phone_messenger_max_msgs = 16u;
+     static constexpr std::size_t phone_messenger_max_replies = 8u;
+@@ -779,6 +784,11 @@ struct GameUiRuntime {
+         uint32_t chat_generation = 0u;
+         uint32_t rendered_chat_generation = 0u;
+         int32_t pending_reply = -1;
++        // Set for a story character: the texts go in that character's own thread
++        // (found by its header label), under the stock history. View only, never saved.
++        uint32_t stock_header = 0u;
++        uint32_t stock_body = 0u; // the row's preview before ours
++        bool stock_dot = false;   // the unread dot on the row is ours
+     };
+     static constexpr uint32_t first_phone_messenger_id = 0x564D0001u;
+     static constexpr std::size_t phone_messenger_max_threads = 16u;
+diff --git a/core/include/vise/loot_display.hpp b/core/include/vise/loot_display.hpp
+new file mode 100644
+index 0000000..816309b
+--- /dev/null
++++ b/core/include/vise/loot_display.hpp
+@@ -0,0 +1,46 @@
++#pragma once
++
++// A shop display (the jewellery counters) keeps one line per piece: where it is, the object, its
++// scan-mode light, and whether it was taken. Only the player's own take marks a line, so a piece
++// taken by somebody else keeps its light and its prompt until the shop is left.
++// A display also has a state: 0 whole, 1 smashed, 2 over. A case of several panes is only smashed once
++// the right pane is: with another one broken and every piece gone, "Smash" stayed on offer for ever.
++//
++//   VISE::_LOOT_DISPLAY_TAKEN(x, y, z) -> 1 when the piece standing there is marked as taken.
++//   With the last piece, a display still whole becomes over, by the game's own function.
++//   "f32,f32,f32->u32". Memory only, nothing reaches the save.
++
++#include <cstdint>
++
++namespace vise::core {
++
++inline constexpr uint64_t loot_display_taken_native_hash = 0x56495345474C4F57ull; // "VISEGLOW"
++inline constexpr const char* loot_display_taken_native_name = "VISE::_LOOT_DISPLAY_TAKEN";
++
++// Puts a light out: (light handle in the line, true). The game's own function.
++using LootLightRelease = void (*)(uint32_t* light, bool now);
++// Changes the state of a display and what is offered on it. The game's own function.
++using LootDisplayState = void (*)(uintptr_t set, uint32_t state);
++
++struct LootDisplayCalls {
++    LootLightRelease release;
++    LootDisplayState state; // may be missing: the lights only
++};
++
++// Read from game_scarlett_master.exe 1.0.2.1, seen working in game on 2026-12-26.
++struct LootDisplayOffsets {
++    uintptr_t managers = 0x0AB767F0u;   // manager pointers, side by side
++    uintptr_t manager_count = 6u;
++    uintptr_t taken_method = 0x02DDF270u; // the set class' "these were taken", slot 0x210
++    uintptr_t release = 0x011A3EA0u;
++    uintptr_t state = 0x02DE1FD0u; // read 2026-12-27
++};
++
++// Marks the piece closest to (x, y, z), 9 cm at most: a blow on the glass moves them a little. False when there is none, or on another game build.
++bool loot_display_taken(uintptr_t image_base, const LootDisplayOffsets& offsets,
++                        LootDisplayCalls calls, float x, float y, float z) noexcept;
++
++// The same with the game's own functions, checked first.
++bool loot_display_taken(uintptr_t image_base, float x, float y, float z) noexcept;
++
++} // namespace vise::core
+diff --git a/core/include/vise/phone_comms.hpp b/core/include/vise/phone_comms.hpp
+index 6156e89..695d9bf 100644
+--- a/core/include/vise/phone_comms.hpp
++++ b/core/include/vise/phone_comms.hpp
+@@ -67,6 +67,8 @@ inline constexpr const char* phone_notify_native_name = "VISE::_PHONE_NOTIFY";
+ inline constexpr const char* sms_send_native_name = "VISE::_SMS_SEND";
+ inline constexpr const char* sms_set_replies_native_name = "VISE::_SMS_SET_REPLIES";
+ inline constexpr const char* sms_poll_reply_native_name = "VISE::_SMS_POLL_REPLY";
++inline constexpr uint64_t sms_story_thread_native_hash = 0x56495345534D5334ull;   // "VISESMS4"
++inline constexpr const char* sms_story_thread_native_name = "VISE::_SMS_STORY_THREAD";
+ inline constexpr const char* sms_clear_thread_native_name = "VISE::_SMS_CLEAR_THREAD";
+ inline constexpr const char* phone_incoming_call_native_name = "VISE::_PHONE_INCOMING_CALL";
+ inline constexpr const char* phone_call_state_native_name = "VISE::_PHONE_CALL_STATE";
+@@ -230,6 +232,8 @@ vise_status_t phone_notify_native(void* user, NativeCallContext& ctx) noexcept;
+ vise_status_t sms_send_native(void* user, NativeCallContext& ctx) noexcept;
+ vise_status_t sms_set_replies_native(void* user, NativeCallContext& ctx) noexcept;
+ vise_status_t sms_poll_reply_native(void* user, NativeCallContext& ctx) noexcept;
++// "u32->b": do texts for this character hash go in the character's own thread?
++vise_status_t sms_story_thread_native(void* user, NativeCallContext& ctx) noexcept;
+ vise_status_t sms_clear_thread_native(void* user, NativeCallContext& ctx) noexcept;
+ vise_status_t phone_incoming_call_native(void* user, NativeCallContext& ctx) noexcept;
+ vise_status_t phone_call_state_native(void* user, NativeCallContext& ctx) noexcept;
+diff --git a/core/src/cash.cpp b/core/src/cash.cpp
+index 03b0d31..2a9bf7a 100644
+--- a/core/src/cash.cpp
++++ b/core/src/cash.cpp
+@@ -70,6 +70,10 @@ constexpr std::size_t inventory_id_offset = 0x0Cu;
+ constexpr std::size_t inventory_storage_offset = 0x10u;
+ constexpr std::size_t inventory_query_offset = 0x198u;
+ constexpr std::size_t bank_tx_changes_offset = 0x16Cu;
++// Who a transaction is from, as BuckMe's list shows it: the two fields the game's own
++// INVENTORY::_INVENTORY_SET_TRANSACTION_INFO (+0x3EA5FD0) writes. Zero is shown as "Unknown".
++constexpr std::size_t bank_tx_payer_offset = 0x114u;
++constexpr std::size_t bank_tx_shop_offset = 0x118u;
+ constexpr uint32_t pay_credit_reason = 0xBC9403C8u;
+ constexpr std::size_t max_cash_stacks = 8u;
+ 
+@@ -902,6 +906,8 @@ struct BankTxCall {
+     int64_t amount = 0;
+     bool commit = false;
+     int64_t result = -1;
++    uint32_t payer = 0u; // who the payment is from, 0 = not said
++    uint32_t shop = 0u;
+ };
+ 
+ void bank_tx_thunk(void* user)
+@@ -1000,6 +1006,11 @@ void bank_tx_thunk(void* user)
+                 reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(tx)) + bank_tx_changes_offset,
+                 sizeof(change_count));
+     if (change_count != 0u) {
++        if (call.payer != 0u) {
++            auto* const label = reinterpret_cast<uint8_t*>(static_cast<uintptr_t>(tx));
++            std::memcpy(label + bank_tx_payer_offset, &call.payer, sizeof(call.payer));
++            std::memcpy(label + bank_tx_shop_offset, &call.shop, sizeof(call.shop));
++        }
+         game.bank_commit(query, &tx_id, &tx);
+     } else {
+         using DeleteTxFn = void (*)(uint64_t, uint32_t);
+@@ -1143,7 +1154,7 @@ void bank_debit_thunk(void* user)
+ 
+ vise_status_t bank_credit_native(void* user, NativeCallContext& ctx) noexcept
+ {
+-    if (ctx.arg_count != 1u)
++    if (ctx.arg_count < 1u || ctx.arg_count > 3u)
+         return VISE_ERR_INVALID_ARG;
+     auto* const native = static_cast<CashNative*>(user);
+     if (!native || !native->game.has_bank_credit())
+@@ -1161,6 +1172,8 @@ vise_status_t bank_credit_native(void* user, NativeCallContext& ctx) noexcept
+     // credit in it before the pending debit's mark is moved up for it.
+     std::lock_guard<std::mutex> lock(native->debit_mx);
+     BankTxCall call{&native->game, amount, true, -1};
++    call.payer = ctx.arg_count > 1u ? static_cast<uint32_t>(ctx.arg_u64(1)) : 0u;
++    call.shop = ctx.arg_count > 2u ? static_cast<uint32_t>(ctx.arg_u64(2)) : 0u;
+     if (invoke_guarded(bank_tx_thunk, &call).faulted) {
+         native->bank_tx_faulted.store(true, std::memory_order_release);
+         if (native->log)
+diff --git a/core/src/clothing_inventory.cpp b/core/src/clothing_inventory.cpp
+index e653f56..f4cfc13 100644
+--- a/core/src/clothing_inventory.cpp
++++ b/core/src/clothing_inventory.cpp
+@@ -1,4 +1,5 @@
+ #include <vise/clothing_inventory.hpp>
++#include <vise/loot_display.hpp>
+ 
+ #include <cstdio>
+ #include <cstring>
+@@ -807,6 +808,19 @@ vise_status_t game_image_base_native(void* user, NativeCallContext& ctx) noexcep
+     return VISE_OK;
+ }
+ 
++vise_status_t loot_display_taken_native(void* user, NativeCallContext& ctx) noexcept
++{
++    ctx.set_return_u64(0u);
++    auto* const state = static_cast<ClothingInventoryNative*>(user);
++    if (!state)
++        return VISE_ERR_INTERNAL;
++    if (ctx.arg_count != 3u)
++        return VISE_ERR_INVALID_ARG;
++    ctx.set_return_u64(loot_display_taken(state->game.image_base, ctx.arg_f32(0), ctx.arg_f32(1),
++                                          ctx.arg_f32(2)) ? 1u : 0u);
++    return VISE_OK;
++}
++
+ } // namespace
+ 
+ vise_status_t register_clothing_inventory_natives(NativeRegistry& registry,
+@@ -826,6 +840,7 @@ vise_status_t register_clothing_inventory_natives(NativeRegistry& registry,
+         {item_info_count_native_hash, &item_info_count_native, item_info_count_native_name},
+         {item_info_hash_at_native_hash, &item_info_hash_at_native, item_info_hash_at_native_name},
+         {game_image_base_native_hash, &game_image_base_native, game_image_base_native_name},
++        {loot_display_taken_native_hash, &loot_display_taken_native, loot_display_taken_native_name},
+     };
+     for (const auto& entry : entries) {
+         if (registry.contains(entry.hash))
+diff --git a/core/src/game_ui.cpp b/core/src/game_ui.cpp
+index 8ea8706..1593016 100644
+--- a/core/src/game_ui.cpp
++++ b/core/src/game_ui.cpp
+@@ -564,6 +564,17 @@ constexpr uint32_t phone_standard_row = 0x8C36CF96u;
+ constexpr uint32_t phone_messenger_name = 0xFACE6FBEu;
+ constexpr uint32_t phone_messenger_class = 0xCBA665B2u;
+ constexpr uint32_t phone_messenger_row_class = 0xE6AAEE78u;
++// Story characters whose own thread takes the texts sent under their character hash.
++struct MessengerStoryThread {
++    uint32_t character = 0u;
++    uint32_t header = 0u; // _headerLabel of the one-to-one thread, read live on 1.0.2.1
++    uint64_t picture = 0u;
++};
++constexpr MessengerStoryThread messenger_story_threads[] = {
++    {0x072B3FF4u, 0x3E223E66u, 0xAFDFB932A8245058ull}, // Jason
++};
++constexpr uint32_t messenger_first_bubble_uid = 0x564D2000u;
++constexpr uint64_t messenger_suggestion_list_field = 0x40u;
+ constexpr uint64_t messenger_conv_list_field = 0x38u; // object + 8 + 0x30 (_conversationsDataList)
+ constexpr uint64_t messenger_chat_list_field = 0x48u; // object + 8 + 0x40 (_conversationViewDataList)
+ constexpr uint64_t messenger_header_label_field = 0x50u; // object + 8 + 0x48 (_headerLabel)
+@@ -10351,6 +10362,41 @@ void append_phone_messenger_row(GameUiRuntime& runtime, uint32_t thread, PhoneCo
+     report(runtime, line);
+ }
+ 
++// The stock row of the thread shows our text and an unread dot until it is opened.
++// A newer stock text on that row wins.
++void mark_story_thread_row(GameUiRuntime& runtime, const PhoneContactList& list,
++                           GameUiRuntime::PhoneMessengerThread& entry)
++{
++    for (uint32_t i = 0u; i < list.count; ++i) {
++        const auto row = phone_messenger_row(list, i);
++        uint32_t header = 0u;
++        uint32_t body = 0u;
++        if (!row.object || !phone_read(row.object + 0x0Cu, header) || header != entry.stock_header ||
++            !phone_read(row.object + 0x18u, body))
++            continue;
++        if (body != entry.body_label_hash) {
++            if (entry.stock_body == 0u)
++                entry.stock_body = body;
++            if (body != entry.stock_body)
++                return;
++            phone_write(row.object + 0x18u, entry.body_label_hash);
++            (void)phone_notify_field(runtime, row.object + 0x18u);
++            entry.rendered_body = entry.body_label_hash;
++            entry.stock_dot = false;
++        } else if (entry.rendered_body != entry.body_label_hash) {
++            // Same label, new words.
++            (void)phone_notify_field(runtime, row.object + 0x18u);
++            entry.rendered_body = entry.body_label_hash;
++        }
++        if ((entry.unread != 0u) != entry.stock_dot) {
++            phone_write(row.object + 0x46u, entry.unread);
++            (void)phone_notify_field(runtime, row.object + 0x46u);
++            entry.stock_dot = entry.unread != 0u;
++        }
++        return;
++    }
++}
++
+ void update_phone_messenger(GameUiRuntime& runtime, uint32_t thread)
+ {
+     const uint64_t object = phone_messenger_object(runtime, thread);
+@@ -10375,6 +10421,14 @@ void update_phone_messenger(GameUiRuntime& runtime, uint32_t thread)
+     for (auto& entry : runtime.phone_messenger_threads) {
+         if (entry.conv_id == 0u)
+             continue;
++        if (entry.stock_header != 0u) {
++            mark_story_thread_row(runtime, list, entry);
++            // The game moves a thread it has a choice for to its "Suggestions" list.
++            PhoneContactList suggestions{};
++            if (read_phone_contact_vm_list(object, messenger_suggestion_list_field, suggestions))
++                mark_story_thread_row(runtime, suggestions, entry);
++            continue;
++        }
+         bool present = false;
+         uint32_t found_index = 0u;
+         PhoneMessengerRow found_row{};
+@@ -10634,7 +10688,7 @@ bool append_messenger_response(GameUiRuntime& runtime, uint32_t thread, PhoneCon
+ bool append_messenger_chat_bubble(GameUiRuntime& runtime, uint32_t thread, PhoneContactList& list,
+                                   const MessengerBubbleTemplate& tpl, uint32_t uid,
+                                   uint32_t body_label_hash, uint32_t sender_label_hash,
+-                                  uint64_t sender_pic, bool outgoing)
++                                  uint64_t sender_pic, bool outgoing, bool end_of_block = true)
+ {
+     if (!grow_phone_messenger_chat_list(runtime, thread, list))
+         return false;
+@@ -10768,7 +10822,7 @@ bool append_messenger_chat_bubble(GameUiRuntime& runtime, uint32_t thread, Phone
+     phone_write(rb + 0x1Cu, uint32_t{0u});
+     phone_write(rb + 0x20u, sender_pic);
+     phone_write(rb + 0x28u, uint8_t{0u});
+-    phone_write(rb + 0x29u, uint8_t{1u});
++    phone_write(rb + 0x29u, static_cast<uint8_t>(end_of_block ? 1u : 0u));
+ 
+     phone_write(list.list + phone_list_count, index + 1u);
+     phone_write(list.list + phone_list_changes, list.changes + 1u);
+@@ -10777,8 +10831,227 @@ bool append_messenger_chat_bubble(GameUiRuntime& runtime, uint32_t thread, Phone
+     return true;
+ }
+ 
++// True for a chat row this file made: one of our choices or one of our bubbles.
++bool messenger_chat_row_is_ours(uint64_t wrapper) noexcept
++{
++    uint64_t item = 0u;
++    uint64_t klass = 0u;
++    uint32_t kind = 0u;
++    uint32_t uid = 0u;
++    if (!wrapper || !phone_read(wrapper + phone_wrapper_item, item) || !item ||
++        !phone_read(item, klass) || !klass || !phone_read(klass + 0x18u, kind))
++        return false;
++    if (kind == messenger_response_class)
++        return phone_read(item + messenger_response_uid, uid) &&
++               uid - GameUiRuntime::first_phone_messenger_reply_id <
++                   GameUiRuntime::phone_messenger_max_replies;
++    return kind == messenger_bubble_class && phone_read(item + 0x10u, uid) &&
++           uid - messenger_first_bubble_uid < GameUiRuntime::phone_messenger_max_msgs;
++}
++
++bool messenger_chat_row_is_choice(uint64_t wrapper) noexcept
++{
++    uint64_t item = 0u;
++    uint64_t klass = 0u;
++    uint32_t kind = 0u;
++    return wrapper && phone_read(wrapper + phone_wrapper_item, item) && item &&
++           phone_read(item, klass) && klass && phone_read(klass + 0x18u, kind) &&
++           kind == messenger_response_class;
++}
++
++// Ours are near the bottom, under the history but above what the game has added since.
++bool messenger_chat_has_ours(const PhoneContactList& chat) noexcept
++{
++    for (uint32_t i = 0u; i < chat.count; ++i) { // nearly always one of the first
++        uint64_t row = 0u;
++        (void)phone_read(chat.storage + phone_array_elements + static_cast<uint64_t>(i) * 8u, row);
++        if (messenger_chat_row_is_ours(row))
++            return true;
++    }
++    return false;
++}
++
++// While the character's own chat is open, our choices and bubbles sit under the stock
++// bubbles (index 0 is the bottom). The stock rows are kept, in their order.
++void update_story_thread_chat(GameUiRuntime& runtime, uint32_t thread,
++                              GameUiRuntime::PhoneMessengerThread& entry)
++{
++    const uint64_t object = phone_messenger_object(runtime, thread);
++    PhoneContactList chat{};
++    uint32_t header = 0u;
++    const bool open = object && phone_read(object + messenger_header_label_field, header) &&
++                      header == entry.stock_header &&
++                      read_phone_contact_vm_list(object, messenger_chat_list_field, chat) &&
++                      chat.count != 0u;
++    if (!open) {
++        uint32_t expected = entry.conv_id;
++        if (runtime.phone_messenger_active_conv.compare_exchange_strong(expected, 0u,
++                                                                        std::memory_order_acq_rel)) {
++            runtime.phone_messenger_focused_reply.store(0u, std::memory_order_release);
++        }
++        return;
++    }
++    if (!runtime.game.phone_notify_cleared || !runtime.game.phone_new_array)
++        return;
++    const auto element = [](uint64_t storage, uint32_t i) noexcept {
++        uint64_t value = 0u;
++        (void)phone_read(storage + phone_array_elements + static_cast<uint64_t>(i) * 8u, value);
++        return value;
++    };
++    if (entry.rendered_chat_generation == entry.chat_generation &&
++        messenger_chat_has_ours(chat)) {
++        runtime.phone_messenger_active_conv.store(entry.conv_id, std::memory_order_release);
++        return;
++    }
++    MessengerBubbleTemplate tpl{};
++    if (!inspect_messenger_bubble_template(chat, tpl) || !tpl.bubble_wrapped)
++        return;
++
++    // 1. Our rows behind the others. On a failure the list goes back to what it was.
++    const uint32_t prior = chat.count;
++    uint32_t wanted = 0u;
++    uint32_t made = 0u;
++    for (uint32_t r = entry.reply_count; r-- > 0u;) {
++        if (entry.reply_label_hash[r] == 0u)
++            continue;
++        ++wanted;
++        if (!append_messenger_response(runtime, thread, chat,
++                                       GameUiRuntime::first_phone_messenger_reply_id + r,
++                                       entry.reply_label_hash[r]))
++            break;
++        ++made;
++    }
++    for (uint32_t i = entry.msg_count; made == wanted && i-- > 0u;) {
++        const auto& m = entry.msgs[i];
++        if (m.label_hash == 0u)
++            continue;
++        ++wanted;
++        // The game's own bubbles in these threads never end a block: that flag adds a wide gap.
++        if (append_messenger_chat_bubble(runtime, thread, chat, tpl, messenger_first_bubble_uid + i,
++                                         m.label_hash, entry.header_label_hash, entry.picture_key,
++                                         m.outgoing, false))
++            ++made;
++    }
++    const auto drop_staged = [&]() {
++        if (!refresh_phone_messenger_chat_list(runtime, thread, chat) || chat.count < prior)
++            return;
++        uint32_t length = 0u;
++        if (!phone_read(chat.storage + phone_array_length, length) || length > chat.room)
++            return;
++        for (uint32_t i = prior; i < length; ++i)
++            (void)phone_store_item(runtime, chat.storage, i, nullptr);
++        phone_write(chat.storage + phone_array_length, prior);
++        phone_write(chat.list + phone_list_count, prior);
++        phone_write(chat.list + phone_list_changes, ++chat.changes);
++    };
++    if (made == 0u || made != wanted || chat.count != prior + made) {
++        drop_staged();
++        return;
++    }
++
++    // 2. A second array in the wanted order. The first one keeps every row alive meanwhile.
++    uint32_t kept = 0u;
++    for (uint32_t i = 0u; i < prior; ++i)
++        kept += messenger_chat_row_is_ours(element(chat.storage, i)) ? 0u : 1u;
++    const uint32_t total = made + kept;
++    const uint32_t staged = chat.count;
++    const uint32_t room = chat.room;
++    const uint64_t element_class = chat.wrapper_class;
++    const uint64_t storage = reinterpret_cast<uint64_t>(runtime.game.phone_new_array(
++        total, room, reinterpret_cast<void*>(element_class)));
++    uint32_t length = 0u;
++    uint32_t capacity = 0u;
++    if (!storage || !refresh_phone_messenger_chat_list(runtime, thread, chat) ||
++        chat.count != staged || chat.wrapper_class != element_class ||
++        !phone_read(storage + phone_array_length, length) || length != total ||
++        !phone_read(storage + phone_array_room, capacity) || capacity != room) {
++        drop_staged();
++        return;
++    }
++    uint32_t at = 0u;
++    bool stored = true;
++    // Bottom up: the choices (ours, then the game's own), then all the texts by age. A text of
++    // ours stays above the ones the game has added since it was first shown.
++    const auto stock_choice = [](uint64_t row) noexcept {
++        return !messenger_chat_row_is_ours(row) && messenger_chat_row_is_choice(row);
++    };
++    const auto store = [&](uint64_t row) noexcept {
++        stored = stored && phone_store_item(runtime, storage, at++, reinterpret_cast<void*>(row));
++    };
++    uint32_t next = prior; // our rows: choices first, then texts from the newest
++    for (; next < staged && messenger_chat_row_is_choice(element(chat.storage, next)); ++next)
++        store(element(chat.storage, next));
++    uint32_t history = 0u;
++    for (uint32_t i = 0u; i < prior; ++i) {
++        const uint64_t row = element(chat.storage, i);
++        if (stock_choice(row))
++            store(row);
++        else if (!messenger_chat_row_is_ours(row))
++            ++history;
++    }
++    // How many stock texts there were when this row's text was first shown.
++    const auto age = [&](uint64_t row) noexcept {
++        uint64_t item = 0u;
++        uint32_t uid = 0u;
++        if (!phone_read(row + phone_wrapper_item, item) || !phone_read(item + 0x10u, uid) ||
++            uid - messenger_first_bubble_uid >= entry.msgs.size())
++            return history;
++        auto& after = entry.msgs[uid - messenger_first_bubble_uid].after;
++        if (after == 0u)
++            after = history;
++        return after;
++    };
++    uint32_t left = history;
++    for (uint32_t i = 0u; i < prior; ++i) {
++        const uint64_t row = element(chat.storage, i);
++        if (messenger_chat_row_is_ours(row) || stock_choice(row))
++            continue;
++        for (; next < staged && age(element(chat.storage, next)) >= left; ++next)
++            store(element(chat.storage, next));
++        store(row);
++        --left;
++    }
++    for (; next < staged; ++next)
++        store(element(chat.storage, next));
++    if (!stored || at != total ||
++        !store_phone_reference(runtime.game, chat.list + phone_list_storage, storage)) {
++        drop_staged();
++        return;
++    }
++
++    // 3. The view sees an empty list, then one more row at a time.
++    phone_write(chat.list + phone_list_count, 0u);
++    phone_write(chat.list + phone_list_changes, ++chat.changes);
++    if (!phone_notify_one(runtime, runtime.game.phone_notify_cleared, chat.field)) {
++        phone_write(chat.list + phone_list_count, total);
++        report(runtime, "game ui phone: story thread clear notification failed");
++        return;
++    }
++    for (uint32_t i = 1u; i <= total; ++i) {
++        phone_write(chat.list + phone_list_count, i);
++        phone_write(chat.list + phone_list_changes, ++chat.changes);
++        if (!phone_notify_appended(runtime, chat.field)) {
++            phone_write(chat.list + phone_list_count, total);
++            return;
++        }
++    }
++    entry.rendered_chat_generation = entry.chat_generation;
++    entry.unread = 0u;
++    entry.pending_open = true;
++    runtime.phone_messenger_active_conv.store(entry.conv_id, std::memory_order_release);
++    char line[160] = {};
++    std::snprintf(line, sizeof(line),
++                  "game ui phone: story thread shown contact=0x%08X ours=%u stock=%u replies=%u",
++                  entry.contact_id, made, kept, entry.reply_count);
++    report(runtime, line);
++}
++
+ void update_phone_messenger_chat(GameUiRuntime& runtime, uint32_t thread)
+ {
++    for (auto& story : runtime.phone_messenger_threads) {
++        if (story.active && story.stock_header != 0u)
++            update_story_thread_chat(runtime, thread, story);
++    }
+     const uint32_t active_conv =
+         runtime.phone_messenger_active_conv.load(std::memory_order_acquire);
+     if (active_conv < GameUiRuntime::first_phone_messenger_id ||
+@@ -10799,6 +11072,8 @@ void update_phone_messenger_chat(GameUiRuntime& runtime, uint32_t thread)
+         runtime.phone_messenger_active_conv.store(0u, std::memory_order_release);
+         return;
+     }
++    if (entry.stock_header != 0u)
++        return;
+     if (entry.rendered_chat_generation == entry.chat_generation && entry.rendered_chat_generation != 0u)
+         return;
+ 
+@@ -18848,7 +19123,10 @@ extern "C" void VISE_CALL game_ui_phone_peek_message(void* cell, void* context)
+         return;
+     {
+         std::lock_guard<std::mutex> guard(runtime->phone_mutex);
+-        if (runtime->next_phone_contact_id == GameUiRuntime::first_phone_contact_id)
++        bool texts = false;
++        for (const auto& entry : runtime->phone_messenger_threads)
++            texts = texts || entry.conv_id != 0u;
++        if (!texts && runtime->next_phone_contact_id == GameUiRuntime::first_phone_contact_id)
+             return;
+         phone_detour_report(*runtime, invoke_guarded(phone_contact_peek_checked, &call),
+                             "game ui phone: the Contacts event bridge faulted");
+@@ -21642,6 +21920,21 @@ vise_status_t game_ui_text_override(GameUiRuntime& runtime, uint32_t hash, const
+     return text_set_impl(runtime, hash, text, true);
+ }
+ 
++bool game_ui_phone_messenger_story(uint32_t character) noexcept
++{
++    for (const auto& known : messenger_story_threads) {
++        if (known.character == character)
++            return true;
++    }
++    return false;
++}
++
++void game_ui_phone_messenger_pump(GameUiRuntime& runtime, uint32_t thread)
++{
++    update_phone_messenger(runtime, thread);
++    update_phone_messenger_chat(runtime, thread);
++}
++
+ vise_status_t game_ui_phone_messenger_upsert(GameUiRuntime& runtime, uint32_t contact_id,
+                                              const char* sender, const char* preview, bool unread,
+                                              uint64_t picture_key, bool outgoing) noexcept
+@@ -21659,6 +21952,13 @@ vise_status_t game_ui_phone_messenger_upsert(GameUiRuntime& runtime, uint32_t co
+         return VISE_ERR_INVALID_ARG;
+     if (sender && sender[0] != '\0')
+         (void)read_text(sender, sender_text);
++    const MessengerStoryThread* story = nullptr;
++    for (const auto& known : messenger_story_threads) {
++        if (known.character == contact_id)
++            story = &known;
++    }
++    if (story)
++        picture_key = story->picture;
+ 
+     std::size_t slot_index = GameUiRuntime::phone_messenger_max_threads;
+     uint32_t header_hash = 0u;
+@@ -21718,19 +22018,21 @@ vise_status_t game_ui_phone_messenger_upsert(GameUiRuntime& runtime, uint32_t co
+         auto& entry = runtime.phone_messenger_threads[slot_index];
+         entry.conv_id = GameUiRuntime::first_phone_messenger_id + static_cast<uint32_t>(slot_index);
+         entry.contact_id = contact_id;
+-        entry.header_label_hash = header_hash;
++        entry.header_label_hash = story ? story->header : header_hash;
++        entry.stock_header = story ? story->header : 0u;
+         entry.body_label_hash = body_hash;
+         entry.rendered_body = 0u; // force live row notify when text updates
+         if (picture_key != 0u)
+             entry.picture_key = picture_key;
+         entry.unread = unread ? 1u : 0u;
+         if (entry.msg_count < GameUiRuntime::phone_messenger_max_msgs) {
+-            entry.msgs[entry.msg_count++] = {msg_hash, outgoing};
++            entry.msgs[entry.msg_count++] = {msg_hash, outgoing, 0u};
+         } else {
+             for (std::size_t k = 1u; k < GameUiRuntime::phone_messenger_max_msgs; ++k)
+                 entry.msgs[k - 1u] = entry.msgs[k];
+-            entry.msgs[GameUiRuntime::phone_messenger_max_msgs - 1u] = {msg_hash, outgoing};
++            entry.msgs[GameUiRuntime::phone_messenger_max_msgs - 1u] = {msg_hash, outgoing, 0u};
+         }
++        entry.stock_body = 0u; // whatever the row shows now is older than this text
+         ++entry.chat_generation;
+         entry.active = true;
+     }
+@@ -21798,6 +22100,10 @@ vise_status_t game_ui_phone_messenger_remove(GameUiRuntime& runtime, uint32_t co
+     std::lock_guard<std::mutex> guard(runtime.phone_mutex);
+     for (auto& entry : runtime.phone_messenger_threads) {
+         if (entry.active && entry.contact_id == contact_id) {
++            if (entry.stock_header != 0u) {
++                entry = {}; // no row of ours to take out of the inbox
++                return VISE_OK;
++            }
+             entry.active = false;
+             entry.pending_open = false;
+             entry.pending_reply = -1;
+diff --git a/core/src/loot_display.cpp b/core/src/loot_display.cpp
+new file mode 100644
+index 0000000..c27551b
+--- /dev/null
++++ b/core/src/loot_display.cpp
+@@ -0,0 +1,176 @@
++#include "vise/loot_display.hpp"
++
++#include "vise/fault_guard.hpp"
++
++#include <array>
++#include <atomic>
++#include <cmath>
++#include <cstddef>
++#include <cstring>
++
++namespace vise::core {
++namespace {
++
++constexpr uintptr_t manager_sets = 0x10u;
++constexpr uintptr_t manager_set_count = 0x18u; // two bytes, the room for them follows
++constexpr uintptr_t set_state = 0xC0u;
++constexpr uint32_t state_whole = 0u, state_over = 2u;
++constexpr uintptr_t set_line_count = 0x11Cu;
++constexpr uintptr_t set_lines = 0x120u;
++constexpr uintptr_t taken_slot = 0x210u;
++constexpr uint32_t most_sets = 4096u;
++constexpr uint32_t most_lines = 256u;
++constexpr uint8_t taken_bit = 1u;
++constexpr float reach = 0.09f;
++
++struct Line {
++    float x, y, z, w;
++    uint32_t object;
++    uint32_t light;
++    uint32_t state;
++};
++static_assert(offsetof(Line, object) == 0x10u && offsetof(Line, light) == 0x14u &&
++              offsetof(Line, state) == 0x18u);
++
++template <class T>
++T at(uintptr_t address) noexcept
++{
++    T value{};
++    std::memcpy(&value, reinterpret_cast<const void*>(address), sizeof(value));
++    return value;
++}
++
++struct Search {
++    uintptr_t base;
++    const LootDisplayOffsets* offsets;
++    LootDisplayCalls calls;
++    float x, y, z;
++    float best = reach * reach;
++    uintptr_t set = 0u, line = 0u; // the closest so far
++    bool found = false;
++};
++
++bool usable(uintptr_t pointer) noexcept
++{
++    return pointer >= 0x10000u && pointer < 0x800000000000u && (pointer & 7u) == 0u;
++}
++
++void look(Search& s, uintptr_t set) noexcept
++{
++    const auto count = at<uint32_t>(set + set_line_count);
++    const auto lines = at<uintptr_t>(set + set_lines);
++    if (count == 0u || count > most_lines || !usable(lines))
++        return;
++    for (uint32_t i = 0u; i < count; ++i) {
++        const auto address = at<uintptr_t>(lines + i * sizeof(uintptr_t));
++        if (!usable(address))
++            continue;
++        const auto line = at<Line>(address);
++        const float dx = line.x - s.x, dy = line.y - s.y, dz = line.z - s.z;
++        const float away = dx * dx + dy * dy + dz * dz;
++        if (!(away < s.best))
++            continue;
++        s.best = away;
++        s.set = set;
++        s.line = address;
++    }
++}
++
++bool all_taken(uintptr_t set) noexcept
++{
++    const auto count = at<uint32_t>(set + set_line_count);
++    const auto lines = at<uintptr_t>(set + set_lines);
++    for (uint32_t i = 0u; i < count; ++i) {
++        const auto address = at<uintptr_t>(lines + i * sizeof(uintptr_t));
++        if (usable(address) && (at<uint8_t>(address + offsetof(Line, state)) & taken_bit) == 0u)
++            return false;
++    }
++    return true;
++}
++
++void mark(Search& s) noexcept
++{
++    auto* const state = reinterpret_cast<uint8_t*>(s.line + offsetof(Line, state));
++    (void)std::atomic_ref<uint8_t>(*state).fetch_or(taken_bit);
++    auto* const light = reinterpret_cast<uint32_t*>(s.line + offsetof(Line, light));
++    if (*light != 0u)
++        s.calls.release(light, true);
++    s.found = true;
++    if (s.calls.state != nullptr && at<uint32_t>(s.set + set_state) == state_whole && all_taken(s.set))
++        s.calls.state(s.set, state_over);
++}
++
++void search(void* user) noexcept
++{
++    auto& s = *static_cast<Search*>(user);
++    for (uintptr_t m = 0u; m < s.offsets->manager_count; ++m) {
++        const auto manager = at<uintptr_t>(s.base + s.offsets->managers + m * sizeof(uintptr_t));
++        if (!usable(manager))
++            continue;
++        const auto sets = at<uintptr_t>(manager + manager_sets);
++        const auto count = at<uint16_t>(manager + manager_set_count);
++        if (!usable(sets) || count > most_sets)
++            continue;
++        for (uint32_t i = 0u; i < count; ++i) {
++            const auto set = at<uintptr_t>(sets + i * sizeof(uintptr_t));
++            if (!usable(set))
++                continue;
++            const auto methods = at<uintptr_t>(set);
++            // Many kinds of sets share the list; only the displays have these lines.
++            if (!usable(methods) ||
++                at<uintptr_t>(methods + taken_slot) != s.base + s.offsets->taken_method)
++                continue;
++            look(s, set);
++        }
++    }
++    if (s.line != 0u)
++        mark(s);
++}
++
++} // namespace
++
++bool loot_display_taken(uintptr_t image_base, const LootDisplayOffsets& offsets,
++                        LootDisplayCalls calls, float x, float y, float z) noexcept
++{
++    if (image_base == 0u || !calls.release || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))
++        return false;
++    Search s{image_base, &offsets, calls, x, y, z};
++    return !invoke_guarded(&search, &s).faulted && s.found;
++}
++
++bool loot_display_taken(uintptr_t image_base, float x, float y, float z) noexcept
++{
++    static constexpr LootDisplayOffsets offsets{};
++    // push r15; push r14; push r13; push r12; push rsi; push rdi; push rbp; push rbx;
++    // sub rsp,28h; cmp dword ptr [rcx],0
++    static constexpr std::array<uint8_t, 19> start = {
++        0x41u, 0x57u, 0x41u, 0x56u, 0x41u, 0x55u, 0x41u, 0x54u, 0x56u, 0x57u,
++        0x55u, 0x53u, 0x48u, 0x83u, 0xECu, 0x28u, 0x83u, 0x39u, 0x00u};
++    // push rsi; push rdi; sub rsp,28h; cmp dword ptr [rcx+0C0h],edx
++    static constexpr std::array<uint8_t, 12> state_start = {0x56u, 0x57u, 0x48u, 0x83u, 0xECu, 0x28u,
++                                                            0x39u, 0x91u, 0xC0u, 0x00u, 0x00u, 0x00u};
++    struct Check {
++        const void* release;
++        const void* state;
++        bool release_same = false, state_same = false;
++    } check{reinterpret_cast<const void*>(image_base + offsets.release),
++            reinterpret_cast<const void*>(image_base + offsets.state)};
++    if (image_base == 0u)
++        return false;
++    const auto report = invoke_guarded(
++        [](void* user) {
++            auto& c = *static_cast<Check*>(user);
++            c.release_same = std::memcmp(c.release, start.data(), start.size()) == 0;
++            c.state_same = std::memcmp(c.state, state_start.data(), state_start.size()) == 0;
++        },
++        &check);
++    if (report.faulted || !check.release_same)
++        return false;
++    return loot_display_taken(image_base, offsets,
++                              {reinterpret_cast<LootLightRelease>(image_base + offsets.release),
++                               check.state_same ? reinterpret_cast<LootDisplayState>(image_base + offsets.state)
++                                                : nullptr},
++                              x, y, z);
++}
++
++} // namespace vise::core
+diff --git a/core/src/phone_comms.cpp b/core/src/phone_comms.cpp
+index 658501f..a6d952b 100644
+--- a/core/src/phone_comms.cpp
++++ b/core/src/phone_comms.cpp
+@@ -1,3 +1,4 @@
++#include <vise/game_ui_runtime.hpp>
+ #include <vise/phone_comms.hpp>
+ 
+ #include <new>
+@@ -692,11 +693,12 @@ vise_status_t register_phone_comms(NativeRegistry& registry, PhoneCommsNative& n
+         {sms_set_replies_native_hash, &sms_set_replies_native, sms_set_replies_native_name},
+         {sms_poll_reply_native_hash, &sms_poll_reply_native, sms_poll_reply_native_name},
+         {sms_clear_thread_native_hash, &sms_clear_thread_native, sms_clear_thread_native_name},
++        {sms_story_thread_native_hash, &sms_story_thread_native, sms_story_thread_native_name},
+         {phone_incoming_call_native_hash, &phone_incoming_call_native, phone_incoming_call_native_name},
+         {phone_call_state_native_hash, &phone_call_state_native, phone_call_state_native_name},
+         {phone_end_call_native_hash, &phone_end_call_native, phone_end_call_native_name},
+     };
+-    uint64_t added[8] = {};
++    uint64_t added[std::size(items)] = {};
+     uint32_t added_count = 0u;
+     for (const auto& item : items) {
+         if (registry.contains(item.hash)) {
+@@ -1520,6 +1522,16 @@ vise_status_t sms_clear_thread_native(void* user, NativeCallContext& ctx) noexce
+     return status;
+ }
+ 
++vise_status_t sms_story_thread_native(void*, NativeCallContext& ctx) noexcept
++{
++    ctx.set_return_u64(0u);
++    uint32_t character = 0u;
++    if (ctx.arg_count != 1u || !u32_arg(ctx.arg_u64(0), character))
++        return VISE_ERR_INVALID_ARG;
++    ctx.set_return_u64(game_ui_phone_messenger_story(character) ? 1u : 0u);
++    return VISE_OK;
++}
++
+ vise_status_t phone_incoming_call_native(void* user, NativeCallContext& ctx) noexcept
+ {
+     ctx.set_return_u64(0u);
+diff --git a/core/tests/CMakeLists.txt b/core/tests/CMakeLists.txt
+index 9df3a43..89eef94 100644
+--- a/core/tests/CMakeLists.txt
++++ b/core/tests/CMakeLists.txt
+@@ -122,6 +122,18 @@ endif()
+ add_test(NAME vise.core.phone_comms COMMAND vise_phone_comms_tests)
+ set_tests_properties(vise.core.phone_comms PROPERTIES TIMEOUT 15)
+ 
++add_executable(vise_phone_story_thread_tests phone_story_thread_tests.cpp)
++target_link_libraries(vise_phone_story_thread_tests PRIVATE vise::offline_core)
++target_compile_features(vise_phone_story_thread_tests PRIVATE cxx_std_20)
++add_test(NAME vise.core.phone_story_thread COMMAND vise_phone_story_thread_tests)
++set_tests_properties(vise.core.phone_story_thread PROPERTIES TIMEOUT 15)
++
++add_executable(vise_loot_display_tests loot_display_tests.cpp)
++target_link_libraries(vise_loot_display_tests PRIVATE vise::offline_core)
++target_compile_features(vise_loot_display_tests PRIVATE cxx_std_20)
++add_test(NAME vise.core.loot_display COMMAND vise_loot_display_tests)
++set_tests_properties(vise.core.loot_display PROPERTIES TIMEOUT 15)
++
+ add_executable(vise_log_writer_tests log_writer_tests.cpp)
+ target_link_libraries(vise_log_writer_tests PRIVATE vise::offline_core)
+ target_compile_features(vise_log_writer_tests PRIVATE cxx_std_20)
+diff --git a/core/tests/bank_balance_tests.cpp b/core/tests/bank_balance_tests.cpp
+index f819fe2..229f938 100644
+--- a/core/tests/bank_balance_tests.cpp
++++ b/core/tests/bank_balance_tests.cpp
+@@ -147,6 +147,7 @@ int main()
+         int make_change_calls = 0;
+         int64_t committed_total = 0;
+         uint32_t next_tx_id = 42u;
++        uint32_t label[2]{}; // who the committed transaction said it was from
+     };
+     static FakeBankTx bt{};
+     const uint32_t fake_inv_id = 7u;
+@@ -235,8 +236,10 @@ int main()
+         bt.committed_total += part;
+     };
+     tx_native.game.bank_free_change = [](void*) {};
+-    tx_native.game.bank_commit = [](uint64_t, uint32_t* tx_id, uint64_t*) {
++    tx_native.game.bank_commit = [](uint64_t, uint32_t* tx_id, uint64_t* tx) {
+         ++bt.commit_calls;
++        std::memcpy(bt.label, reinterpret_cast<const uint8_t*>(static_cast<uintptr_t>(*tx)) + 0x114u,
++                    sizeof(bt.label));
+         *tx_id = bt.next_tx_id++;
+         bt.cap_remaining -= bt.committed_total;
+         if (bt.cap_remaining < 0)
+@@ -273,6 +276,20 @@ int main()
+     CHECK(registry.invoke(bank_credit_native_hash, credit_ctx) == VISE_OK);
+     CHECK(credit_ctx.return_i64() == 5000);
+     CHECK(bt.commit_calls == 1 && bt.cap_remaining == 10000);
++    CHECK(bt.label[0] == 0u && bt.label[1] == 0u); // nobody named: the game's own default
++
++    // A named payer is on the transaction when it is committed.
++    bt.committed_total = 0;
++    bt.cap_remaining = 15000;
++    credit_ctx = {};
++    credit_ctx.push_i64(5000);
++    credit_ctx.push_u64(0x727D30ECu);
++    credit_ctx.push_u64(0x3887950u);
++    CHECK(registry.invoke(bank_credit_native_hash, credit_ctx) == VISE_OK);
++    CHECK(credit_ctx.return_i64() == 5000);
++    CHECK(bt.label[0] == 0x727D30ECu && bt.label[1] == 0x3887950u);
++    std::memset(bt.tx_bytes + 0x114u, 0, 8u);
++    bt.commit_calls = 1;
+ 
+     // Partial credit capped at remaining story limit + heap slot buffer freed.
+     bt.committed_total = 0;
+diff --git a/core/tests/loot_display_tests.cpp b/core/tests/loot_display_tests.cpp
+new file mode 100644
+index 0000000..bab0b86
+--- /dev/null
++++ b/core/tests/loot_display_tests.cpp
+@@ -0,0 +1,79 @@
++#include "vise/loot_display.hpp"
++
++#include <cmath>
++#include <cstddef>
++#include <cstdio>
++#include <cstring>
++#include <vector>
++
++namespace {
++int failed = 0;
++void check(bool ok, const char* what)
++{
++    std::printf("%s %s\n", ok ? "ok  " : "FAIL", what);
++    failed += ok ? 0 : 1;
++}
++
++struct alignas(8) Line { float x, y, z, w; uint32_t object, light, state, pad; };
++struct alignas(8) Set { uintptr_t methods; uint8_t gap[0xB8]; uint32_t broken; uint8_t gap2[0x58]; uint32_t count; Line** lines; };
++static_assert(offsetof(Set, broken) == 0xC0 && offsetof(Set, count) == 0x11C && offsetof(Set, lines) == 0x120);
++struct alignas(8) Manager { uintptr_t gap[2]; Set** sets; uint16_t count, room; };
++
++int released = 0;
++void release(uint32_t* light, bool now) { released += now ? 1 : 100; *light = 0; }
++int told = 0;
++void tell(uintptr_t set, uint32_t state) { ++told; reinterpret_cast<Set*>(set)->broken = state; }
++constexpr vise::core::LootDisplayCalls calls{&release, &tell};
++} // namespace
++
++int main()
++{
++    // A made-up image: the manager table at 0x100, two method tables.
++    std::vector<uintptr_t> image(0x800);
++    const auto base = reinterpret_cast<uintptr_t>(image.data());
++    const vise::core::LootDisplayOffsets offsets{0x100u, 2u, 0x9000u, 0u};
++    std::vector<uintptr_t> display(0x80), other(0x80);
++    display[0x210 / 8] = base + 0x9000u;
++    other[0x210 / 8] = base + 0x9100u;
++
++    Line a{-336.13f, 2259.14f, 2.69f, 0, 1, 62, 2, 0};
++    Line b{-336.24f, 2259.14f, 2.69f, 0, 2, 63, 2, 0};
++    Line same_place{-336.13f, 2259.14f, 2.69f, 0, 3, 64, 2, 0};
++    Line* wrong_lines[] = {&same_place};
++    Line* lines[] = {nullptr, &a, &b};
++    Set wrong{reinterpret_cast<uintptr_t>(other.data()), {}, 0, {}, 1, wrong_lines};
++    Set right{reinterpret_cast<uintptr_t>(display.data()), {}, 0, {}, 3, lines};
++    Set* sets[] = {nullptr, &wrong, &right};
++    Manager manager{{}, sets, 3, 0x30}; // as in game: 45 sets, room for 48
++    image[0x100 / 8 + 1] = reinterpret_cast<uintptr_t>(&manager); // the first place stays empty
++
++    using vise::core::loot_display_taken;
++    check(!loot_display_taken(base, offsets, calls, -336.13f, 2259.24f, 2.69f), "nothing 10 cm away");
++    check(a.state == 2 && b.state == 2 && released == 0, "and nothing was touched");
++    check(loot_display_taken(base, offsets, calls, -336.13f, 2259.14f, 2.69f), "the piece is found");
++    check(a.state == 3 && a.light == 0 && released == 1, "it is marked and its light is out");
++    check(b.state == 2 && b.light == 63, "its neighbour keeps its light");
++    check(same_place.state == 2, "another kind of set is left alone");
++    check(loot_display_taken(base, offsets, calls, -336.13f, 2259.14f, 2.69f) && released == 1,
++          "a second time changes nothing");
++    check(told == 0, "the case is not over while a piece is left");
++    // A blow pushes a piece a few centimetres: the closest one is meant, taken or not.
++    check(loot_display_taken(base, offsets, calls, -336.17f, 2259.14f, 2.69f) && b.state == 2,
++          "a taken piece that moved does not stand for its neighbour");
++    check(loot_display_taken(base, offsets, calls, -336.24f, 2259.21f, 2.69f) && b.state == 3 && b.light == 0,
++          "a piece pushed 7 cm is found");
++    check(told == 1 && right.broken == 2, "the last one taken: the case is over, nothing to smash");
++    check(loot_display_taken(base, offsets, calls, -336.24f, 2259.14f, 2.69f) && told == 1, "told once");
++    right.broken = 1;
++    check(loot_display_taken(base, offsets, calls, -336.24f, 2259.14f, 2.69f) && told == 1 && right.broken == 1,
++          "a case the game knows is smashed is left alone");
++    right.broken = 0;
++    check(loot_display_taken(base, offsets, {&release, nullptr}, -336.24f, 2259.14f, 2.69f) && right.broken == 0,
++          "without that function, the lights only");
++    check(!loot_display_taken(0u, -336.13f, 2259.14f, 2.69f), "no game, no");
++    check(!loot_display_taken(base, NAN, 0.f, 0.f), "not a place, no");
++    image[0x100 / 8] = 0x7FF000000000u; // a pointer to nowhere
++    check(!loot_display_taken(base, offsets, calls, -336.24f, 2259.14f, 2.69f), "a bad pointer is survived");
++    std::printf("%d failed\n", failed);
++    return failed;
++}
+diff --git a/core/tests/phone_comms_tests.cpp b/core/tests/phone_comms_tests.cpp
+index 5023e41..020082f 100644
+--- a/core/tests/phone_comms_tests.cpp
++++ b/core/tests/phone_comms_tests.cpp
+@@ -727,7 +727,7 @@ int test_register_and_utf8()
+     PhoneCommsNative native;
+     NativeRegistry registry;
+     CHECK(register_phone_comms(registry, native) == VISE_OK);
+-    CHECK(registry.count() == 8u);
++    CHECK(registry.count() == 9u);
+     const char* names[] = {
+         phone_notify_native_name,      sms_send_native_name,          sms_set_replies_native_name,
+         sms_poll_reply_native_name,    sms_clear_thread_native_name,  phone_incoming_call_native_name,
+@@ -744,7 +744,7 @@ int test_register_and_utf8()
+         CHECK(*found == hashes[i]);
+     }
+     CHECK(register_phone_comms(registry, native) == VISE_ERR_ALREADY_REGISTERED);
+-    CHECK(registry.count() == 8u);
++    CHECK(registry.count() == 9u);
+     CHECK(registry.contains(phone_notify_native_hash));
+ 
+     phone_comms_set_hooks(native, hooks_of(mock));
+diff --git a/core/tests/phone_story_thread_tests.cpp b/core/tests/phone_story_thread_tests.cpp
+new file mode 100644
+index 0000000..8aa5d9f
+--- /dev/null
++++ b/core/tests/phone_story_thread_tests.cpp
+@@ -0,0 +1,371 @@
++// Texts put in a story character's own thread, against a small stand-in for the phone's VM lists.
++#include <vise/game_ui_runtime.hpp>
++
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <deque>
++#include <memory>
++#include <vector>
++
++using namespace vise::core;
++
++namespace {
++
++#define CHECK(expr)                                                         \
++    do {                                                                    \
++        if (!(expr)) {                                                      \
++            std::fprintf(stderr, "%s:%d: %s\n", __func__, __LINE__, #expr); \
++            return 1;                                                       \
++        }                                                                   \
++    } while (false)
++
++constexpr uint32_t jason_header = 0x3E223E66u;
++std::deque<std::vector<uint64_t>> heap;
++std::vector<uint64_t> program;
++uint32_t appended_seen = 0u, cleared_seen = 0u, fields_seen = 0u, new_left = 0xFFFFFFFFu;
++bool unordered = false;
++uint64_t chat_list_object = 0u;
++
++uint64_t block(std::size_t bytes)
++{
++    heap.emplace_back(bytes / 8u + 2u, 0ull);
++    return reinterpret_cast<uint64_t>(heap.back().data());
++}
++template <class T> void put(uint64_t at, T v) { std::memcpy(reinterpret_cast<void*>(at), &v, sizeof(v)); }
++template <class T> T get(uint64_t at)
++{
++    T v{};
++    std::memcpy(&v, reinterpret_cast<void*>(at), sizeof(v));
++    return v;
++}
++void describe(uint64_t k, uint32_t id, uint16_t size)
++{
++    put(k + 0x18u, id);
++    put(k + 0x70u, size);
++}
++uint64_t klass(uint32_t id, uint16_t size)
++{
++    const uint64_t k = block(0x80);
++    describe(k, id, size);
++    return k;
++}
++uint64_t object(uint64_t k)
++{
++    const uint64_t o = block(0x90);
++    put(o, k);
++    return o;
++}
++uint64_t array(uint32_t length, uint32_t room, uint64_t k)
++{
++    const uint64_t a = block(0x28u + room * 8ull);
++    put(a + 8u, length);
++    put(a + 0xCu, room);
++    put(a + 0x20u, k);
++    return a;
++}
++
++struct Phone {
++    uint64_t wrap = klass(0x3300F2B0u, 0x10), row = klass(0xE6AAEE78u, 0x48), list = klass(0x847B8FC4u, 0x18);
++    uint64_t bubble = klass(0x01085BC9u, 0x28), body = klass(0xCC2E90B3u, 0x58);
++    uint64_t app = 0u, inbox = 0u, chat = 0u, jason = 0u, other = 0u;
++
++    uint64_t make_list(uint32_t room)
++    {
++        const uint64_t l = object(list);
++        put(l + 8u, array(0u, room, wrap));
++        return l;
++    }
++    void add(uint64_t l, uint64_t item, uint64_t word)
++    {
++        const uint64_t w = object(wrap);
++        put(w + 8u, item);
++        put(w + 0x10u, word);
++        const uint64_t s = get<uint64_t>(l + 8u);
++        const uint32_t n = get<uint32_t>(l + 0x10u);
++        put(s + 0x28u + n * 8ull, w);
++        put(s + 8u, n + 1u);
++        put(l + 0x10u, n + 1u);
++    }
++    uint64_t conversation(uint32_t id, uint32_t header, uint32_t text)
++    {
++        const uint64_t r = object(row);
++        put(r + 8u, id);
++        put(r + 0xCu, header);
++        put(r + 0x18u, text);
++        add(inbox, r, 0u);
++        return r;
++    }
++    void stock_bubble(uint32_t uid, uint32_t text)
++    {
++        const uint64_t b = object(bubble), content = make_list(1u), words = object(body);
++        put(words + 0x10u, text);
++        add(content, words, 0u);
++        put(b + 8u, content);
++        put(b + 0x10u, uid);
++        add(chat, b, 0xA51F28D6u);
++    }
++    void open_chat(uint32_t header, uint32_t bubbles)
++    {
++        chat = make_list(4u);
++        put(app + 0x48u, chat);
++        chat_list_object = chat;
++        put(app + 0x50u, header);
++        for (uint32_t i = 0u; i < bubbles; ++i) {
++            if (get<uint32_t>(get<uint64_t>(chat + 8u) + 0xCu) == i) { // full
++                const uint64_t old = get<uint64_t>(chat + 8u), wide = array(i, i * 2u, wrap);
++                std::memcpy(reinterpret_cast<void*>(wide + 0x28u), reinterpret_cast<void*>(old + 0x28u), i * 8ull);
++                put(chat + 8u, wide);
++            }
++            stock_bubble(100u + i, 0x700u + i);
++        }
++    }
++    void close_chat()
++    {
++        chat = make_list(4u);
++        put(app + 0x48u, chat);
++        chat_list_object = chat;
++    }
++    uint32_t count() const { return get<uint32_t>(chat + 0x10u); }
++    uint64_t item(uint32_t i) const { return get<uint64_t>(get<uint64_t>(get<uint64_t>(chat + 8u) + 0x28u + i * 8ull) + 8u); }
++    uint32_t kind(uint32_t i) const { return get<uint32_t>(get<uint64_t>(item(i)) + 0x18u); }
++    uint32_t text(uint32_t i) const
++    {
++        const uint64_t content = get<uint64_t>(item(i) + 8u);
++        const uint64_t w = get<uint64_t>(get<uint64_t>(content + 8u) + 0x28u);
++        return get<uint32_t>(get<uint64_t>(w + 8u) + 0x10u);
++    }
++};
++
++uint64_t young = 1u, old_base = 1u, cards = 1u;
++
++void wire(GameUiRuntime& rt, Phone& p)
++{
++    program.assign(0x3BCF80u / 8u + 16u, 0ull);
++    const uint64_t base = reinterpret_cast<uint64_t>(program.data());
++    describe(base + 0x3BCEF8u, 0xCBA665B2u, 0x68);
++    put(base + 0x3BCEF8u + 0x50u, base);
++    describe(base + 0x2F9670u, 0x5946FA20u, 0x18);
++    p.app = object(base + 0x3BCEF8u);
++    p.inbox = p.make_list(8u);
++    put(p.app + 0x38u, p.inbox);
++    p.close_chat();
++    p.other = p.conversation(0x11u, 0x271EFE56u, 0x501u);
++    p.jason = p.conversation(0xE0C06D9Fu, jason_header, 0x0DC27623u);
++
++    auto& g = rt.game;
++    g.phone_lock = g.phone_unlock = [](void*) {};
++    g.phone_lock_object = &young;
++    g.phone_notify_field = [](void*) { ++fields_seen; };
++    g.phone_notify_cleared = [](void*) {
++        ++cleared_seen;
++        appended_seen = 0u;
++        unordered = unordered || get<uint32_t>(chat_list_object + 0x10u) != 0u;
++    };
++    g.phone_notify_appended = [](void*) {
++        ++appended_seen;
++        unordered = unordered || get<uint32_t>(chat_list_object + 0x10u) != appended_seen;
++    };
++    g.phone_notify_removed = [](void*, uint32_t) {};
++    g.phone_new = [](void** out, void* k) {
++        if (new_left == 0u) {
++            *out = nullptr;
++            return;
++        }
++        --new_left;
++        *out = reinterpret_cast<void*>(object(reinterpret_cast<uint64_t>(k)));
++    };
++    g.phone_new_array = [](uint32_t n, uint32_t room, void* k) {
++        return reinterpret_cast<void*>(array(n, room, reinterpret_cast<uint64_t>(k)));
++    };
++    g.phone_array_store = [](void* a, uint32_t i, void* v) { put(reinterpret_cast<uint64_t>(a) + 0x28u + i * 8ull, v); };
++    g.phone_young_base = &young;
++    g.phone_old_base = &old_base;
++    g.phone_cards = &cards;
++    rt.phone_messenger_obj.store(p.app);
++
++    auto& e = rt.phone_messenger_threads[0];
++    e = {};
++    e.conv_id = GameUiRuntime::first_phone_messenger_id;
++    e.contact_id = 0x072B3FF4u;
++    e.header_label_hash = e.stock_header = jason_header;
++    e.body_label_hash = 0x564D1001u;
++    e.unread = 1u;
++    e.active = true;
++    e.msgs[0] = {0x564D1002u, false};
++    e.msg_count = 1u;
++    e.reply_label_hash[0] = 0x564D1014u;
++    e.reply_label_hash[1] = 0x564D1015u;
++    e.reply_count = 2u;
++    e.chat_generation = 1u;
++    rt.phone_messenger_active_conv.store(0u);
++    cleared_seen = appended_seen = fields_seen = 0u;
++    unordered = false;
++    new_left = 0xFFFFFFFFu;
++}
++
++int inbox_row()
++{
++    auto rt = std::make_unique<GameUiRuntime>();
++    Phone p;
++    wire(*rt, p);
++    game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(get<uint32_t>(p.inbox + 0x10u) == 2u); // no second Jason
++    CHECK(get<uint32_t>(p.jason + 0x18u) == 0x564D1001u && get<uint8_t>(p.jason + 0x46u) == 1u);
++    CHECK(get<uint32_t>(p.other + 0x18u) == 0x501u && get<uint8_t>(p.other + 0x46u) == 0u);
++    const uint32_t told = fields_seen;
++    for (int i = 0; i < 5; ++i)
++        game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(fields_seen == told); // quiet once shown
++    put(p.jason + 0x18u, 0x999u); // the game's own newer text wins
++    game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(get<uint32_t>(p.jason + 0x18u) == 0x999u);
++    return 0;
++}
++
++int chat_rows()
++{
++    for (const uint32_t stock : {1u, 3u, 4u, 40u}) {
++        auto rt = std::make_unique<GameUiRuntime>();
++        Phone p;
++        wire(*rt, p);
++        game_ui_phone_messenger_pump(*rt, 1u);
++        p.open_chat(0x271EFE56u, 2u); // somebody else's chat
++        game_ui_phone_messenger_pump(*rt, 1u);
++        CHECK(p.count() == 2u && cleared_seen == 0u && rt->phone_messenger_active_conv.load() == 0u);
++
++        p.open_chat(jason_header, stock);
++        game_ui_phone_messenger_pump(*rt, 1u);
++        CHECK(p.count() == stock + 3u && cleared_seen == 1u && appended_seen == stock + 3u && !unordered);
++        CHECK(p.kind(0) == 0x5946FA20u && get<uint32_t>(p.item(0) + 0x10u) == 0x564D1015u);
++        CHECK(p.kind(1) == 0x5946FA20u && get<uint32_t>(p.item(1) + 0x10u) == 0x564D1014u);
++        CHECK(p.kind(2) == 0x01085BC9u && p.text(2) == 0x564D1002u);
++        for (uint32_t i = 0u; i < stock; ++i)
++            CHECK(p.text(3u + i) == 0x700u + i);
++        CHECK(rt->phone_messenger_active_conv.load() == GameUiRuntime::first_phone_messenger_id);
++        CHECK(rt->phone_messenger_threads[0].unread == 0u);
++        game_ui_phone_messenger_pump(*rt, 1u);
++        CHECK(cleared_seen == 1u && p.count() == stock + 3u);
++
++        auto& e = rt->phone_messenger_threads[0]; // answered: the choices go, two bubbles come
++        e.reply_count = 0u;
++        e.msgs[1] = {0x564D1003u, true};
++        e.msgs[2] = {0x564D1004u, false};
++        e.msg_count = 3u;
++        ++e.chat_generation;
++        game_ui_phone_messenger_pump(*rt, 1u);
++        CHECK(p.count() == stock + 3u && cleared_seen == 2u && !unordered);
++        CHECK(p.text(0) == 0x564D1004u && p.text(1) == 0x564D1003u && p.text(2) == 0x564D1002u);
++        for (uint32_t i = 0u; i < stock; ++i)
++            CHECK(p.text(3u + i) == 0x700u + i);
++
++        p.close_chat();
++        game_ui_phone_messenger_pump(*rt, 1u);
++        CHECK(rt->phone_messenger_active_conv.load() == 0u);
++        p.open_chat(jason_header, stock); // opened again: the game made it anew
++        game_ui_phone_messenger_pump(*rt, 1u);
++        CHECK(p.count() == stock + 3u && p.text(0) == 0x564D1004u);
++    }
++    return 0;
++}
++
++// The game writes again later: its text goes under ours, the next one of ours under that.
++int by_age()
++{
++    auto rt = std::make_unique<GameUiRuntime>();
++    Phone p;
++    wire(*rt, p);
++    auto& e = rt->phone_messenger_threads[0];
++    e.reply_count = 0u;
++    ++e.chat_generation;
++    p.open_chat(jason_header, 2u);
++    game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(p.count() == 3u && p.text(0) == 0x564D1002u && e.msgs[0].after == 2u);
++    p.close_chat();
++    game_ui_phone_messenger_pump(*rt, 1u);
++    p.open_chat(jason_header, 3u); // 0x700 is the new one
++    game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(p.count() == 4u && p.text(0) == 0x700u && p.text(1) == 0x564D1002u);
++    CHECK(p.text(2) == 0x701u && p.text(3) == 0x702u);
++    e.msgs[1] = {0x564D1003u, false};
++    e.msg_count = 2u;
++    ++e.chat_generation;
++    game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(p.count() == 5u && p.text(0) == 0x564D1003u && p.text(1) == 0x700u && p.text(2) == 0x564D1002u);
++    p.close_chat();
++    game_ui_phone_messenger_pump(*rt, 1u);
++    p.open_chat(jason_header, 1u); // another save, with less history
++    game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(p.count() == 3u && p.text(0) == 0x564D1003u && p.text(1) == 0x564D1002u && p.text(2) == 0x700u);
++    return 0;
++}
++
++// The game's own "contact" choice stays with the choices; the row may sit in "Suggestions".
++int stock_choice_and_suggestion()
++{
++    auto rt = std::make_unique<GameUiRuntime>();
++    Phone p;
++    wire(*rt, p);
++    const uint64_t messages = p.inbox;
++    p.inbox = p.make_list(4u);
++    put(p.app + 0x40u, p.inbox);
++    const uint64_t row = p.conversation(0xE0C06D9Fu, jason_header, 0x0DC27623u);
++    p.inbox = messages;
++    put(p.jason + 0xCu, uint32_t{0x123u}); // not in the other list then
++    game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(get<uint32_t>(row + 0x18u) == 0x564D1001u && get<uint8_t>(row + 0x46u) == 1u);
++
++    p.open_chat(jason_header, 0u);
++    const uint64_t choice = object(reinterpret_cast<uint64_t>(program.data()) + 0x2F9670u);
++    put(choice + 0x10u, uint32_t{0x31863B16u});
++    put(choice + 0x8u, uint32_t{0xFE238DC7u});
++    p.add(p.chat, choice, 0u);
++    p.stock_bubble(100u, 0x700u);
++    p.stock_bubble(101u, 0x701u);
++    game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(p.count() == 6u && !unordered);
++    CHECK(p.kind(0) == 0x5946FA20u && p.kind(1) == 0x5946FA20u && p.item(2) == choice);
++    CHECK(p.text(3) == 0x564D1002u && p.text(4) == 0x700u && p.text(5) == 0x701u);
++    CHECK(get<uint8_t>(p.item(3) + 0x29u) == 0u); // as the game's own: no wide gap after it
++    auto& e = rt->phone_messenger_threads[0];
++    e.reply_count = 0u;
++    ++e.chat_generation;
++    game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(p.count() == 4u && p.item(0) == choice && p.text(1) == 0x564D1002u && p.text(2) == 0x700u);
++    const uint32_t cleared = cleared_seen;
++    for (int i = 0; i < 5; ++i)
++        game_ui_phone_messenger_pump(*rt, 1u);
++    CHECK(cleared_seen == cleared && p.count() == 4u); // not drawn again each frame
++    return 0;
++}
++
++int out_of_room()
++{
++    for (uint32_t left = 0u; left < 6u; ++left) {
++        auto rt = std::make_unique<GameUiRuntime>();
++        Phone p;
++        wire(*rt, p);
++        p.open_chat(jason_header, 3u);
++        new_left = left;
++        game_ui_phone_messenger_pump(*rt, 1u);
++        CHECK(p.count() == 3u && cleared_seen == 0u);
++        for (uint32_t i = 0u; i < 3u; ++i)
++            CHECK(p.text(i) == 0x700u + i);
++        new_left = 0xFFFFFFFFu;
++        game_ui_phone_messenger_pump(*rt, 1u);
++        CHECK(p.count() == 6u && p.text(3) == 0x700u);
++    }
++    return 0;
++}
++
++} // namespace
++
++int main()
++{
++    if (inbox_row() || chat_rows() || by_age() || stock_choice_and_suggestion() || out_of_room())
++        return 1;
++    if (!game_ui_phone_messenger_story(0x072B3FF4u) || game_ui_phone_messenger_story(0xD058819Fu))
++        return 1;
++    std::puts("phone story thread: ok");
++    return 0;
++}
+diff --git a/plugins/luau/src/guarded_read.cpp b/plugins/luau/src/guarded_read.cpp
+index 399fe33..1d22449 100644
+--- a/plugins/luau/src/guarded_read.cpp
++++ b/plugins/luau/src/guarded_read.cpp
+@@ -73,24 +73,43 @@ std::size_t copy_some(std::uintptr_t cursor, char* out, std::size_t want) noexce
+                                PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE |
+                                PAGE_EXECUTE_WRITECOPY;
+     // Ask first: a guard page must not be touched (the read would take the guard away
+-    // from the thread that owns it), and this bounds the copy to one region.
+-    MEMORY_BASIC_INFORMATION mbi{};
+-    if (VirtualQuery(reinterpret_cast<const void*>(cursor), &mbi, sizeof(mbi)) == 0)
+-        return 0u;
+-    if (mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)) != 0u ||
+-        (mbi.Protect & readable) == 0u) {
+-        return 0u;
++    // from the thread that owns it), and this bounds the copy to one region. Windows walks the
++    // whole region to answer, which takes milliseconds in a game's multi-gigabyte heaps, so an
++    // answer is kept for half a second. A page freed meanwhile fails the copy below.
++    struct Region { std::uintptr_t begin, end; ULONGLONG asked; };
++    static thread_local Region regions[32]{};
++    static thread_local unsigned next_region = 0u;
++    const ULONGLONG now = GetTickCount64();
++    Region* known = nullptr;
++    for (Region& r : regions) {
++        if (cursor >= r.begin && cursor < r.end && now - r.asked < 500u) {
++            known = &r;
++            break;
++        }
+     }
+-    const std::uintptr_t region_end =
+-        reinterpret_cast<std::uintptr_t>(mbi.BaseAddress) + mbi.RegionSize;
+-    if (region_end <= cursor)
+-        return 0u;
++    if (known == nullptr) {
++        MEMORY_BASIC_INFORMATION mbi{};
++        if (VirtualQuery(reinterpret_cast<const void*>(cursor), &mbi, sizeof(mbi)) == 0)
++            return 0u;
++        if (mbi.State != MEM_COMMIT || (mbi.Protect & (PAGE_GUARD | PAGE_NOACCESS)) != 0u ||
++            (mbi.Protect & readable) == 0u) {
++            return 0u;
++        }
++        const std::uintptr_t begin = reinterpret_cast<std::uintptr_t>(mbi.BaseAddress);
++        if (begin + mbi.RegionSize <= cursor)
++            return 0u;
++        known = &regions[next_region++ % 32u];
++        *known = {begin, begin + mbi.RegionSize, now};
++    }
++    const std::uintptr_t region_end = known->end;
+ 
+     // Clamped to this region so the next page, which may be a guard or a hole, is
+     // never touched here. A fault while copying fails the read instead of escaping.
+     const std::size_t count = std::min(want, static_cast<std::size_t>(region_end - cursor));
+-    if (count == 0u || !seh_copy_bytes(out, reinterpret_cast<const void*>(cursor), count))
++    if (count == 0u || !seh_copy_bytes(out, reinterpret_cast<const void*>(cursor), count)) {
++        *known = {};
+         return 0u;
++    }
+     return count;
+ }
+ #else
+diff --git a/plugins/luau/src/input_pad.cpp b/plugins/luau/src/input_pad.cpp
+index de33ae0..cb0f55a 100644
+--- a/plugins/luau/src/input_pad.cpp
++++ b/plugins/luau/src/input_pad.cpp
+@@ -848,6 +848,23 @@ bool poll_game_input(PadState& out_state) noexcept
+ 
+ } // namespace
+ 
++void add_runner_input(PadState& pad, const PadState& title) noexcept
++{
++    if (!pad.connected || !title.connected)
++        return;
++    bool added = (title.buttons & ~pad.buttons) != 0u;
++    pad.buttons |= title.buttons;
++    for (std::size_t i = 0u; i < pad.axes.size(); ++i) {
++        // Only for an axis at rest: the pad's own reading stays the finer one.
++        if (pad.axes[i] == 0.0f && title.axes[i] != 0.0f) {
++            pad.axes[i] = title.axes[i];
++            added = true;
++        }
++    }
++    if (added)
++        pad.backend = PadBackendKind::GameInput;
++}
++
+ PadState make_game_input_pad_state(std::uint32_t buttons, float left_trigger,
+                                    float right_trigger, float left_x, float left_y,
+                                    float right_x, float right_y) noexcept
+@@ -1118,8 +1135,12 @@ void poll_pad_backend() noexcept
+     bool sdl_is_virtual = false;
+     const bool sdl_connected = poll_sdl3(sdl_state, sdl_is_virtual);
+ 
++    PadState title_state{};
++    const bool title_read = poll_game_input(title_state);
++
+     if (sdl_connected && is_playstation_or_nintendo(sdl_state.type)) {
+         g_pad.state = sdl_state;
++        add_runner_input(g_pad.state, title_state);
+         g_pad.last_used_sdl3 = true;
+         return;
+     }
+@@ -1135,11 +1156,13 @@ void poll_pad_backend() noexcept
+ 
+     if (sdl_connected && !sdl_is_virtual && (!xinput_connected || xinput_slot != 0u)) {
+         g_pad.state = sdl_state;
++        add_runner_input(g_pad.state, title_state);
+         g_pad.last_used_sdl3 = true;
+         return;
+     }
+     if (xinput_connected) {
+         g_pad.state = xinput_state;
++        add_runner_input(g_pad.state, title_state);
+         g_pad.last_used_sdl3 = false;
+         return;
+     }
+@@ -1147,13 +1170,13 @@ void poll_pad_backend() noexcept
+ 
+     if (sdl_connected) {
+         g_pad.state = sdl_state;
++        add_runner_input(g_pad.state, title_state);
+         g_pad.last_used_sdl3 = true;
+         return;
+     }
+ 
+-    PadState game_input_state{};
+-    if (poll_game_input(game_input_state)) {
+-        g_pad.state = game_input_state;
++    if (title_read) {
++        g_pad.state = title_state;
+         g_pad.last_used_sdl3 = false;
+         return;
+     }
+diff --git a/plugins/luau/src/input_pad.hpp b/plugins/luau/src/input_pad.hpp
+index 3238be5..0064d7d 100644
+--- a/plugins/luau/src/input_pad.hpp
++++ b/plugins/luau/src/input_pad.hpp
+@@ -155,6 +155,10 @@ struct PadState {
+     bool operator==(const PadState&) const = default;
+ };
+ 
++// Adds what the title's GameInput snapshot holds beyond `pad`: a runner's keyboard and
++// mouse stand-in, which only the title is fed. The backend reads GameInput while it does.
++void add_runner_input(PadState& pad, const PadState& title) noexcept;
++
+ // Returns the lowercase Luau string for a controller family or backend.
+ std::string_view pad_type_name(PadType type) noexcept;
+ std::string_view pad_backend_name(PadBackendKind backend) noexcept;
+diff --git a/plugins/luau/tests/luau_ecosystem_tests.cpp b/plugins/luau/tests/luau_ecosystem_tests.cpp
+index df945d4..348d6dc 100644
+--- a/plugins/luau/tests/luau_ecosystem_tests.cpp
++++ b/plugins/luau/tests/luau_ecosystem_tests.cpp
+@@ -385,6 +385,29 @@ bool unit_storage_and_input()
+         CHECK(gi_rest.axes[pad_axis_lt] > 0.04f && gi_rest.axes[pad_axis_lt] < 0.06f);
+         CHECK(gi_rest.axes[pad_axis_rt] == 0.0f);
+ 
++        // A runner's keyboard and mouse reach only the title: added to a pad at rest beside it.
++        {
++            PadState beside{};
++            beside.connected = true;
++            beside.backend = PadBackendKind::XInput;
++            const PadState before = beside;
++            add_runner_input(beside, make_game_input_pad_state(0u, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
++            CHECK(beside == before);
++            add_runner_input(beside, make_game_input_pad_state(0x0200u, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f));
++            CHECK(beside.buttons == (pad_dpad_right | pad_right_trigger));
++            CHECK(beside.axes[pad_axis_ly] == 1.0f && beside.axes[pad_axis_rt] == 1.0f);
++            CHECK(beside.backend == PadBackendKind::GameInput);
++            PadState moved = before;
++            moved.axes[pad_axis_rx] = 0.5f;
++            moved.buttons = pad_a;
++            const PadState same = moved;
++            add_runner_input(moved, make_game_input_pad_state(0x4u, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f));
++            CHECK(moved == same); // the pad's own press and stick, seen twice
++            PadState none{};
++            add_runner_input(none, gi_all);
++            CHECK(!none.connected && none.buttons == 0u);
++        }
++
+         // game_input_fallback is per module. off never reads, auto skips a native_input
+         // probe, on still attempts the read (a bad image base just misses).
+         {

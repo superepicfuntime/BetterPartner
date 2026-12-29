@@ -1,0 +1,37 @@
+{
+  "schema": "vise.mod_package.v1",
+  "id": "partner-orders",
+  "name": "Partner Orders",
+  "version": "0.1.0-alpha.1",
+  "author": "Partner Orders contributors",
+  "description": "Real orders for your partner, in a wheel like the game's own.",
+  "type": "luau",
+  "target_build": "1.0.2.1",
+  "vise_abi": "1.1",
+  "files": [
+    "scripts/lib/partner_cars.luau",
+    "scripts/lib/partner_cash.luau",
+    "scripts/lib/partner_delivery.luau",
+    "scripts/lib/partner_grid.luau",
+    "scripts/lib/partner_guard.luau",
+    "scripts/lib/partner_notices.luau",
+    "scripts/lib/partner_pick.luau",
+    "scripts/lib/partner_return.luau",
+    "scripts/lib/partner_route.luau",
+    "scripts/lib/partner_sale.luau",
+    "scripts/lib/partner_swap.luau",
+    "scripts/lib/partner_talk.luau",
+    "scripts/lib/partner_talk_scenes.luau",
+    "scripts/lib/partner_texts.luau",
+    "scripts/lib/partner_title.luau",
+    "scripts/partner_orders.luau",
+    "scripts/partner_orders_app.png",
+    "scripts/partner_orders_badges.png",
+    "scripts/partner_orders_signs.png"
+  ],
+  "requires_libs": ["menu_bridge", "prompt_helpers", "ui_kit_draw", "ui_kit_font"],
+  "hotkeys": {
+    "Hold D-pad right": "Partner wheel (right stick, or the button shown)",
+    "Aim (LT) at someone, then the button shown": "Your partner takes them out"
+  }
+}
