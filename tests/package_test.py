@@ -239,10 +239,10 @@ class PackageTest(unittest.TestCase):
             package.sync(ROOT, staging)
             for name in ("better_partner.luau", "lib/partner_texts.luau",
                          "lib/partner_notices.luau", "lib/partner_sale.luau",
-                         "lib/partner_title.luau"):
+                         "lib/partner_title.luau", "lib/partner_pick.luau"):
                 text = (staging / "scripts" / name).read_text(encoding="utf-8")
                 for marker in ("french", "French", "Textes en", "LOCALIZATION::", "N.TEXT.fr",
-                               "TEXT.fr", "ANSWERS.fr", "WORDS.fr"):
+                               "TEXT.fr", "ANSWERS.fr", "WORDS.fr", "VALIDER", "SOURIS", "ESPACE"):
                     self.assertNotIn(marker, text, name)
                 for accent in ("é", "è", "à", "ç", "É", "À"):
                     self.assertNotIn(accent, text, name)

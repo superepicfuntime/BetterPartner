@@ -17,6 +17,7 @@ target_compile_definitions(BetterPartner PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX
     BETTER_PARTNER_VERSION="${PROJECT_VERSION}")
 set_target_properties(BetterPartner PROPERTIES PREFIX "" SUFFIX ".asi"
     MSVC_RUNTIME_LIBRARY "MultiThreaded" RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/dist"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/dist"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/dist")
 enable_testing()
 add_executable(better-partner-config-tests tests/adapter_config_test.cpp src/adapter/config.cpp src/adapter/vise_ini.cpp)

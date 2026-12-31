@@ -71,9 +71,7 @@ return function(d: any): any
 		btn_rt = "LMB", btn_r3 = "C",
 		btn_rs = "MOUSE", btn_dpad_right = "E" } :: { [string]: string }
 	local function letters(name: string): string?
-		return if not P.kb then nil elseif name == "btn_rs" and words("pick_ok") == "VALIDER" then "SOURIS" elseif name == "btn_a"
-			and words("pick_ok") == "VALIDER" then "ESPACE"
-			else if P.seated then P.keys[name] else P.foot[name] or P.keys[name]
+		return if not P.kb then nil else if P.seated then P.keys[name] else P.foot[name] or P.keys[name]
 	end
 	-- A PlayStation controller: its own marks, drawn here (the atlas only has the Xbox ones).
 	local INK, SAY = { 28, 28, 33 }, { btn_lb = "L1", btn_rb = "R1", btn_lt = "L2", btn_rt = "R2" } :: { [string]: string }

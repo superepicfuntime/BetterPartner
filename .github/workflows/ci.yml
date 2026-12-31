@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Python tests
+        run: python -m unittest discover -s tests -p "*_test.py"
+      - name: Validate generated files and package
+        run: |
+          python scripts/package.py --check
+          python scripts/strip_comments.py --check
+          python scripts/package.py
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and verify VISE 0.9.7 SDK
+        shell: pwsh
+        env:
+          VISE_SDK_SHA256: 0b66165f6d517ac8bee5e1d4698fdea93305a9274b37e904b705f2dcdef069e2
+        run: |
+          $ErrorActionPreference = "Stop"
+          $archive = Join-Path $env:RUNNER_TEMP "vise-sdk.zip"
+          $destination = Join-Path $env:RUNNER_TEMP "vise-sdk"
+          $url = "https://github.com/letilav0/VISE/releases/download/v0.9.7/VISE-Developer-SDK-0.9.7-windows-x64.zip"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $env:VISE_SDK_SHA256) {
+            throw "VISE SDK checksum mismatch"
+          }
+          Expand-Archive -Path $archive -DestinationPath $destination -Force
+          $sdk = Join-Path $destination "VISE-Offline-Luau-0.1.0-windows-x64"
+          if (!(Test-Path "$sdk/include/vise.h") -or !(Test-Path "$sdk/bin/vise-mod-test.exe")) {
+            throw "VISE SDK headers or offline test runner are missing"
+          }
+          "VISE_SDK=$sdk" >> $env:GITHUB_ENV
+      - name: Build and test the native adapter
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 "-DVISE_SDK_INCLUDE_DIR=$env:VISE_SDK/include"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate and package the adapter
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m unittest discover -s tests -p package_test.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/package.py --stage --require-adapter
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/package.py --require-adapter
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run focused VISE Luau tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Copy-Item src/lib/*.luau "$env:VISE_SDK/scripts/lib" -Force
+          & "$env:VISE_SDK/bin/vise-mod-test.exe" release/scripts --tests tests --lib "$env:VISE_SDK/scripts/lib" --natives "$env:VISE_SDK/profiles/natives.1.0.2.1.json" --seconds 300
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

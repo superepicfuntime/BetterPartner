@@ -133,6 +133,14 @@ still works without it using the generated defaults and menu overrides.
 
 ## Validation
 
+GitHub [CI](.github/workflows/ci.yml) runs on pushes and pull requests. It runs
+the Python tests and package checks on Ubuntu, then builds and tests the native
+adapter on Windows and runs the focused Luau suite with the official VISE
+0.9.7 SDK. The SDK ZIP is pinned by SHA-256; its offline runner, libraries and
+native profile are supplied by VISE, not bundled in this repository. The
+workflow also builds a ZIP containing the adapter; it does not publish a
+release. Run it manually from **Actions > CI > Run workflow** if needed.
+
 Use Python 3 for a quick manifest and runtime check from the repository root:
 
 ```powershell

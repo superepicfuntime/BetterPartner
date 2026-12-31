@@ -12,7 +12,8 @@
 - Publishable builds now use a `.zip` archive of `release/`; the archive has
   `vmod.json` and `scripts/` at its root.
 - Remove French support, including the language toggle and French game-choice
-  recognition. The mod now uses English text and requires the game in English.
+  recognition and leftover French controller labels. The mod now uses English
+  text and requires the game in English.
 - Skip unavailable optional VISE loot and story-thread natives without calling
   them; stock cleanup and sale notifications remain in place.
 - Show the known buyer in the partner's sale notification on stock VISE, where
@@ -34,6 +35,8 @@
   opt-out, backup and documented first-launch/restart behavior.
 - Add a weekly GitHub check for GitLab upstream changes, with a single issue
   reminder and no automatic merges.
+- Add GitHub CI for Python packaging checks, the Windows adapter, and the
+  focused Luau suite against the official VISE 0.9.7 SDK.
 
 ## 0.1.0-alpha.1
 
