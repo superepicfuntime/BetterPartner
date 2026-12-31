@@ -145,9 +145,14 @@ local failed: { [string]: any } = {}
 local function log(text: string)
 	vise.log("better partner: " .. text)
 end
+local Debug = require("partner_debug").new(Settings.level, log, function() return vise.time.clock() end)
+local Popup = require("partner_popup")
+local RestartNotice = Popup.new(vise.storage, function()
+	return Settings.get("prompts") == true and Settings.get("vise_ini_notice") == true
+end, function()
+	return Popup.show((vise :: any).gameui, vise.native.call, (vise :: any).subtitle)
+end, log)
 
--- One native call. One that raises answers nil, is logged once, and rests before it is tried again: 2 s, then twice as long
--- each time, a minute at most. Each way of calling it (its signature) counts for itself.
 local function call(name: string, sig: string, ...: any): (any, any, any)
 	local f = failed[name]
 	if f ~= nil and f[sig] ~= nil and vise.time.clock() < f[sig].till then
@@ -158,7 +163,9 @@ local function call(name: string, sig: string, ...: any): (any, any, any)
 		f = f or {}
 		failed[name], f[sig] = f, f[sig] or { rest = 1 }
 		if f[sig].rest == 1 then
-			log(name .. " failed: " .. tostring(a))
+			if not Debug.native(name, sig, a) then
+				log(name .. " failed: " .. tostring(a))
+			end
 		end
 		f[sig].rest = math.min(f[sig].rest * 2, 60)
 		f[sig].till = vise.time.clock() + f[sig].rest
@@ -169,10 +176,14 @@ end
 
 local function say(key: string, order: string?)
 	log("unsaid: " .. key)
+	Debug.failure(order, key)
 	Talk.notes.why(key, order)
 end
 
-local function tell(order: string, key: string?, good: boolean?, refused: boolean?)
+local function tell(order: string, key: string?, good: boolean?, refused: boolean?, detail: any?)
+	if good ~= true then
+		Debug.failure(order, key, detail or if refused then { refused = true } else nil)
+	end
 	if not Talk.over(order, key, good, refused) and key ~= nil then
 		log("unsaid: " .. key)
 	end
@@ -2739,13 +2750,15 @@ local function finish(message: string?, clear: boolean)
 			j.pieces, j.took, if j.scan ~= nil and j.scan.swept then "looked over" else "not yet looked over"))
 	end
 	log(string.format("%s ended after %.0f s (%s)", j.order, j.age, message or "replaced"))
+	Debug.trace(j.order, j.stage, "ended", { reason = message, age = math.floor(j.age) })
 	if message ~= nil then
-		tell(j.order, message)
+		tell(j.order, message, nil, nil, { stage = j.stage, age = math.floor(j.age) })
 	end
 end
 
 local function give(j: Job, me: string)
 	j.since = 0.0
+	Debug.trace(j.order, j.stage, "task issued")
 	if j.stage == "enter" then
 		call("TASK::TASK_ENTER_VEHICLE", "h,h,i32,i32,f32,i32->", j.partner, j.car, -1, -1, 2.0, 0)
 	elseif j.stage == "convoy" then
@@ -3554,17 +3567,20 @@ local function start(order: string, target: string?)
 	local ring = order == "callcar"
 	order = if ring then "mycar" else order
 	order, target = Talk.home.stow(order, target, player(), partner_ped(), Boot)
+	if type(order) == "string" then
+		Debug.reset(order)
+	end
 	if Give.run ~= nil then
-		say("hand_busy")
+		say("hand_busy", order)
 		return
 	end
 	if in_story() then
-		say("busy")
+		say("busy", order)
 		return
 	end
 	local me, partner = player(), partner_ped()
 	if me == nil or partner == nil then
-		say("no_partner")
+		say("no_partner", order)
 		return
 	end
 	local j: Job = { order = order, partner = partner, age = 0.0, since = 0.0, stage = "", took = 0, cash_before = 0, pieces = 0,
@@ -3619,7 +3635,7 @@ local function start(order: string, target: string?)
 		j.scan = new_scan(me)
 		if j.scan == nil then
 			log("the object list could not be read")
-			tell(order, "failed", false, true)
+			tell(order, "failed", false, true, { stage = "scan", reason = "object list unavailable" })
 			return
 		end
 		for key in Walk.missed do
@@ -3645,6 +3661,7 @@ local function start(order: string, target: string?)
 	finish(nil, false)
 	job = j
 	log("order: " .. order)
+	Debug.trace(order, j.stage, "started")
 	if Walk.unpost(partner) then
 		call("TASK::CLEAR_PED_TASKS", "h,b,b->", partner, false, false)
 		log("their post is lifted")
@@ -5668,6 +5685,7 @@ local SETTING_OPTIONS = {
 	{ "wheel_hint", "Wheel reply hint", "Mention Meet up on the wheel when chat replies are unavailable." },
 	{ "sale_contact", "Better Partner SMS contact", "Opt in to a separate sale-reply contact on stock VISE." },
 	{ "picker_prompts", "Car picker prompts", "Hide car picker instructions without disabling selection or highlighting." },
+	{ "vise_ini_notice", "VISE restart notice", "Show a VISE popup when the adapter changes vise.ini." },
 }
 for _, option in SETTING_OPTIONS do
 	page:add_toggle(option[1], option[2], option[3], Settings.get(option[1]), function(on: boolean)
@@ -5679,6 +5697,23 @@ for _, option in SETTING_OPTIONS do
 		end
 	end)
 end
+page:add_action("preview_vise_notice", "Preview restart notice",
+	"Show the VISE restart notice without changing vise.ini. Requires All mod prompts and VISE restart notice.", function()
+	RestartNotice.preview()
+end)
+local DEBUG_LABELS = { off = "Off", errors = "Errors", verbose = "Verbose" }
+local function debug_label(): string
+	return "Debug: " .. (DEBUG_LABELS[Settings.get("debug_level")] or "Off")
+end
+page:add_action("debug_level", debug_label(), "Cycle debugging in vise.log: Off, Errors, Verbose.", function()
+	local current = Settings.get("debug_level")
+	local next_level = if current == "off" then "errors" elseif current == "errors" then "verbose" else "off"
+	if not Settings.set("debug_level", next_level) then
+		log("setting could not be saved: debug_level")
+	else
+		page:set_label("debug_level", debug_label())
+	end
+end)
 page:add_action("reset_settings", "Reset Better Partner settings", "Restore the defaults in partner_config.luau.", function()
 	if not Settings.reset() then
 		log("settings could not be reset")
@@ -5686,6 +5721,7 @@ page:add_action("reset_settings", "Reset Better Partner settings", "Restore the 
 		for _, option in SETTING_OPTIONS do
 			page:set_toggle(option[1], Settings.get(option[1]))
 		end
+		page:set_label("debug_level", debug_label())
 		if not (Settings.get("sale_contact") and Settings.get("prompts")) and Steal.sale ~= nil then
 			Steal.sale.close()
 		end
@@ -6976,7 +7012,10 @@ function Switch.tick(dt: number)
 	end
 end
 
-Talk.notes.setup({ call = call, log = log, story = in_story, voices = Talk, enabled = function() return Settings.get("prompts") end })
+Talk.notes.setup({ call = call, log = log, story = in_story, voices = Talk, enabled = function() return Settings.get("prompts") end,
+	diagnostic = function(key: string?, order: string?)
+		Debug.failure(order, key)
+	end })
 Talk.door.setup({ call = call, log = log })
 Talk.setup({ call = call, log = log, show = log, story = in_story, enemies = Walk.enemies, holds = Boot.holds,
 	cash = function(): boolean
@@ -6999,10 +7038,12 @@ end)
 
 vise.on_tick(function(dt: number)
 	Settings.poll(dt)
+	RestartNotice.changed(Settings.vise_ini_change())
 	Now.since_sync += dt
 	if Now.since_sync >= 0.25 then
 		Now.since_sync = 0.0
 		bridge:poll()
+		page:set_label("debug_level", debug_label())
 		if bridge:is_dirty() then
 			bridge:sync(false)
 		end
@@ -7010,6 +7051,7 @@ vise.on_tick(function(dt: number)
 	if not vise.native.available() then
 		return
 	end
+	RestartNotice.tick(dt)
 
 	if not Now.warm then
 		Now.warm = true -- loads the wheel's pictures now, not when it first opens

@@ -37,6 +37,11 @@
   reminder and no automatic merges.
 - Add GitHub CI for Python packaging checks, the Windows adapter, and the
   focused Luau suite against the official VISE 0.9.7 SDK.
+- Add opt-in `debug_level` logging for order failures and native errors, plus
+  verbose order stages and retries; it is configurable live and in the VISE menu.
+- Show a configurable VISE in-game restart notice when the adapter changes
+  `vise.ini`, using VISE's existing popup, hint, or subtitle UI; add a menu
+  preview that does not change the file or acknowledge a real change.
 
 ## 0.1.0-alpha.1
 

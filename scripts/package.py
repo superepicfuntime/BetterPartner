@@ -27,6 +27,7 @@ LEGACY_RELEASE_CONFIG = "scripts/better_partner.ini"
 LEGACY_PLUGIN_CONFIG = "plugins/better_partner.ini"
 CONFIG_MODULE = "src/lib/partner_config.luau"
 RELEASE_CONFIG_MODULE = "scripts/lib/partner_config.luau"
+DEBUG_LEVELS = {"off": "off", "errors": "errors", "verbose": "verbose", "0": "off", "1": "errors", "2": "verbose"}
 ADAPTER = "plugins/BetterPartner.asi"
 LEGACY_ADAPTER = "plugins/BetterPartnerConfig.asi"
 ADAPTER_BUILD = "build/dist/BetterPartner.asi"
@@ -39,11 +40,13 @@ MODULES = (
     "partner_cars.luau",
     "partner_cash.luau",
     "partner_config.luau",
+    "partner_debug.luau",
     "partner_delivery.luau",
     "partner_grid.luau",
     "partner_guard.luau",
     "partner_notices.luau",
     "partner_pick.luau",
+    "partner_popup.luau",
     "partner_return.luau",
     "partner_route.luau",
     "partner_sale.luau",
@@ -128,6 +131,11 @@ def read_ini(text):
     for name, value in parser["better_partner"].items():
         if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
             raise ValueError(f"invalid config setting: {name}")
+        if name == "debug_level":
+            if value.lower() not in DEBUG_LEVELS:
+                raise ValueError("config setting debug_level must be off, errors or verbose (or 0, 1, 2)")
+            values[name] = DEBUG_LEVELS[value.lower()]
+            continue
         if value.lower() not in ("true", "false", "yes", "no", "1", "0", "on", "off"):
             raise ValueError(f"config setting {name} must be true or false")
         values[name] = value.lower() in ("true", "yes", "1", "on")
@@ -161,7 +169,8 @@ def upgrade_ini(root, path):
         data += newline
     for name in missing:
         data += newline + b"; " + defaults[name]["description"].encode("utf-8") + newline
-        data += name.encode("utf-8") + b" = " + str(defaults[name]["default"]).lower().encode("utf-8") + newline
+        value = defaults[name]["default"]
+        data += name.encode("utf-8") + b" = " + str(value).lower().encode("utf-8") + newline
     write_file(path, data)
 
 
@@ -175,7 +184,7 @@ def generated_config(root, overrides=None):
     for name, entry in config_source(root).items():
         lines.append(f"\t-- {entry['description']}")
         value = (overrides or {}).get(name, entry["default"])
-        lines.append(f"\t{name} = {str(value).lower()},")
+        lines.append(f"\t{name} = {json.dumps(value, ensure_ascii=False)},")
     lines.append("}")
     return ("\n".join(lines) + "\n").encode("utf-8")
 
@@ -191,8 +200,9 @@ def module_values(path):
     if block:
         text = block.group(1)
     overrides = {}
-    for match in re.finditer(r"(?m)^[ \t]*([a-z][a-z0-9_]*)[ \t]*=[ \t]*(true|false)[ \t]*,?", text):
-        overrides[match.group(1)] = match.group(2) == "true"
+    for match in re.finditer(r'(?m)^[ \t]*([a-z][a-z0-9_]*)[ \t]*=[ \t]*(true|false|"(?:off|errors|verbose)")[ \t]*,?', text):
+        value = match.group(2)
+        overrides[match.group(1)] = value.strip('"') if value.startswith('"') else value == "true"
     return overrides
 
 
@@ -201,7 +211,7 @@ def render_ini(root, overrides=None):
     for name, value in (overrides or {}).items():
         if name not in config_source(root):
             continue
-        text = re.sub(rf"(?m)^({re.escape(name)}[ \t]*=[ \t]*)(?:true|false|yes|no|1|0|on|off)",
+        text = re.sub(rf"(?m)^({re.escape(name)}[ \t]*=[ \t]*)(?:true|false|yes|no|1|0|2|on|off|errors|verbose)",
                       lambda match: match.group(1) + str(value).lower(), text, flags=re.I)
     return text.encode("utf-8")
 

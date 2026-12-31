@@ -82,6 +82,11 @@ and uses an atomic replacement. VISE reads the limit when the Luau plugin
 starts, so the first launch can still use the old limit. Pre-set the value
 manually to avoid that, or set `raise_vise_source_limit = false` to opt out.
 The ASI logs failures and leaves locked/read-only files unchanged.
+When it changes the file, it emits a change ID with the config event. The
+Luau mod shows a VISE toast, stock hint, or subtitle once, and stores that ID
+to avoid repeats on mod reload. `vise_ini_notice` and the master `prompts`
+setting can suppress it. **Preview restart notice** in the VISE menu uses the
+same UI path without changing `vise.ini` or acknowledging a real change.
 
 To keep comments in the runtime for local debugging, explicitly opt in:
 
@@ -117,6 +122,12 @@ INI to regenerate the source module. `--check` verifies it is current.
 into `release/scripts/lib/partner_config.luau`; `--stage --reset-config`
 restores the shipped defaults. Older live Luau configs are migrated to INI
 while preserving their boolean edits.
+
+`debug_level` is the only non-boolean setting: `off` (default), `errors`, or
+`verbose`; `0`, `1`, and `2` are aliases. It is parsed by both the packager
+and native adapter and can be changed live or cycled in the VISE menu. The
+diagnostics are log-only and independent of `prompts`; preserve that behavior
+when adding new failure paths.
 
 Build the adapter with Windows, CMake 3.24+, Ninja, MSVC and the VISE SDK:
 

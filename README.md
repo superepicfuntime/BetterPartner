@@ -43,7 +43,8 @@ The included `plugins/BetterPartner.asi` automatically raises VISE's global
 It preserves existing values at or above that limit, backs up `vise.ini` once
 as `vise.ini.betterpartner.bak`, and does not lower a higher value. This
 affects all Luau scripts in that runner. Disabling the setting later does not
-undo a prior change.
+undo a prior change. When it changes the file, it also requests a VISE in-game
+restart notice; the notice is shown once and can be disabled separately.
 
 **First-launch warning:** VISE may already have read its old source limit
 before the ASI runs. A large script can fail to load on the first launch;
@@ -115,15 +116,35 @@ restore the shipped defaults before publishing.
 | `prompts` | `true` | Master switch for mod notices, sale notifications, status titles and picker instructions; does not hide essential wheel controls. |
 | `loot_notice` | `true` | Shows **Display emptied** when a jewelry stand is emptied; does not clear the game's scan light. |
 | `loot_diagnostic` | `false` | Logs stock cleanup and optional native availability in `vise.log`. |
+| `debug_level` | `off` | `off` adds no diagnostics; `errors` logs order failures and native errors; `verbose` also logs order stages and task retries. Also accepts `0`, `1`, `2`. |
 | `sale_notice` | `true` | Shows the partner's sale notification, including the known buyer. |
 | `wheel_hint` | `true` | Adds **Use Meet up on the wheel** when the original conversation cannot take a reply, including when the separate contact is enabled as a fallback. |
 | `sale_contact` | `false` | Opts in to a separate **Better Partner** SMS contact when the existing partner conversation is unavailable. It is not Jason's or Lucia's original chat. |
 | `picker_prompts` | `true` | Shows car-picker instructions; hiding them does not disable selection or highlighting. |
 | `raise_vise_source_limit` | `true` | Lets the ASI raise the runner's global `max_source_bytes` to 1 MiB; restart VISE for it to take effect. Set false to opt out. |
+| `vise_ini_notice` | `true` | Shows a VISE in-game restart notice when the adapter changes `vise.ini`. Also respects the master `prompts` setting. |
 
 The separate contact is transient and is removed when disabled or when the mod
 is reloaded; it does not modify story conversations or saves. The existing
 wheel's **Meet up** remains available.
+
+Use **Preview restart notice** in the VISE **Better Partner** menu to test the
+notice without changing `vise.ini`. It respects **All mod prompts** and
+**VISE restart notice**, and does not mark a real change as acknowledged.
+
+## Debugging
+
+Set `debug_level = errors` or `debug_level = verbose` in
+`plugins/BetterPartner.ini`, or cycle **Debug: Off / Errors / Verbose** in the
+VISE **Better Partner** menu. The menu override takes precedence until reset.
+The adapter applies INI edits live; without it, stage and reload the mod.
+
+Diagnostics go to `vise.log` as `better partner: debug:`. They are independent
+of `prompts`: disabling on-screen prompts does not hide diagnostics. `errors`
+records refused/failed orders, known failure reasons, and native errors with
+their signatures; `verbose` also records order starts, stages, task retries and
+endings. Repeated identical messages are throttled. `off` is the default and
+adds no diagnostic lines; existing baseline logs remain unchanged.
 
 ## Known limits
 

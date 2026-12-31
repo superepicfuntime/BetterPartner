@@ -17,11 +17,18 @@ std::string lower(std::string value) {
     std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return value;
 }
+std::string debug_level(std::string_view value) {
+    if (value == "0" || value == "off") return "off";
+    if (value == "1" || value == "errors") return "errors";
+    if (value == "2" || value == "verbose") return "verbose";
+    return {};
+}
 }
 
 Config parse(std::string_view text) {
     Config result;
     result.values[raise_vise_source_limit] = true;
+    result.values[vise_ini_notice] = true;
     std::set<std::string> seen;
     bool section = false;
     std::size_t pos = text.starts_with("\xEF\xBB\xBF") ? 3u : 0u;
@@ -45,6 +52,12 @@ Config parse(std::string_view text) {
         if (comment != std::string_view::npos) value = value.substr(0, comment);
         value = std::string_view(value);
         const auto parsed = lower(trim(value));
+        if (name == debug_setting) {
+            if (!seen.insert(name).second) { result.error = "duplicate setting: " + name; return result; }
+            result.debug_level = debug_level(parsed);
+            if (result.debug_level.empty()) { result.error = "invalid debug level: " + name; return result; }
+            continue;
+        }
         auto key = std::find(names.begin(), names.end(), name);
         if (key == names.end()) { result.error = "unknown setting: " + name; return result; }
         if (!seen.insert(name).second) { result.error = "duplicate setting: " + name; return result; }
@@ -57,7 +70,7 @@ Config parse(std::string_view text) {
     }
     if (!section) { result.error = "missing [better_partner] section"; return result; }
     for (std::size_t i = 0; i < names.size(); ++i)
-        if (i != raise_vise_source_limit && !seen.contains(std::string(names[i]))) {
+        if (i != raise_vise_source_limit && i != vise_ini_notice && !seen.contains(std::string(names[i]))) {
             result.error = "missing required settings"; return result;
         }
     result.ok = true;
@@ -70,10 +83,23 @@ std::string settings_json(const Config& config) {
         if (i) out += ',';
         out += '"'; out += names[i]; out += "\":"; out += config.values[i] ? "true" : "false";
     }
+    out += ",\"debug_level\":\""; out += config.debug_level; out += '"';
     out += "}";
     return out;
 }
-std::string json(const Config& config) { return "{\"settings\":" + settings_json(config) + "}"; }
+std::string change_json(std::string_view id) {
+    if (id.empty()) return {};
+    std::string out = ",\"vise_ini_changed\":\"";
+    for (char c : id) {
+        if (c == '"' || c == '\\') out += '\\';
+        if (static_cast<unsigned char>(c) < 32) continue;
+        out += c;
+    }
+    return out + '"';
+}
+std::string json(const Config& config, std::string_view change_id) {
+    return "{\"settings\":" + settings_json(config) + change_json(change_id) + "}";
+}
 std::filesystem::path config_path(const std::filesystem::path& plugin) {
     return plugin.parent_path() / "BetterPartner.ini";
 }

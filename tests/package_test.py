@@ -43,7 +43,7 @@ class PackageTest(unittest.TestCase):
             self.assertEqual(output.read_bytes(), second.read_bytes())
 
     def test_source_copies_and_assets_are_explicit(self):
-        self.assertEqual(package.check(ROOT, package.read_manifest(ROOT)), 22)
+        self.assertEqual(package.check(ROOT, package.read_manifest(ROOT)), 24)
         self.assertEqual(set(package.PAYLOAD), {
             "scripts/better_partner.luau",
             "plugins/BetterPartner.ini",
@@ -90,6 +90,8 @@ class PackageTest(unittest.TestCase):
         self.assertEqual(package.config_source(ROOT)["sale_contact"]["default"], False)
         self.assertEqual(package.config_source(ROOT)["prompts"]["default"], True)
         self.assertEqual(package.config_source(ROOT)["raise_vise_source_limit"]["default"], True)
+        self.assertEqual(package.config_source(ROOT)["debug_level"]["default"], "off")
+        self.assertEqual(package.config_source(ROOT)["vise_ini_notice"]["default"], True)
         self.assertIn(b"return {", package.generated_config(ROOT))
         self.assertIn(b"sale_contact = false", package.generated_config(ROOT))
         with tempfile.TemporaryDirectory() as directory:
@@ -100,6 +102,29 @@ class PackageTest(unittest.TestCase):
             self.assertEqual(package.read_release_ini(ROOT, ini), {
                 name: entry["default"] for name, entry in package.config_source(ROOT).items()
             })
+
+    def test_debug_levels_are_validated_generated_and_migrated(self):
+        self.assertEqual(package.read_ini("[better_partner]\ndebug_level = 2"), {"debug_level": "verbose"})
+        self.assertIn(b'debug_level = "off"', package.generated_config(ROOT))
+        self.assertIn(b'debug_level = "verbose"', package.generated_config(ROOT, {"debug_level": "verbose"}))
+        with self.assertRaisesRegex(ValueError, "debug_level must be"):
+            package.read_ini("[better_partner]\ndebug_level = chatty")
+        with tempfile.TemporaryDirectory() as directory:
+            staging = Path(directory) / "release"
+            module = staging / "scripts/lib/partner_config.luau"
+            module.parent.mkdir(parents=True)
+            module.write_text('return {\n debug_level = "verbose",\n}\n', encoding="utf-8")
+            self.assertEqual(package.module_values(module)["debug_level"], "verbose")
+            ini = staging / "plugins/BetterPartner.ini"
+            ini.parent.mkdir(parents=True)
+            text = (ROOT / "config/BetterPartner.ini").read_text(encoding="utf-8")
+            ini.write_text(text.replace("debug_level = off\n", ""), encoding="utf-8")
+            package.sync(ROOT, staging)
+            self.assertIn(b"debug_level = off", ini.read_bytes())
+            ini.write_bytes(ini.read_bytes().replace(b"debug_level = off", b"debug_level = errors"))
+            package.sync(ROOT, staging)
+            self.assertIn(b'debug_level = "errors"', (staging / "scripts/lib/partner_config.luau").read_bytes())
+            self.assertIn(b"debug_level = errors", ini.read_bytes())
 
     def test_live_ini_adds_new_global_limit_setting_without_losing_edits(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -113,6 +138,7 @@ class PackageTest(unittest.TestCase):
             package.sync(ROOT, staging)
             self.assertIn(b"prompts = false", ini.read_bytes())
             self.assertIn(b"raise_vise_source_limit = true", ini.read_bytes())
+            self.assertIn(b"vise_ini_notice = true", ini.read_bytes())
 
     def test_runtime_entrypoint_is_generated_from_commented_source(self):
         source = (ROOT / "src/better_partner.luau").read_text(encoding="utf-8")

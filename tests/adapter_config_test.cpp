@@ -16,9 +16,20 @@ int main() {
     check(parsed.ok && parsed.values[0] && !parsed.values[1] && parsed.values[2] && parsed.values[3] &&
           !parsed.values[4] && parsed.values[5] && !parsed.values[6]);
     check(parsed.values[7]);
+    check(parsed.values[8]);
+    check(parsed.debug_level == "off");
     check(!better_partner::parse(std::string(text) + "raise_vise_source_limit=false\n").values[7]);
     check(better_partner::parse(std::string("\xEF\xBB\xBF") + text).ok);
     check(better_partner::json(parsed).find("\"sale_contact\":true") != std::string::npos);
+    check(better_partner::json(parsed).find("\"debug_level\":\"off\"") != std::string::npos);
+    check(better_partner::json(parsed).find("\"vise_ini_notice\":true") != std::string::npos);
+    check(better_partner::json(parsed, "123:456").find("\"vise_ini_changed\":\"123:456\"") != std::string::npos);
+    check(better_partner::change_json("").empty());
+    check(!better_partner::parse(std::string(text) + "vise_ini_notice=false\n").values[8]);
+    check(better_partner::parse(std::string(text) + "debug_level=errors\n").debug_level == "errors");
+    check(better_partner::parse(std::string(text) + "debug_level=2\n").debug_level == "verbose");
+    check(!better_partner::parse(std::string(text) + "debug_level=chatty\n").ok);
+    check(!better_partner::parse(std::string(text) + "debug_level=off\ndebug_level=errors\n").ok);
     check(!better_partner::parse("[other]\nprompts=true").ok);
     check(!better_partner::parse("[better_partner]\nprompts=true\nprompts=false").ok);
     check(!better_partner::parse("[better_partner]\nprompts=maybe").ok);

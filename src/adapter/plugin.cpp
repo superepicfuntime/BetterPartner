@@ -16,7 +16,7 @@ std::string last_text, last_error;
 bool has_text = false, has_error = false;
 double elapsed = 0;
 bool limit_applied = false;
-std::string limit_error;
+std::string limit_error, limit_change_id;
 
 vise_str_view_t view(std::string_view text) { return {text.data(), text.size()}; }
 void log(const std::string& text) {
@@ -50,7 +50,10 @@ void ensure_limit() {
     }
     limit_applied = true;
     limit_error.clear();
-    if (result.changed) log("BetterPartner: raised VISE max_source_bytes to 1048576; restart VISE for it to take effect");
+    if (result.changed) {
+        limit_change_id = std::to_string(GetCurrentProcessId()) + ":" + std::to_string(GetTickCount64());
+        log("BetterPartner: raised VISE max_source_bytes to 1048576; restart VISE for it to take effect");
+    }
 }
 void read(bool force) {
     if (ini.empty()) return;
@@ -85,6 +88,7 @@ void read(bool force) {
             for (char c : error) if (c != '"' && c != '\\') payload += c;
             payload += "\"";
             if (current.ok) payload += ",\"settings\":" + better_partner::settings_json(current);
+            payload += better_partner::change_json(limit_change_id);
             payload += "}";
             emit(payload);
         }
@@ -93,7 +97,7 @@ void read(bool force) {
     has_error = false;
     last_error.clear();
     ensure_limit();
-    emit(better_partner::json(current));
+    emit(better_partner::json(current, limit_change_id));
 }
 void VISE_CALL tick(void*, double dt) {
     elapsed += dt;

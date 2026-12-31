@@ -1,9 +1,9 @@
 local T = require("vise_test")
 local Config = require("partner_settings")
-local saved: { [string]: boolean } = {}
+local saved: { [string]: any } = {}
 local storage = {
 	get = function(key: string) return saved[key] end,
-	set = function(key: string, value: boolean) saved[key] = value; return true end,
+	set = function(key: string, value: any) saved[key] = value; return true end,
 	remove = function(key: string) saved[key] = nil; return true end,
 }
 
@@ -14,10 +14,34 @@ T.test("config: file defaults and stored overrides are distinct", function()
 	T.equal(s.get("loot_diagnostic"), false)
 	T.equal(s.get("sale_contact"), false)
 	T.equal(s.get("raise_vise_source_limit"), true)
+	T.equal(s.get("vise_ini_notice"), true)
+	T.equal(s.get("debug_level"), "off")
+	T.equal(s.level(), 0)
 	T.equal(s.set("prompts", false), true)
 	T.equal(s.get("prompts"), false)
 	T.equal(s.reset(), true)
 	T.equal(s.get("prompts"), true)
+end)
+
+T.test("config: debug levels accept live strings and persisted overrides", function()
+	local callback: any
+	local errors = {}
+	local s = Config.new(storage, { on = function(_, fn: any) callback = fn end, emit = function() end },
+		function(message: string) table.insert(errors, message) end)
+	callback({ settings = { debug_level = "verbose" } })
+	T.equal(s.get("debug_level"), "verbose")
+	T.equal(s.level(), 2)
+	T.equal(s.set("debug_level", "errors"), true)
+	T.equal(s.level(), 1)
+	callback({ settings = { debug_level = "off" } })
+	T.equal(s.level(), 1)
+	T.equal(s.reset(), true)
+	T.equal(s.get("debug_level"), "off")
+	callback({ settings = { debug_level = "invalid" } })
+	T.equal(errors[1], "config adapter: invalid debug level")
+	T.equal(s.get("debug_level"), "off")
+	T.equal(Config.level(2), "verbose")
+	T.equal(Config.level("1"), "errors")
 end)
 
 T.test("config: failed persistence is reported and unknown keys are rejected", function()
@@ -56,4 +80,14 @@ T.test("config adapter: live event values override defaults, not stored menu val
 	T.equal(s.reset(), true)
 	T.equal(s.get("prompts"), false)
 	s.poll(0.1); T.equal(requests, 2)
+end)
+
+T.test("config adapter: a VISE INI change is delivered once to the popup", function()
+	local callback: any
+	local s = Config.new(storage, { on = function(_, fn: any) callback = fn end, emit = function() end })
+	callback({ settings = {}, vise_ini_changed = "123:456" })
+	T.equal(s.vise_ini_change(), "123:456")
+	T.equal(s.vise_ini_change(), nil)
+	callback({ settings = {} })
+	T.equal(s.vise_ini_change(), nil)
 end)

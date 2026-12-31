@@ -119,12 +119,12 @@ local QUIET_END = { busy = true, steal_yours = true }
 local NAMES = { [0x072B3FF4] = "Jason", [0xD058819F] = "Lucia" }
 N.SAME, N.ORDER, N.QUIET = SAME, ORDER, QUIET
 
-local call: any, log: any, story: any, voices: any, enabled: any = nil, nil, nil, nil, nil
+local call: any, log: any, story: any, voices: any, enabled: any, diagnostic: any = nil, nil, nil, nil, nil, nil
 local S: any = nil
 
 function N.setup(o: any)
 	call, log, story, voices = o.call, o.log, o.story, o.voices
-	enabled = o.enabled
+	enabled, diagnostic = o.enabled, o.diagnostic
 	S = { t = 0.0, poll = 1.0, quiet = 1.0, shown = {}, job = nil, next = nil, me = nil, switched = -10.0 }
 end
 
@@ -145,8 +145,19 @@ function N.words(key: string): string?
 	return (string.gsub(text, "%%s", name))
 end
 
+local function reason(key: string, order: string?): string
+	local k = SAME[(order or "") .. ":" .. key] or SAME[key] or key
+	if N.TEXT.en[k] == nil and string.sub(k, 1, 7) == "w_boot_" then
+		k = string.sub(k, 3)
+	end
+	return k
+end
+
 -- A reason. `order`: whose, where the same key means different things. `ended`: the order had begun; else it was refused.
 function N.why(key: string?, order: string?, ended: boolean?)
+	if diagnostic ~= nil and key ~= nil then
+		diagnostic(reason(key, order), order)
+	end
 	if S == nil or enabled ~= nil and enabled() ~= true then
 		return
 	end
@@ -168,10 +179,7 @@ function N.why(key: string?, order: string?, ended: boolean?)
 	if key == nil or QUIET[key] or ended and QUIET_END[key] then
 		return
 	end
-	local k = SAME[(order or "") .. ":" .. key] or SAME[key] or key
-	if N.TEXT.en[k] == nil and string.sub(k, 1, 7) == "w_boot_" then
-		k = string.sub(k, 3)
-	end
+	local k = reason(key, order)
 	if k == "partner" or N.TEXT.en[k] == nil then
 		log("notice: no text for " .. key .. (if order ~= nil then " (" .. order .. ")" else ""))
 		return
