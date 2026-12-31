@@ -5,6 +5,10 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 return function(d: any): any
 	local call, log, Steal = d.call, d.log, d.steal
+	local function option(name: string, fallback: boolean): boolean
+		local value = if d.settings ~= nil then d.settings(name) else nil
+		return if type(value) == "boolean" then value else fallback
+	end
 	local Sale: any = {
 		speed = 24.0, slow = 9.0,           -- m/s; the last stretch
 		-- by the roads, round what stands there, no red lights; 0x4000 would hold them at the street's speed limit (20 km/h seen)
@@ -32,6 +36,13 @@ return function(d: any): any
 	local PLAIN = { [0] = true, [0xFFFFFFFF] = true, [0x8BC8BE8D] = true, [0x2147F71C] = true }
 
 	local BARRED = { [0xFBC312FD] = true, [0xFDC63D86] = true, [0x58AA0CBE] = true }
+
+	function Sale.buyer_label(buyer: any): string?
+		if type(buyer) == "table" and type(buyer[4]) == "string" then
+			return if buyer[4] == "Moses" then "Moses" else "Pay 'n' Spray (" .. buyer[4] .. ")"
+		end
+		return nil
+	end
 
 	local function open(id: number): boolean
 		return call("UNLOCK::UNLOCK_IS_VISIBLE", "u32,i32->b", id, 0) == true
@@ -304,7 +315,7 @@ return function(d: any): any
 		log(string.format("sale: to %s, %.0f m, worth $%s, stolen %s", s.sale[4], flat(s.car, s.sale), tostring(s.price),
 			tostring(call("VEHICLE::IS_VEHICLE_STOLEN", "h->b", s.car))))
 		s.retries, s.told, s.you, s.left = 0, 0.0, 0.0, flat(s.car, s.sale)
-		Sale.fenced = nil
+		Sale.fenced, Sale.buyer_name = nil, nil
 		drive(j)
 	end
 
@@ -454,11 +465,7 @@ return function(d: any): any
 	end
 
 	-- The text goes in your partner's own conversation too, with two answers, as after the fence. It lives in memory: nothing goes in the save.
-	local ANSWERS = {
-		fr = { "On se rejoint !", "Super ! Je te retrouve plus tard.", { "Ouais jrv", "J'arrive" },
-			"On se voit tout \u{E0} l'heure." },
-		en = { "Let's meet up!", "Great! I'll see you later.", { "Yeah omw", "On my way" }, "See you in a bit." },
-	}
+	local ANSWERS = { "Let's meet up!", "Great! I'll see you later.", { "Yeah omw", "On my way" }, "See you in a bit." }
 	local function text(s: string): buffer
 		local b = buffer.create(#s + 1)
 		buffer.writestring(b, 0, s)
@@ -471,14 +478,54 @@ return function(d: any): any
 	local function choices(who: number, said: string)
 		call("VISE::_SMS_SET_REPLIES", "u32,buf->i32", who, text(said))
 	end
-	function Sale.ask(who: number, said: string, french: boolean)
+	local function story(who: number): boolean
+		if d.resolve ~= nil and d.resolve("VISE::_SMS_STORY_THREAD") == nil then
+			return false
+		end
 		local ok, has = pcall(call, "VISE::_SMS_STORY_THREAD", "u32->b", who)
-		if not ok or has ~= true then
-			log("sale: no conversation to answer in")
+		return ok and has == true
+	end
+	local function contact(): number?
+		if Sale.contact ~= nil then
+			return Sale.contact
+		end
+		local ok, id, err = pcall(function()
+			if d.contact ~= nil then
+				return d.contact("Better Partner", "Sale replies")
+			end
+			return vise.gameui.phone_contact_add("Better Partner", "Sale replies", "0x0000000000000000")
+		end)
+		if ok and type(id) == "number" and id > 0 then
+			Sale.contact = id
+			return id
+		end
+		log("sale: could not add Better Partner SMS contact: " .. tostring(if ok then err or id else id))
+		return nil
+	end
+	function Sale.ask(who: number, said: string, supported: boolean?)
+		if not option("prompts", true) then
 			return
 		end
-		-- The plugin only looks at the messages once some script has added a contact: one is added and taken back at once.
-		if not Sale.awake then
+		if supported == nil then
+			supported = story(who)
+		end
+		if not supported then
+			if option("sale_contact", false) then
+				local id = contact()
+				if id ~= nil then
+					who = id
+				else
+					return
+				end
+			else
+				log("sale: no conversation to answer in")
+				return
+			end
+		end
+		if not supported then
+			log("sale: question is in the Better Partner SMS contact")
+		end
+		if supported and not Sale.awake then
 			Sale.awake = true
 			pcall(function()
 				local ui = vise.gameui :: any
@@ -492,11 +539,34 @@ return function(d: any): any
 			call("VISE::_SMS_CLEAR_THREAD", "u32->b", who)
 			Sale.count = 0
 		end
-		local a = if french then ANSWERS.fr else ANSWERS.en
+		local a = ANSWERS
 		sms(who, said, false)
 		choices(who, a[1] .. "\n" .. a[2])
-		Sale.chat = { who = who, a = a, t = 0.0, poll = 0.0 }
-		log("sale: the question is in the conversation")
+		Sale.chat = { who = who, a = a, t = 0.0, poll = 0.0, dedicated = not supported }
+		if supported then
+			log("sale: the question is in the conversation")
+		end
+	end
+	function Sale.close()
+		if Sale.contact == nil then
+			return
+		end
+		local id = Sale.contact
+		call("VISE::_SMS_CLEAR_THREAD", "u32->b", id)
+		local ok, removed, err = pcall(function()
+			if d.remove_contact ~= nil then
+				return d.remove_contact(id)
+			end
+			return vise.gameui.phone_contact_remove(id)
+		end)
+		if not ok or removed ~= true then
+			log("sale: could not remove Better Partner SMS contact: " .. tostring(if ok then err or removed else removed))
+		else
+			Sale.contact = nil
+		end
+		if Sale.chat ~= nil and Sale.chat.dedicated then
+			Sale.chat, Sale.want = nil, nil
+		end
 	end
 
 	-- After a yes: the game's own "Meet up" (a call, about half a minute), or its "call for backup" when you are in trouble.
@@ -571,6 +641,7 @@ return function(d: any): any
 		if paid < 0 then
 			return nil
 		end
+		Sale.buyer_name = Sale.buyer_label(t.buyer)
 		Sale.trip = nil
 		if t.buyer == MOSES then
 			b.moses += paid
@@ -614,7 +685,7 @@ return function(d: any): any
 			note.calm = if Sale.phone_out() then 0.0 else note.calm + dt
 			if note.calm >= 1.0 or note.wait > 120.0 then
 				Sale.note = nil
-				Sale.send(note.french)
+				Sale.send()
 			end
 		end
 		local t = Sale.trip
@@ -669,20 +740,15 @@ return function(d: any): any
 		end
 	end
 	-- Your partner writes that it is sold and asks whether to come. "Meet up" on the wheel is the yes; saying nothing is the no.
-	local WORDS = {
-		fr = { "J'ai vendu la voiture. Je peux te retrouver, ou on se voit plus tard.",
-			"C'est vendu. Je peux te retrouver, ou on se voit plus tard.",
-			"Voiture vendue. Je peux te retrouver, ou on se voit plus tard." },
-		en = { "I sold the car. I can meet you, or see you later.", "It's sold. I can meet you, or see you later.",
-			"Car's sold. I can meet you, or see you later." },
-	}
+	local WORDS = { "I sold the car. I can meet you, or see you later.", "It's sold. I can meet you, or see you later.",
+		"Car's sold. I can meet you, or see you later." }
 	local NAMES = { [0x072B3FF4] = "Jason", [0xD058819F] = "Lucia" }
 	-- as in the game's own conversations
 	local FACES = { [0x072B3FF4] = "0xAFDFB932A8245058", [0xD058819F] = "0x2B1E7A738B07F219" }
 	function Sale.busy(): boolean
 		return Sale.trip ~= nil or Sale.note ~= nil or Sale.chat ~= nil
 	end
-	function Sale.write(french: boolean): boolean
+	function Sale.write(): boolean
 		if Sale.fenced then -- they left with bags, by the game's own trip to the fence: the game writes when that is done
 			Sale.fenced = nil
 			log("sale: the game writes once the bags are sold")
@@ -690,32 +756,50 @@ return function(d: any): any
 		end
 		if call("PLAYER::_IS_SWITCH_PARTNER_ACTIVE", "->b") == false and Sale.phone_out() then
 			log("sale: your phone is out, the message waits")
-			Sale.note = { french = french, wait = 0.0, calm = 0.0 }
+			Sale.note = { wait = 0.0, calm = 0.0 }
 			return true
 		end
-		return Sale.send(french)
+		return Sale.send()
 	end
 	function Sale.card(who: number, said: string): any
-		local name = text(NAMES[who] or "")
+		if not option("prompts", true) or not option("sale_notice", true) then
+			return nil
+		end
+		local name = text(if who == Sale.contact then "Better Partner" else NAMES[who] or "")
+		local face = FACES[who]
+		if face == nil then
+			return call("VISE::_PHONE_NOTIFY", "u32,buf,buf,buf,u32->u32", who, name, name, text(said), 1)
+		end
 		local ok, id = pcall(call, "VISE::_PHONE_NOTIFY", "u32,buf,buf,buf,u32,u64,u32->u32", who, name, name, text(said), 1,
-			FACES[who], 5000)
+			face, 5000)
 		if ok and (tonumber(id) or 0) ~= 0 then
 			return id
 		end
 		return call("VISE::_PHONE_NOTIFY", "u32,buf,buf,buf,u32->u32", who, name, name, text(said), 1) -- without the face
 	end
-	function Sale.send(french: boolean): boolean
+	function Sale.send(): boolean
 		local who = (tonumber(call("PLAYER::_GET_PARTNER_PLAYER_CHARACTER_HASH", "->i32")) or 0) % 4294967296
 		local name = NAMES[who]
 		if name == nil or call("PLAYER::_IS_SWITCH_PARTNER_ACTIVE", "->b") ~= false then
 			return false -- still with you: nothing to ask
 		end
-		local all = if french then WORDS.fr else WORDS.en
+		local all = WORDS
 		Sale.said = (Sale.said or math.random(#all)) % #all + 1
+		local line = all[Sale.said]
+		if Sale.buyer_name ~= nil then
+			line = "I sold the car to " .. Sale.buyer_name .. ". I can meet you, or see you later."
+		end
+		local supported = story(who)
+		local hint = option("wheel_hint", true) and supported == false
+		local notice = if hint then line .. " Use Meet up on the wheel." else line
 		-- 1: a text message. Kept in memory only, nothing goes in your save.
-		local id = Sale.card(who, all[Sale.said])
-		log("sale: message from " .. name .. ", " .. tostring(id) .. ": " .. all[Sale.said])
-		Sale.ask(who, all[Sale.said], french)
+		local id = Sale.card(who, notice)
+		if option("prompts", true) and option("sale_notice", true) then
+			log("sale: message from " .. name .. ", " .. tostring(id) .. ": " .. notice)
+		else
+			log("sale: notification disabled")
+		end
+		Sale.ask(who, line, supported)
 		return true
 	end
 	return Sale

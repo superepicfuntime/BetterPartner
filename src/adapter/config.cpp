@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "config.hpp"
+#include <algorithm>
+#include <cctype>
+#include <set>
+
+namespace better_partner {
+namespace {
+std::string trim(std::string_view input) {
+    auto start = input.begin();
+    auto end = input.end();
+    while (start != end && std::isspace(static_cast<unsigned char>(*start))) ++start;
+    while (end != start && std::isspace(static_cast<unsigned char>(*(end - 1)))) --end;
+    return std::string(start, end);
+}
+std::string lower(std::string value) {
+    std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return value;
+}
+}
+
+Config parse(std::string_view text) {
+    Config result;
+    result.values[raise_vise_source_limit] = true;
+    std::set<std::string> seen;
+    bool section = false;
+    std::size_t pos = text.starts_with("\xEF\xBB\xBF") ? 3u : 0u;
+    while (pos < text.size()) {
+        auto end = text.find('\n', pos);
+        if (end == std::string_view::npos) end = text.size();
+        auto line = trim(text.substr(pos, end - pos));
+        pos = end + 1;
+        if (line.empty() || line[0] == ';' || line[0] == '#') continue;
+        if (line[0] == '[') {
+            if (line != "[better_partner]" || section) { result.error = "invalid INI section"; return result; }
+            section = true;
+            continue;
+        }
+        if (!section) { result.error = "missing [better_partner] section"; return result; }
+        const auto equals = line.find('=');
+        if (equals == std::string::npos) { result.error = "invalid INI line"; return result; }
+        const auto name = trim(std::string_view(line).substr(0, equals));
+        auto value = std::string_view(line).substr(equals + 1);
+        const auto comment = value.find_first_of(";#");
+        if (comment != std::string_view::npos) value = value.substr(0, comment);
+        value = std::string_view(value);
+        const auto parsed = lower(trim(value));
+        auto key = std::find(names.begin(), names.end(), name);
+        if (key == names.end()) { result.error = "unknown setting: " + name; return result; }
+        if (!seen.insert(name).second) { result.error = "duplicate setting: " + name; return result; }
+        if (parsed != "true" && parsed != "false" && parsed != "yes" && parsed != "no" &&
+            parsed != "1" && parsed != "0" && parsed != "on" && parsed != "off") {
+            result.error = "invalid boolean: " + name; return result;
+        }
+        result.values[static_cast<std::size_t>(key - names.begin())] =
+            parsed == "true" || parsed == "yes" || parsed == "1" || parsed == "on";
+    }
+    if (!section) { result.error = "missing [better_partner] section"; return result; }
+    for (std::size_t i = 0; i < names.size(); ++i)
+        if (i != raise_vise_source_limit && !seen.contains(std::string(names[i]))) {
+            result.error = "missing required settings"; return result;
+        }
+    result.ok = true;
+    return result;
+}
+
+std::string settings_json(const Config& config) {
+    std::string out = "{";
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        if (i) out += ',';
+        out += '"'; out += names[i]; out += "\":"; out += config.values[i] ? "true" : "false";
+    }
+    out += "}";
+    return out;
+}
+std::string json(const Config& config) { return "{\"settings\":" + settings_json(config) + "}"; }
+std::filesystem::path config_path(const std::filesystem::path& plugin) {
+    return plugin.parent_path() / "BetterPartner.ini";
+}
+}

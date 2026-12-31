@@ -1,0 +1,19 @@
+# Documentation
+
+Better Partner is an offline, single-player GTA VI Luau mod. Start with the
+[project README](../README.md) for installation, controls and known limits.
+
+## Guides
+
+- [Stock VISE and optional patch](stock-vise.md): compatibility, limitations
+  and the workflow for in-game testing.
+- [Optional VISE patch investigation](INVESTIGATIONS.md): evidence, decisions
+  and risks for stock-compatible workarounds.
+
+## Contributor references
+
+- [Development](../DEVELOPMENT.md): source layout, validation and packaging.
+- [Roadmap](../TODO.md): open work and completed history.
+- [Changelog](../CHANGELOG.md): notable changes and the original release.
+- [Credits](../CREDITS.md): original author and borrowed work.
+- [Agent guide](../AGENTS.md): project-specific guidance for coding agents.

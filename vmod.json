@@ -1,0 +1,9 @@
+{
+  "schema": "vise.vmod.v1",
+  "id": "better-partner",
+  "name": "Better Partner",
+  "version": "0.1.1",
+  "author": "SuperEpicFuntime",
+  "min_vise_version": "0.9.7",
+  "depends": []
+}

@@ -1,4 +1,7 @@
 __pycache__/
+build/
+release/
+*.asi
 *.log
 .data/
 vise.ini

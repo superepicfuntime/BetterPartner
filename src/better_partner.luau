@@ -1,5 +1,6 @@
--- Better Partner 0.1.0-alpha.1 - GTA VI 1.0.2.1, offline story mode, VISE (Luau).
+-- Better Partner 0.1.1 - GTA VI 1.0.2.1, offline story mode, VISE (Luau).
 -- SPDX-License-Identifier: GPL-3.0-or-later
+-- Original author: silvereyes. Maintainer: SuperEpicFuntime.
 --
 -- Orders for the second protagonist, in the game's own places. Hold D-pad right as usual: a wheel
 -- like the weapon wheel opens, with the game's own choices and these orders. Point with the right
@@ -14,6 +15,9 @@
 
 local Draw = require("ui_kit_draw")
 local MenuBridge = require("menu_bridge")
+local Settings = require("partner_settings").new(vise.storage, vise.events, function(message: string)
+	vise.log("better partner: " .. message)
+end)
 local found, Talk = pcall(require, "partner_talk") -- the voices; without that file the mod only stays quiet
 if not found or type(Talk) ~= "table" then
 	Talk = setmetatable({}, { __index = function()
@@ -129,10 +133,8 @@ type Job = {
 
 -- Settings ------------------------------------------------------------------------------
 
-local french = vise.storage.get("french") == true
-
 local function words(key: string): string
-	local t: { [string]: string } = if french then TEXT.fr else TEXT.en
+	local t: { [string]: string } = TEXT.en
 	return t[key] or key
 end
 
@@ -2781,6 +2783,7 @@ end
 -- Orders --------------------------------------------------------------------------------
 
 local job: Job? = nil
+local display_noticed: { [string]: boolean } = {}
 
 -- Leaves the partner to the game again.
 -- While looting, your partner does not react to what happens around: in a robbery the game keeps
@@ -2839,7 +2842,7 @@ end
 local Steal: any = require("partner_cars")({ CONFIG = CONFIG, words = words, log = log, call = call, say = say, valid = valid,
 	alive = alive, position = position, distance = distance, apart = apart, player = player, partner_ped = partner_ped,
 	car_of = car_of, wheel_free = wheel_free, drives = drives, aimed = aimed, cars_near = cars_near, usable = usable, Boot = Boot,
-	set_armed = set_armed, set_deaf = set_deaf })
+	set_armed = set_armed, set_deaf = set_deaf, resolve = vise.native.resolve, settings = Settings.get })
 
 local Bring: any = {
 	mine = {}, most = 8, clock = 0.0,
@@ -3799,6 +3802,7 @@ local function start(order: string, target: string?)
 			tell(order, "in_car", false, true)
 			return
 		end
+		display_noticed = {}
 		j.scan = new_scan(me)
 		if j.scan == nil then
 			log("the object list could not be read")
@@ -3919,9 +3923,9 @@ Gain.prices = { n_cash = 0x856BD98, n_drugs = 0x856BD9C, n_jewels = 0x856BDA0 }
 function Gain.money(n: number): string
 	local t = tostring(math.floor(n + 0.5))
 	if #t > 3 then
-		t = string.sub(t, 1, -4) .. (if french then "\u{00A0}" else ",") .. string.sub(t, -3)
+		t = string.sub(t, 1, -4) .. "," .. string.sub(t, -3)
 	end
-	return if french then t .. "\u{00A0}$" else "$" .. t
+	return "$" .. t
 end
 
 -- What a piece of loot sells for now, as the game's own gain line counts it. The item list has several
@@ -4723,7 +4727,13 @@ local function empty(item: Loot): boolean
 	if call("ENTITY::_IS_FRAGMENT_BONE_BROKEN", "h,i32->b", h, JEWELS) ~= true then
 		return false
 	end
-	Talk.home.emptied(call, h, item.at)
+	Talk.home.emptied(call, h, item.at, vise.native.resolve, Settings.get("loot_diagnostic"), log)
+	if not display_noticed[h] then
+		display_noticed[h] = true
+		if Settings.get("loot_notice") then
+			Talk.notes.why("loot_display", "loot")
+		end
+	end
 	return true
 end
 
@@ -5892,12 +5902,39 @@ for _, order in ORDERS do
 		pending = order
 	end)
 end
-page:add_toggle("french", "Textes en français", "Orders and messages in French.", french, function(on: boolean)
-	french = on
-	vise.storage.set("french", on)
-end)
 page:add_toggle("on", "Better Partner on", "Off: the game's own partner menu, nothing else.", true, function(on: boolean)
 	Switch.want = on
+end)
+local SETTING_OPTIONS = {
+	{ "prompts", "All mod prompts", "Off: hide mod notices, sale notifications and status titles." },
+	{ "loot_notice", "Loot display notices", "Show a notice when a jewelry stand is emptied." },
+	{ "loot_diagnostic", "Loot display diagnostics", "Log stock cleanup and optional native availability." },
+	{ "sale_notice", "Sale notifications", "Show the partner's sale notification." },
+	{ "wheel_hint", "Wheel reply hint", "Mention Meet up on the wheel when chat replies are unavailable." },
+	{ "sale_contact", "Better Partner SMS contact", "Opt in to a separate sale-reply contact on stock VISE." },
+	{ "picker_prompts", "Car picker prompts", "Hide car picker instructions without disabling selection or highlighting." },
+}
+for _, option in SETTING_OPTIONS do
+	page:add_toggle(option[1], option[2], option[3], Settings.get(option[1]), function(on: boolean)
+		if not Settings.set(option[1], on) then
+			log("setting could not be saved: " .. option[1])
+			page:set_toggle(option[1], Settings.get(option[1]))
+		elseif (option[1] == "sale_contact" or option[1] == "prompts") and not on and Steal.sale ~= nil then
+			Steal.sale.close()
+		end
+	end)
+end
+page:add_action("reset_settings", "Reset Better Partner settings", "Restore the defaults in partner_config.luau.", function()
+	if not Settings.reset() then
+		log("settings could not be reset")
+	else
+		for _, option in SETTING_OPTIONS do
+			page:set_toggle(option[1], Settings.get(option[1]))
+		end
+		if not (Settings.get("sale_contact") and Settings.get("prompts")) and Steal.sale ~= nil then
+			Steal.sale.close()
+		end
+	end
 end)
 bridge:sync(true)
 
@@ -7218,15 +7255,15 @@ function Switch.tick(dt: number)
 	end
 	if Switch.left > 0.0 and menu == nil then
 		Switch.left -= dt
-		Draw.begin_frame(dt)
-		title(words(if Switch.want then "m_on" else "m_off"), Draw.width() / 2, 60, 30, 700, WHITE)
-		Draw.end_frame()
+		if Settings.get("prompts") then
+			Draw.begin_frame(dt)
+			title(words(if Switch.want then "m_on" else "m_off"), Draw.width() / 2, 60, 30, 700, WHITE)
+			Draw.end_frame()
+		end
 	end
 end
 
-Talk.notes.setup({ call = call, log = log, story = in_story, voices = Talk, french = function()
-	return french
-end })
+Talk.notes.setup({ call = call, log = log, story = in_story, voices = Talk, enabled = function() return Settings.get("prompts") end })
 Talk.door.setup({ call = call, log = log })
 Talk.setup({ call = call, log = log, show = log, story = in_story, enemies = Walk.enemies, holds = Boot.holds,
 	cash = function(): boolean
@@ -7248,6 +7285,7 @@ vise.on_tick(function(dt: number)
 end)
 
 vise.on_tick(function(dt: number)
+	Settings.poll(dt)
 	Now.since_sync += dt
 	if Now.since_sync >= 0.25 then
 		Now.since_sync = 0.0
@@ -7260,11 +7298,6 @@ vise.on_tick(function(dt: number)
 		return
 	end
 
-	if not Now.warm and vise.storage.get("french") == nil then
-		french = (tonumber(call("LOCALIZATION::GET_CURRENT_LANGUAGE", "->i32")) or 0) % 4294967296 == 0xAA176149 -- "fr"
-		page:set_toggle("french", french)
-		log("texts follow the game: " .. (if french then "French" else "English"))
-	end
 	if not Now.warm then
 		Now.warm = true -- loads the wheel's pictures now, not when it first opens
 		read_screen()
@@ -7275,7 +7308,7 @@ vise.on_tick(function(dt: number)
 	Order.tick()
 	if Steal.sale ~= nil and Steal.sale.busy() then
 		Steal.sale.paid = function() -- the game shows the money itself
-			Steal.sale.write(french)
+			Steal.sale.write()
 		end
 		Steal.sale.lost = function()
 			Talk.notes.why("sell_lost", "sell")
@@ -7383,6 +7416,7 @@ vise.on_unload(function(reason: string)
 		Now.give_back()
 		Talk.door.stop(true)
 		if Steal.sale ~= nil then
+			Steal.sale.close()
 			Steal.sale.settle()
 		end
 		finish(nil, true)

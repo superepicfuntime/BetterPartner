@@ -1,7 +1,7 @@
 -- Better Partner: one short text under the picture when an order is refused, or stops before it is done, and why.
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Nothing here for a success, for progress, or when you cancel. A key without a text shows nothing and is logged.
--- To add a language, copy a block of TEXT; every key must stay. %s: your partner's name.
+-- Every key must stay. %s: your partner's name.
 local N: any = {}
 
 N.SETTINGS = {
@@ -22,6 +22,7 @@ N.TEXT = {
 		no_loot = "Nothing to take here.",
 		loot_shut = "Loot out of reach: it is locked away or cannot be walked to.",
 		loot_rest = "Some loot is still out of reach.",
+		loot_display = "Display emptied.",
 		loot_left = "Loot abandoned: you are too far away.",
 		loot_fight = "Loot abandoned: the fight goes on.",
 		steal_tracker = "This car cannot be taken: it has a tracker.",
@@ -87,79 +88,6 @@ N.TEXT = {
 		w_rolling = "Stop the vehicle first.",
 		w_seated = "You are already in a car.",
 	},
-	fr = {
-		sell_lost = "Vente annulée : la voiture n'a pas été livrée.",
-		partner = "Ton partenaire",
-		no_room = "Sac plein : %s n'a plus de place.",
-		purse = "Argent laissé sur place : tu ne peux pas en porter plus.",
-		no_loot = "Rien à prendre ici.",
-		loot_shut = "Butin hors de portée : il est enfermé ou inaccessible.",
-		loot_rest = "Il reste du butin hors de portée.",
-		loot_left = "Butin abandonné : tu es trop loin.",
-		loot_fight = "Butin abandonné : le combat continue.",
-		steal_tracker = "Impossible de prendre cette voiture : elle a un traceur.",
-		steal_cloner = "Impossible de prendre cette voiture : il faut une clé électronique.",
-		steal_shut = "Impossible de prendre cette voiture : elle est verrouillée.",
-		steal_unsure = "Impossible de prendre cette voiture : antivol inconnu.",
-		steal_taken = "Impossible de prendre cette voiture : elle est occupée.",
-		steal_yours = "Tu es déjà dans cette voiture.",
-		steal_wreck = "Cette voiture ne peut plus rouler.",
-		steal_far = "Cette voiture est trop loin.",
-		steal_stop = "Arrête d'abord le véhicule : %s doit descendre.",
-		steal_path = "%s ne peut pas rejoindre la voiture.",
-		steal_start = "La voiture ne démarre pas.",
-		steal_lost = "%s est loin derrière : attends un peu.",
-		sell_own = "Cette voiture est à toi : %s ne la vendra pas.",
-		sell_limit = "Limite de vente du jour atteinte.",
-		sell_busy = "Une vente de voiture est déjà en cours.",
-		sell_story = "Personne n'achète cette voiture.",
-		sell_bags = "Il y a des sacs dans le coffre de cette voiture.",
-		sell_later = "Personne n'achète encore de voitures volées.",
-		bring_stuck = "La voiture est bloquée en route.",
-		no_delivery = "Aucune voiture livrée : vérifie Scooter Bros.",
-		order_premium = "Commande impossible : il faut Scooter Bros Premium.",
-		order_credit = "Commande impossible : plus de livraison disponible.",
-		order_coming = "Une livraison est déjà en route.",
-		order_record = "Commande impossible : ta voiture est introuvable ou à la fourrière.",
-		order_absent = "Commande impossible : ta voiture n'est pas disponible.",
-		order_damaged = "Commande impossible : ta voiture est endommagée.",
-		order_driven = "Commande impossible : quelqu'un est dans ta voiture.",
-		order_wanted = "Commande impossible : la police te recherche.",
-		order_moving = "Commande impossible : arrête-toi d'abord.",
-		order_place = "Commande impossible : pas de livraison à cet endroit.",
-		order_self = "Commande impossible : passe-la toi-même sur Scooter Bros.",
-		no_car = "Aucune voiture disponible à proximité.",
-		no_target = "Vise d'abord quelqu'un.",
-		no_partner = "%s n'est pas là.",
-		busy = "Pas pendant une mission.",
-		in_car = "%s doit être à pied.",
-		drive_failed = "%s n'a pas pu prendre le volant.",
-		kill_failed = "La cible est toujours en vie.",
-		boot_full = "Le coffre est plein.",
-		boot_part = "Coffre plein : %s garde le reste.",
-		boot_none = "Cette voiture n'a pas de coffre pour les sacs.",
-		boot_unknown = "Ouvre d'abord ce coffre toi-même.",
-		boot_far = "La voiture est trop loin.",
-		boot_locked = "La voiture est verrouillée.",
-		boot_path = "%s ne peut pas atteindre le coffre.",
-		boot_no_bag = "%s n'a pas de sac.",
-		boot_failed = "%s n'a pas pu ranger le sac.",
-		haul_wheel = "Laisse le volant à %s.",
-		haul_empty = "Il n'y a aucun sac à vendre.",
-		hand_no = "Échange impossible pour l'instant : réessaie.",
-		hand_busy = "%s doit d'abord finir l'échange en cours.",
-		hand_car = "Il faut être à pied tous les deux.",
-		w_stopped = "Échange indisponible.",
-		w_order = "Un ordre est déjà en cours.",
-		w_combat = "Pas en plein combat.",
-		w_far = "%s est trop loin.",
-		w_no_room = "Tu n'as plus de place.",
-		w_your_bag = "Pose d'abord ton sac.",
-		w_two_bag = "%s a déjà deux sacs.",
-		w_two_weapon = "%s a déjà deux armes.",
-		w_rolling = "Arrête d'abord le véhicule.",
-		w_seated = "Tu es déjà en voiture.",
-	},
 }
 
 -- The same reason under another name: the wheel's words, and what a key means for one order ("order:key").
@@ -191,16 +119,17 @@ local QUIET_END = { busy = true, steal_yours = true }
 local NAMES = { [0x072B3FF4] = "Jason", [0xD058819F] = "Lucia" }
 N.SAME, N.ORDER, N.QUIET = SAME, ORDER, QUIET
 
-local call: any, log: any, french: any, story: any, voices: any = nil, nil, nil, nil, nil
+local call: any, log: any, story: any, voices: any, enabled: any = nil, nil, nil, nil, nil
 local S: any = nil
 
 function N.setup(o: any)
-	call, log, french, story, voices = o.call, o.log, o.french, o.story, o.voices
+	call, log, story, voices = o.call, o.log, o.story, o.voices
+	enabled = o.enabled
 	S = { t = 0.0, poll = 1.0, quiet = 1.0, shown = {}, job = nil, next = nil, me = nil, switched = -10.0 }
 end
 
 function N.words(key: string): string?
-	local t: any = if french() then N.TEXT.fr else N.TEXT.en
+	local t: any = N.TEXT.en
 	local text = t[key]
 	if text == nil or string.find(text, "%s", 1, true) == nil then
 		return text
@@ -218,7 +147,10 @@ end
 
 -- A reason. `order`: whose, where the same key means different things. `ended`: the order had begun; else it was refused.
 function N.why(key: string?, order: string?, ended: boolean?)
-	if S == nil then
+	if S == nil or enabled ~= nil and enabled() ~= true then
+		return
+	end
+	if key == "loot_display" and S.next ~= nil and S.next.key ~= key then
 		return
 	end
 	local j = S.job
@@ -269,6 +201,10 @@ end
 function N.tick(dt: number, j: any, on: boolean)
 	S.t += dt
 	S.poll += dt
+	if enabled ~= nil and enabled() ~= true then
+		S.next = nil
+		return
+	end
 	if S.poll >= 0.25 then
 		S.poll = 0.0
 		local me = call("PLAYER::PLAYER_PED_ID", "->h")

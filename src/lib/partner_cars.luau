@@ -346,12 +346,13 @@ end
 Steal.to, Steal.out, Steal.stay = to, out, stay
 local has_sale, make_sale = pcall(require, "partner_sale") -- a car taken to a buyer; without that file, no such order
 local Sale: any = if has_sale then make_sale({ valid = valid, call = call, log = log, steal = Steal, position = position,
-	apart = apart, alive = alive, car_of = car_of, drives = drives }) else nil
+	apart = apart, alive = alive, car_of = car_of, drives = drives, resolve = env.resolve, settings = env.settings,
+	contact = env.contact, remove_contact = env.remove_contact }) else nil
 Steal.sale = Sale
 local has_pick, make_pick = pcall(require, "partner_pick") -- the car is chosen after the order
 Steal.pick = if has_pick then make_pick({ call = call, log = log, words = words, valid = valid, aimed = aimed, player = player,
 	partner = partner_ped, car_of = car_of, drives = drives, steal = Steal, boot = Boot, usable = usable,
-	near_m = function() return CONFIG.known_car_m end, apart = apart }) else nil
+	near_m = function() return CONFIG.known_car_m end, apart = apart, settings = env.settings }) else nil
 
 function Steal.begin(j: any, me: string, target: string?): string?
 	local now = car_of(j.partner)

@@ -1,0 +1,181 @@
+# Development
+
+Better Partner is a Luau mod for VISE 0.9.7 and GTA VI build 1.0.2.1. This
+checkout includes the runtime package, commented source for the main entrypoint,
+authored modules and icons, focused tests, and an optional VISE patch. No
+compiler is required; Python 3 is used for package validation and staging.
+
+This checkout is an independent GitHub fork of
+[silvereyes/better-partner on GitLab](https://gitlab.com/silvereyes/better-partner).
+The GitHub repository is [superepicfuntime/BetterPartner](https://github.com/superepicfuntime/BetterPartner).
+Its `main` branch retains the upstream history; `origin` is GitHub and
+`upstream` is GitLab.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/better_partner.luau` | Commented source for the main mod entrypoint. |
+| `src/lib/partner_*.luau` | Authored runtime modules: routing, loot, cars, sales, deliveries, partner interactions, drawing and text. |
+| `config/BetterPartner.ini` | Canonical INI defaults and descriptions. |
+| `src/lib/partner_config.luau` | Generated runtime defaults; `release/scripts/lib/partner_config.luau` is rebuilt from the live INI on staging. |
+| `release/plugins/BetterPartner.ini` | Pre-generated editable INI beside the adapter; preserved on live refresh unless `--reset-config` is passed. |
+| `release/plugins/BetterPartner.asi` | Optional native adapter that watches the INI and publishes changes to the Luau mod. |
+| `src/lib/partner_settings.luau` | Settings logic and VISE menu overrides. |
+| `src/runtime/better_partner.luau` | Compact runtime entrypoint; kept separately because the commented source exceeds VISE's size limit. |
+| `assets/` | Authored copies of the three mod icons. |
+| `docs/` | Supplementary guides and the [documentation index](docs/README.md). |
+| `scripts/package.py` | Utility for staging the release and building a ZIP archive. |
+| `tests/` | Focused Luau tests plus Python tests for package contents and hashes. |
+| `vmod.json` | Managed-package metadata: ID, name, version, maintainer, minimum VISE version and package dependencies. |
+| `release/` | Ignored staging and live deploy directory: `scripts/` and generated `vmod.json` at its root. |
+| `build/` | Ignored, generated ZIP artifacts. |
+| `vise-patch/` | Optional source patch for VISE 0.9.7 and its separate MIT license; not needed by the mod. |
+
+The current entrypoint follows the existing Luau style: tabs in the main file,
+`snake_case` file and module names, and descriptive local functions. Keep
+changes local to the module that owns the behavior. The VISE loader and drawing
+library are external: `menu_bridge`, `ui_kit_draw`, and `ui_kit_font` are
+required but are not `vmod.json` dependencies: VISE ships them as libraries,
+not separate managed mod IDs. Do not bundle them.
+
+## Editing and synchronization
+
+Edit `src/better_partner.luau` for main-entrypoint changes, then run
+`python scripts/strip_comments.py` to regenerate `src/runtime/better_partner.luau`.
+The tool keeps the first 150 lines and removes later comments to stay below
+VISE's stock 256 KiB limit. Use `python scripts/strip_comments.py --check` to verify
+the runtime is current; packaging checks it too. The runtime is the file VISE
+loads, so do not edit it independently. Keep the version and credit headers
+aligned when editing the source.
+
+Stock VISE 0.9.7 supports `max_source_bytes = 1048576` (1 MiB) in `[luau]`
+or `[vise]` in the runner's `vise.ini`. The default is 262144 bytes; it
+applies to each top-level script and each `require()` module. It is distinct
+from `max_memory_bytes`, which controls VM memory. Restart VISE after changing
+its INI. The shipped runtime stays below the stock default so ordinary installs
+do not need a VISE setting.
+
+The native adapter also raises the runner's global `max_source_bytes` to
+1048576 when `raise_vise_source_limit = true` (the shipped default). It writes
+the runner `vise.ini`, not `plugins/BetterPartner.ini`; it preserves existing
+values at or above the target, backs up once to `vise.ini.betterpartner.bak`,
+and uses an atomic replacement. VISE reads the limit when the Luau plugin
+starts, so the first launch can still use the old limit. Pre-set the value
+manually to avoid that, or set `raise_vise_source_limit = false` to opt out.
+The ASI logs failures and leaves locked/read-only files unchanged.
+
+To keep comments in the runtime for local debugging, explicitly opt in:
+
+```powershell
+python scripts/strip_comments.py --keep-comments --max-source-bytes 1048576
+python scripts/package.py --stage --max-source-bytes 1048576
+```
+
+Use `--keep-comments --max-source-bytes 1048576` with `--check` to verify that
+mode. Run `python scripts/strip_comments.py` again to restore the stock-safe
+stripped runtime before publishing. Splitting independent logic into
+`scripts/lib/` modules is another stock-safe option; it does not require a
+larger limit for the main script.
+
+Edit modules under `src/lib/` and icons under `assets/`; run
+`python scripts/package.py --stage` to refresh their byte-identical VISE runtime
+copies under `release/scripts/`. The script also checks entrypoint headers and
+size. This directory is also the live deploy target for in-game testing. Refresh
+it before handing off changes for the user to test; the game picks up updates
+when the user clicks the deploy button. `partner_texts.luau` holds the English wheel text and game-choice
+recognition; `partner_notices.luau` holds English notices. The mod does not
+support other languages. `partner_talk_scenes.luau`
+says it was generated by `make_scenes.py`; that generator and its inputs are
+not in this checkout. Do not assume the data can be rebuilt from the files here.
+Stock VISE does not expose arbitrary INI-file reads to Luau. The optional
+adapter watches the INI and emits a VISE event; the packager also imports it
+into a generated Luau module as a fallback. VISE's persisted menu overrides
+still take precedence; see
+[Prompts and SMS](README.md#prompts-and-sms).
+Run `python scripts/package.py --generate-config` after editing the canonical
+INI to regenerate the source module. `--check` verifies it is current.
+`--stage` includes the INI in `release/`, preserves live edits and imports them
+into `release/scripts/lib/partner_config.luau`; `--stage --reset-config`
+restores the shipped defaults. Older live Luau configs are migrated to INI
+while preserving their boolean edits.
+
+Build the adapter with Windows, CMake 3.24+, Ninja, MSVC and the VISE SDK:
+
+```powershell
+cmake -S . -B build -G Ninja "-DVISE_SDK_INCLUDE_DIR=<path to VISE sdk\include>"
+cmake --build build --config Release
+ctest --test-dir build --output-on-failure
+python scripts/package.py --stage --require-adapter
+```
+
+The adapter is staged when `build/dist/BetterPartner.asi` exists.
+`--require-adapter` fails explicitly if it is not available. The Luau mod
+still works without it using the generated defaults and menu overrides.
+
+## Validation
+
+Use Python 3 for a quick manifest and runtime check from the repository root:
+
+```powershell
+python scripts/package.py --check
+python scripts/strip_comments.py --check
+python -m unittest discover -s tests -p package_test.py
+```
+
+The test command uses VISE's external `vise-mod-test` executable, VISE's
+libraries and the native profile for GTA VI build 1.0.2.1. This checkout does
+not include them. To avoid modifying your VISE installation, first copy VISE's
+three required libraries and the mod's `src/lib` files into a temporary
+directory. From the repository root in PowerShell:
+
+```powershell
+$vise = '<path to VISE>'
+$lib = Join-Path $env:TEMP 'better-partner-test-lib'
+New-Item -ItemType Directory -Force $lib | Out-Null
+Copy-Item "$vise/scripts/lib/menu_bridge.luau", "$vise/scripts/lib/ui_kit_draw.luau", "$vise/scripts/lib/ui_kit_font.luau" $lib
+Copy-Item src/lib/*.luau $lib
+python scripts/package.py --stage
+vise-mod-test release/scripts --tests tests --lib $lib --natives "$vise/profiles/natives.1.0.2.1.json" --seconds 300
+```
+
+The tests cover call retries and signatures, fallback car selection, partner
+return and bag behavior, loot routing, sale stop handling and seat swapping.
+The Python tests cover package paths, SHA-256 hashes, deterministic archives and
+version validation. They do not replace an offline in-game check. If changing
+behavior, test the affected orders in offline story mode on a backed-up save,
+with stock VISE 0.9.7 as the baseline. The patch is optional; document when a
+feature needs it. See [Stock VISE and the optional patch](docs/stock-vise.md).
+
+## Releases
+
+Use Semantic Versioning and retain prerelease suffixes for alpha, beta or
+release candidates in project history. VISE's `.vmod` format accepts dotted
+numeric versions only, so the managed package uses `0.1.1`; the original
+`0.1.0-alpha.1` history is retained. Keep [vmod.json](vmod.json) and both
+entrypoint version headers aligned and record user-facing changes in
+[CHANGELOG.md](CHANGELOG.md). This checkout does not publish a release; obtain
+maintainer approval before publishing. No tag convention is recorded here.
+
+```powershell
+python scripts/package.py
+```
+
+The default output is `build/BetterPartner-0.1.1-GTA-VI-1.0.2.1.zip`;
+use `--output <path>` to override it. The archive is outside `release/` so it
+cannot include itself. `release/` is the staging root: it contains `scripts/`
+and `vmod.json`, and those are the archive's top-level entries (no enclosing
+folder). `python scripts/package.py --stage` stages without building; `--sync`
+is an alias. The checkout's root `vmod.json` omits `files`: staging computes
+SHA-256 hashes and embeds them in `release/vmod.json`. The archive contains
+exactly the staged contents and excludes tooling, source, tests, VISE's own
+libraries and the optional patch. The archive is deterministic.
+
+For manual installation, extract the ZIP and copy its `scripts/` contents
+into VISE's `scripts/` directory and its `plugins/` contents into VISE's
+`plugins/` directory. VISE's managed CLI requires a `.vmod`
+extension; rename the ZIP to `.vmod` before using `mod install`, or explicitly
+run `python scripts/package.py --output <path.vmod>` to generate that name.
+Stock VISE 0.9.7 manual installation remains supported. The mod stays under
+[GPL-3.0-or-later](LICENSE); see [Credits](CREDITS.md) for attribution and the
+optional VISE patch's separate [license](vise-patch/LICENSE).

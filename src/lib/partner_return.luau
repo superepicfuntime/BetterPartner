@@ -212,10 +212,26 @@ end
 -- which lights the stand up in the scan mode: that takes our addition to the VISE core. Without it the light stays.
 -- That list knows the place the shop gave the stand: a blow on the glass moves it, so `first`, seen before the
 -- blow, is asked for before the place it has now.
-function R.emptied(native: any, stand: string, first: any?)
+local diagnosed: { [string]: boolean }, diagnosed_count = {}, 0
+function R.emptied(native: any, stand: string, first: any?, resolve: ((string) -> string?)?, diagnostic: boolean?, logger: any?)
 	native("ENTITY::_SET_ENTITY_FULLY_LOOTED", "h,b->", stand, true)
 	native("TASK::MAKE_OBJECT_NOT_CARRIABLE", "h->", stand)
 	native("ENTITY::_SET_CARRIABLE_PICKUP_LIGHT", "h,b->", stand, false) -- else it keeps pulsing, as a thing to pick up
+	local optional = if resolve ~= nil then resolve("VISE::_LOOT_DISPLAY_TAKEN") ~= nil else nil
+	if diagnostic and not diagnosed[stand] then
+		if diagnosed_count >= 256 then
+			diagnosed, diagnosed_count = {}, 0
+		end
+		diagnosed[stand] = true
+		diagnosed_count += 1
+		local fully = native("ENTITY::_IS_ENTITY_FULLY_LOOTED", "h->b", stand)
+		if logger ~= nil then
+			logger(string.format("loot display: stock fully_looted=%s, optional native=%s", tostring(fully), tostring(optional)))
+		end
+	end
+	if optional == false then
+		return
+	end
 	local x, y, z = native("ENTITY::GET_ENTITY_COORDS", "h,b,b->v3", stand, true, false)
 	for _, at in { first or false, if type(x) == "number" then { x = x, y = y, z = z } else false } :: { any } do
 		if at then

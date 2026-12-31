@@ -106,6 +106,46 @@ T.test("a stand the blow has moved is looked for where the shop had put it", fun
 	end
 end)
 
+T.test("stock VISE: an emptied stand is still marked without calling the optional loot native", function()
+	local calls = {}
+	R.emptied(function(name: string, _s: string, h: any, on: any): ...any
+		table.insert(calls, name)
+		if name == "ENTITY::_SET_CARRIABLE_PICKUP_LIGHT" then T.equal(on, false) end
+		return nil
+	end, CAR, nil, function(name: string): string?
+		T.equal(name, "VISE::_LOOT_DISPLAY_TAKEN")
+		return nil
+	end)
+	T.equal(table.concat(calls, " "), "ENTITY::_SET_ENTITY_FULLY_LOOTED TASK::MAKE_OBJECT_NOT_CARRIABLE ENTITY::_SET_CARRIABLE_PICKUP_LIGHT")
+end)
+
+T.test("patched VISE: an emptied stand checks the display after stock cleanup", function()
+	local calls = {}
+	R.emptied(function(name: string, _s: string): ...any
+		table.insert(calls, name)
+		if name == "ENTITY::GET_ENTITY_COORDS" then return 1.0, 2.0, 3.0 end
+		if name == "VISE::_LOOT_DISPLAY_TAKEN" then return 1 end
+		return nil
+	end, CAR, nil, function() return "0x56495345474C4F57" end)
+	T.equal(table.concat(calls, " "), "ENTITY::_SET_ENTITY_FULLY_LOOTED TASK::MAKE_OBJECT_NOT_CARRIABLE ENTITY::_SET_CARRIABLE_PICKUP_LIGHT ENTITY::GET_ENTITY_COORDS VISE::_LOOT_DISPLAY_TAKEN")
+end)
+
+T.test("stock diagnostics: reads the entity flag and logs only once for each stand", function()
+	local calls, logs = {}, {}
+	local function native(name: string): ...any
+		table.insert(calls, name)
+		if name == "ENTITY::_IS_ENTITY_FULLY_LOOTED" then return true end
+		return nil
+	end
+	local function resolve() return nil end
+	local function log(line: string) table.insert(logs, line) end
+	R.emptied(native, CAR, nil, resolve, true, log)
+	R.emptied(native, CAR, nil, resolve, true, log)
+	T.equal(#logs, 1)
+	T.equal(logs[1], "loot display: stock fully_looted=true, optional native=false")
+	T.equal(table.concat(calls, " "), "ENTITY::_SET_ENTITY_FULLY_LOOTED TASK::MAKE_OBJECT_NOT_CARRIABLE ENTITY::_SET_CARRIABLE_PICKUP_LIGHT ENTITY::_IS_ENTITY_FULLY_LOOTED ENTITY::_SET_ENTITY_FULLY_LOOTED TASK::MAKE_OBJECT_NOT_CARRIABLE ENTITY::_SET_CARRIABLE_PICKUP_LIGHT")
+end)
+
 T.test("the bags are told once, then only when they change", function()
 	local on, said = 1, {}
 	local j: any = { partner = PAL, stage = "fetch" }

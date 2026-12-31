@@ -331,7 +331,9 @@ return function(d: any): any
 		if P.lit ~= nil then
 			light(P.lit, true, if P.no ~= nil then P.red else P.gold)
 		end
-		show(dt)
+		if d.settings == nil or d.settings("prompts") ~= false and d.settings("picker_prompts") ~= false then
+			show(dt)
+		end
 		return nil
 	end
 

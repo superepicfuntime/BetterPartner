@@ -1,8 +1,41 @@
 # Changelog
 
+## Unreleased
+
+- Document SuperEpicFuntime as the maintainer and retain credit for original
+  author silvereyes; add contributor, development, and roadmap guides.
+- Introduce VISE managed-mod metadata and deterministic `.vmod` packaging
+  for version 0.1.1. The mod itself remains Luau-only; stock VISE manual
+  installation is still supported.
+- Organize authored modules and icons under `src/lib/` and `assets/`, with
+  synchronized copies in VISE's required layout under `release/scripts/`.
+- Publishable builds now use a `.zip` archive of `release/`; the archive has
+  `vmod.json` and `scripts/` at its root.
+- Remove French support, including the language toggle and French game-choice
+  recognition. The mod now uses English text and requires the game in English.
+- Skip unavailable optional VISE loot and story-thread natives without calling
+  them; stock cleanup and sale notifications remain in place.
+- Show the known buyer in the partner's sale notification on stock VISE, where
+  the bank entry itself cannot show a buyer name.
+- Point stock sale notifications to **Meet up** on the wheel when the partner's
+  conversation cannot take a reply.
+- Add configurable mod prompts, opt-in stock loot diagnostics, a jewelry
+  display-emptied notice, and an opt-in separate Better Partner SMS contact
+  when the original partner conversation cannot take a reply.
+- Include a pre-generated editable `plugins/BetterPartner.ini` in the release;
+  staging imports it into the runtime config while preserving live edits.
+- Add an optional native config adapter that watches the INI live and publishes
+  changes to the Luau mod without restarting it.
+- Restore the original comment-stripping workflow and verify the runtime
+  entrypoint is generated from source during packaging checks.
+- Document stock VISE's configurable source-size limit and add opt-in tooling
+  for full-comment runtimes without changing the stock-safe release default.
+- The ASI now raises VISE's global source limit to 1 MiB by default, with an
+  opt-out, backup and documented first-launch/restart behavior.
+
 ## 0.1.0-alpha.1
 
-First public version. Since the last private build:
+First public version by silvereyes. Since the last private build:
 
 - A car sale is paid with the original VISE too. Before, the car would have gone without the money.
 - A sold car is only taken away when the bank can take the money; if the bank stops answering, no other sale is accepted.
