@@ -11,6 +11,24 @@ The GitHub repository is [superepicfuntime/BetterPartner](https://github.com/sup
 Its `main` branch retains the upstream history; `origin` is GitHub and
 `upstream` is GitLab.
 
+## Watching upstream
+
+The [GitHub workflow](.github/workflows/upstream-watch.yml) checks GitLab `main`
+every Monday at 12:17 UTC, on pushes to GitHub `main`, and on manual dispatch.
+It opens or updates one [GitHub issue](https://github.com/superepicfuntime/BetterPartner/issues)
+when upstream commits are missing; it closes an open reminder when `main`
+contains the upstream tip. It never merges automatically. Closing a reminder
+suppresses it for that exact upstream commit; a later commit reopens it.
+GitHub can disable scheduled workflows after 60 days of repository inactivity;
+use **Actions > Watch GitLab upstream > Run workflow** to re-enable it.
+
+To check locally without touching GitHub issues:
+
+```powershell
+python scripts/check_upstream.py --dry-run
+python -m unittest discover -s tests -p upstream_test.py
+```
+
 ## Layout
 
 | Path | Purpose |

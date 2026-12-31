@@ -32,6 +32,8 @@
   for full-comment runtimes without changing the stock-safe release default.
 - The ASI now raises VISE's global source limit to 1 MiB by default, with an
   opt-out, backup and documented first-launch/restart behavior.
+- Add a weekly GitHub check for GitLab upstream changes, with a single issue
+  reminder and no automatic merges.
 
 ## 0.1.0-alpha.1
 

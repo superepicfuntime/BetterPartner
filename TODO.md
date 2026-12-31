@@ -33,3 +33,5 @@ No active milestones are recorded.
   path, with a reproducible check; see [Development](DEVELOPMENT.md).
 - [x] Documented stock VISE's configurable source limit and added opt-in
   tooling for full-comment runtime generation and larger validation limits.
+- [x] Added a weekly GitHub check for GitLab upstream changes and a
+  deduplicated issue reminder; upstream merges remain manual.
