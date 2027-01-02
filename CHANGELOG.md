@@ -2,15 +2,20 @@
 
 ## Unreleased
 
+- No unreleased changes yet.
+
+## 1.0.0 - 2027-01-01
+
 - Document SuperEpicFuntime as the maintainer and retain credit for original
   author silvereyes; add contributor, development, and roadmap guides.
-- Introduce VISE managed-mod metadata and deterministic `.vmod` packaging
-  for version 0.1.1. The mod itself remains Luau-only; stock VISE manual
-  installation is still supported.
+- Introduce VISE managed-mod metadata and deterministic packaging for this
+  release. The main mod remains Luau; stock VISE manual installation is still
+  supported. The native adapter version tracks the same manifest.
 - Organize authored modules and icons under `src/lib/` and `assets/`, with
   synchronized copies in VISE's required layout under `release/scripts/`.
-- Publishable builds now use a `.zip` archive of `release/`; the archive has
-  `vmod.json` and `scripts/` at its root.
+- Publishable builds use a `.zip` archive of `release/`, with `vmod.json`,
+  `scripts/` and `plugins/` at its root; VISE's managed CLI requires renaming
+  it to `.vmod`.
 - Remove French support, including the language toggle and French game-choice
   recognition and leftover French controller labels. The mod now uses English
   text and requires the game in English.
@@ -42,6 +47,21 @@
 - Show a configurable VISE in-game restart notice when the adapter changes
   `vise.ini`, using VISE's existing popup, hint, or subtitle UI; add a menu
   preview that does not change the file or acknowledge a real change.
+- Rebuild `make_scenes.py` from the existing dialogue data with editable TSV
+  and byte-identical runtime generation; no spoken lines are changed.
+- Reduce the partner wheel ring tint and remove fullscreen dimming so the
+  native character switch stays undimmed; document the visual design guide.
+- Further tune wheel parity toward native visuals by darkening/subduing the
+  ring connectors, lightening tile fills and borders, reducing center shadow,
+  and using a white/grey center title hierarchy.
+- Add selectable sprite-sheet variants under `assets/alternates/`: the
+  preserved upstream originals and two graded versions of the fork's art.
+- Add `wheel_icon_style` (`default`, `native-muted`, `native-neutral`,
+  `upstream-original`) in INI and the VISE menu, with live style switching
+  when the native adapter is present; use the upstream original art by default.
+- Prewarm VISE's game font while idle. On the first wheel opening, wait up to
+  five seconds for labels and button glyphs while keeping the wheel art visible;
+  use the kit fallback if the game font is unavailable.
 
 ## 0.1.0-alpha.1
 

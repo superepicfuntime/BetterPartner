@@ -12,8 +12,10 @@ import zipfile
 
 try:
     from strip_comments import DEFAULT_MAX_SOURCE_BYTES, MAX_SOURCE_BYTES, strip_source
+    from make_scenes import check as check_scenes
 except ModuleNotFoundError:
     from scripts.strip_comments import DEFAULT_MAX_SOURCE_BYTES, MAX_SOURCE_BYTES, strip_source
+    from scripts.make_scenes import check as check_scenes
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,6 +30,12 @@ LEGACY_PLUGIN_CONFIG = "plugins/better_partner.ini"
 CONFIG_MODULE = "src/lib/partner_config.luau"
 RELEASE_CONFIG_MODULE = "scripts/lib/partner_config.luau"
 DEBUG_LEVELS = {"off": "off", "errors": "errors", "verbose": "verbose", "0": "off", "1": "errors", "2": "verbose"}
+WHEEL_ICON_STYLES = {
+    "default": "default",
+    "native-muted": "native-muted",
+    "native-neutral": "native-neutral",
+    "upstream-original": "upstream-original",
+}
 ADAPTER = "plugins/BetterPartner.asi"
 LEGACY_ADAPTER = "plugins/BetterPartnerConfig.asi"
 ADAPTER_BUILD = "build/dist/BetterPartner.asi"
@@ -35,6 +43,12 @@ ASSETS = (
     "better_partner_app.png",
     "better_partner_badges.png",
     "better_partner_signs.png",
+    "alternates/better_partner_badges.native-muted.png",
+    "alternates/better_partner_badges.native-neutral.png",
+    "alternates/better_partner_badges.upstream-original.png",
+    "alternates/better_partner_signs.native-muted.png",
+    "alternates/better_partner_signs.native-neutral.png",
+    "alternates/better_partner_signs.upstream-original.png",
 )
 MODULES = (
     "partner_cars.luau",
@@ -56,6 +70,7 @@ MODULES = (
     "partner_talk_scenes.luau",
     "partner_texts.luau",
     "partner_title.luau",
+    "partner_wheel_font.luau",
 )
 PAYLOAD = (ENTRYPOINT, RELEASE_CONFIG, *(f"scripts/lib/{name}" for name in MODULES),
            *(f"scripts/{name}" for name in ASSETS))
@@ -136,6 +151,12 @@ def read_ini(text):
                 raise ValueError("config setting debug_level must be off, errors or verbose (or 0, 1, 2)")
             values[name] = DEBUG_LEVELS[value.lower()]
             continue
+        if name == "wheel_icon_style":
+            if value.lower() not in WHEEL_ICON_STYLES:
+                raise ValueError("config setting wheel_icon_style must be default, native-muted, native-neutral "
+                                 "or upstream-original")
+            values[name] = WHEEL_ICON_STYLES[value.lower()]
+            continue
         if value.lower() not in ("true", "false", "yes", "no", "1", "0", "on", "off"):
             raise ValueError(f"config setting {name} must be true or false")
         values[name] = value.lower() in ("true", "yes", "1", "on")
@@ -200,7 +221,7 @@ def module_values(path):
     if block:
         text = block.group(1)
     overrides = {}
-    for match in re.finditer(r'(?m)^[ \t]*([a-z][a-z0-9_]*)[ \t]*=[ \t]*(true|false|"(?:off|errors|verbose)")[ \t]*,?', text):
+    for match in re.finditer(r'(?m)^[ \t]*([a-z][a-z0-9_]*)[ \t]*=[ \t]*(true|false|"[^"\n]+")[ \t]*,?', text):
         value = match.group(2)
         overrides[match.group(1)] = value.strip('"') if value.startswith('"') else value == "true"
     return overrides
@@ -211,8 +232,8 @@ def render_ini(root, overrides=None):
     for name, value in (overrides or {}).items():
         if name not in config_source(root):
             continue
-        text = re.sub(rf"(?m)^({re.escape(name)}[ \t]*=[ \t]*)(?:true|false|yes|no|1|0|2|on|off|errors|verbose)",
-                      lambda match: match.group(1) + str(value).lower(), text, flags=re.I)
+        text = re.sub(rf"(?m)^({re.escape(name)}[ \t]*=[ \t]*)[^;\r\n#]+",
+                      lambda match: match.group(1) + str(value).lower(), text)
     return text.encode("utf-8")
 
 
@@ -263,6 +284,7 @@ def check(root, manifest, max_source_bytes=DEFAULT_MAX_SOURCE_BYTES):
     source = root / CONFIG_MODULE
     if not source.is_file() or source.read_bytes() != generated_config(root):
         raise ValueError("src/lib/partner_config.luau is stale; run --generate-config")
+    check_scenes(root / "src/data/partner_talk_scenes.tsv", root / "src/lib/partner_talk_scenes.luau")
     for source, _ in copies():
         if not (root / source).is_file():
             raise ValueError(f"missing release source: {source}")

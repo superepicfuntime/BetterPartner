@@ -14,6 +14,8 @@ return {
 	sale_notice = true,
 	-- Mention Meet up on the wheel when the original conversation cannot take a reply.
 	wheel_hint = true,
+	-- Wheel icon atlas style: upstream-original (default), default (fork atlas), native-muted or native-neutral.
+	wheel_icon_style = "upstream-original",
 	-- Opt in to a separate Better Partner SMS contact when the original conversation cannot take a reply.
 	sale_contact = false,
 	-- Show car-picker instructions; hiding them does not disable selection or highlighting.

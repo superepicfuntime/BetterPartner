@@ -13,16 +13,25 @@ function Config.level(value: any): string?
 		elseif value == "verbose" or value == "2" then "verbose" else nil
 end
 
+function Config.wheel_style(value: any): string?
+	if type(value) ~= "string" then return nil end
+	value = string.lower(value)
+	return if value == "default" or value == "native-muted" or value == "native-neutral"
+		or value == "upstream-original" then value else nil
+end
+
 function Config.new(storage: any, events: any?, logger: any?): any
 	local settings = {}
 	local live: { [string]: any } = {}
-	local seen, wait, last_error, invalid_stored = false, 0.0, nil, false
+	local seen, wait, last_error = false, 0.0, nil
+	local invalid_debug_stored, invalid_style_stored = false, false
 	local change: string? = nil
 	local function key(name: string): string
 		return "config:" .. name
 	end
 	local function valid(name: string, value: any): boolean
 		if name == "debug_level" then return Config.level(value) ~= nil end
+		if name == "wheel_icon_style" then return Config.wheel_style(value) ~= nil end
 		return type(defaults[name]) == "boolean" and type(value) == "boolean"
 	end
 	if events ~= nil then
@@ -37,9 +46,12 @@ function Config.new(storage: any, events: any?, logger: any?): any
 			if type(payload.settings) == "table" then
 				for name, value in payload.settings do
 					if valid(name, value) then
-						live[name] = if name == "debug_level" then Config.level(value) else value
+						live[name] = if name == "debug_level" then Config.level(value)
+							elseif name == "wheel_icon_style" then Config.wheel_style(value) else value
 					elseif name == "debug_level" and logger ~= nil then
 						logger("config adapter: invalid debug level")
+					elseif name == "wheel_icon_style" and logger ~= nil then
+						logger("config adapter: invalid wheel icon style")
 					end
 				end
 			end
@@ -61,24 +73,34 @@ function Config.new(storage: any, events: any?, logger: any?): any
 	end
 	function settings.get(name: string): any
 		local value = defaults[name]
-		if type(value) ~= "boolean" and name ~= "debug_level" then
+		if type(value) ~= "boolean" and name ~= "debug_level" and name ~= "wheel_icon_style" then
 			error("unknown Better Partner setting: " .. name)
 		end
 		local stored = storage.get(key(name))
 		if valid(name, stored) then
-			return if name == "debug_level" then Config.level(stored) else stored
-		elseif name == "debug_level" and stored ~= nil and not invalid_stored then
-			invalid_stored = true
+			return if name == "debug_level" then Config.level(stored)
+				elseif name == "wheel_icon_style" then Config.wheel_style(stored) else stored
+		elseif name == "debug_level" and stored ~= nil and not invalid_debug_stored then
+			invalid_debug_stored = true
 			if logger ~= nil then logger("invalid stored debug level; using the file default") end
+		elseif name == "wheel_icon_style" and stored ~= nil and not invalid_style_stored then
+			invalid_style_stored = true
+			if logger ~= nil then logger("invalid stored wheel icon style; using the file default") end
 		end
 		return if valid(name, live[name]) then live[name] else value
 	end
 	function settings.set(name: string, value: any): boolean
-		if type(defaults[name]) ~= "boolean" and name ~= "debug_level" then
+		if type(defaults[name]) ~= "boolean" and name ~= "debug_level" and name ~= "wheel_icon_style" then
 			error("unknown Better Partner setting: " .. name)
 		end
 		if not valid(name, value) then error("invalid Better Partner setting: " .. name) end
-		if name == "debug_level" then value = Config.level(value); invalid_stored = false end
+		if name == "debug_level" then
+			value = Config.level(value)
+			invalid_debug_stored = false
+		elseif name == "wheel_icon_style" then
+			value = Config.wheel_style(value)
+			invalid_style_stored = false
+		end
 		return storage.set(key(name), value) == true
 	end
 	function settings.level(): number
@@ -97,7 +119,7 @@ function Config.new(storage: any, events: any?, logger: any?): any
 				ok = false
 			end
 		end
-		seen, wait, invalid_stored = false, 0.0, false
+		seen, wait, invalid_debug_stored, invalid_style_stored = false, 0.0, false, false
 		return ok
 	end
 	return settings

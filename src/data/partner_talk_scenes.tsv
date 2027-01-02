@@ -1,0 +1,1459 @@
+context	id	tone	player	weight	cooldown	pick	needs	lines
+loot|order	g001	calm	L	5	240			pL32AC18A8:2,3,4,5,6;bJ1FDB06E6:1,2,3
+loot|order	g002	calm	J	5	240			pJ32AC18A8:1,2,3,4,5,6;bL1FDB06E6:1,2,3
+loot|order	g003	calm	L	5	240			pL5C80B8DA:1,2,3;bJB675908C:1,3
+loot|order	g004	calm	J	5	240			pJ5C80B8DA:1,2,3;bLB675908C:2,3,5
+loot|order	g003	lowkey	L	5	240			pL5C80B8DA:1,2,3;bJB675908C:1,3
+loot|order	g004	lowkey	J	5	240			pJ5C80B8DA:1,2,3;bLB675908C:2,3,5
+loot|order	g005	calm	L	4	300			pL8EDAE876:1,2,3;bJE3119EE3:1,3,4
+loot|order	g006	calm	J	4	300			pJ8EDAE876:1,3;bLE3119EE3:1,2,3,4
+loot|order	g007	calm	L	4	300			pLE33D787D:2;bJ1FDB06E6:1,2,3;pLD0AD8DD9:1,2,3
+loot|order	g008	calm	J	4	300			pJE33D787D:4,5,6;bL1FDB06E6:1,2,3;pJD0AD8DD9:1,2
+loot|order	g009	calm	L	4	400			pL1476846F:2;bJ9E8109E6:1,2
+loot|order	g010	calm	J	4	400			pJ1476846F:1;bL9E8109E6:1,2
+loot|order	g011	calm	L	4	400			pLC7DD89CF:1;bJ46D440D9:1,2
+loot|order	g012	calm	J	4	400			pJC7DD89CF:1,2;bL46D440D9:1,2
+loot|order	g013	calm	L	3	500			pLFA69F1AA:1;bJ46D440D9:1
+loot|order	g014	calm	J	3	500			pJFA69F1AA:1;bL46D440D9:1,2
+loot|order	g015	calm	L	3	600			pLCBB0D4C7:2;bJA9A7D34D:1
+loot|order	g016	calm	J	3	600			pJCBB0D4C7:1,2;bLA9A7D34D:1,2
+loot|order	g017	calm	L	4	400			pL2170D762:1;bJ0904D9B0:1,2
+loot|order	g018	calm	J	4	400			pJ2170D762:1;bL0904D9B0:1,2
+loot|order	g019	calm	L	3	400			pLE8489FBB:1,2;bJ96469604:1,2
+loot|order	g020	calm	J	3	400			pJE8489FBB:1,2;bL96469604:2
+loot|order	g019	lowkey	L	3	400			pLE8489FBB:1,2;bJ96469604:1,2
+loot|order	g020	lowkey	J	3	400			pJE8489FBB:1,2;bL96469604:2
+loot|order	g021	calm	L	3	400			pLB4B65904:2;bJF64F074C:1
+loot|order	g022	calm	J	3	400			pJB4B65904:2;bLF64F074C:1,2
+loot|order	g023	lowkey	L	4	300			pLD6FBAEEC:1,2;bJB12B97EE:1,2
+loot|order	g024	lowkey	J	4	300			pJD6FBAEEC:1,2;bLB12B97EE:1
+loot|order	g023	stealth	L	4	300			pLD6FBAEEC:1,2;bJB12B97EE:1,2
+loot|order	g024	stealth	J	4	300			pJD6FBAEEC:1,2;bLB12B97EE:1
+loot|order	g025	lowkey	L	4	300			pLE8489FBB:1,2;bJD0AD8DD9:1;pL1FDB06E6:2
+loot|order	g026	lowkey	J	4	300			pJE8489FBB:1,2;bLD0AD8DD9:1,2;pJ1FDB06E6:2
+loot|order	g025	stealth	L	4	300			pLE8489FBB:1,2;bJD0AD8DD9:1;pL1FDB06E6:2
+loot|order	g026	stealth	J	4	300			pJE8489FBB:1,2;bLD0AD8DD9:1,2;pJ1FDB06E6:2
+loot|order	g027	lowkey	L	3	300			pL961A0816:1;bJB6F494A4:1
+loot|order	g028	lowkey	J	3	300			pJ961A0816:1;bLB6F494A4:1,2
+loot|order	g027	stealth	L	3	300			pL961A0816:1;bJB6F494A4:1
+loot|order	g028	stealth	J	3	300			pJ961A0816:1;bLB6F494A4:1,2
+loot|order	g029	lowkey	L	4	300			pLA489633B:1;bJ94CE5735:1
+loot|order	g030	lowkey	J	4	300			pJA489633B:2;bL94CE5735:1
+loot|order	g031	intense	L	5	120			pLF5E703AD:1,2,3,4,5,6;bJ1FDB06E6:1,2,3
+loot|order	g032	intense	J	5	120			pJF5E703AD:1,2,3,4,5,6;bL1FDB06E6:1,2,3
+loot|order	g031	combat	L	5	120			pLF5E703AD:1,2,3,4,5,6;bJ1FDB06E6:1,2,3
+loot|order	g032	combat	J	5	120			pJF5E703AD:1,2,3,4,5,6;bL1FDB06E6:1,2,3
+loot|order	g033	intense	L	5	150			pLB591F311:1,2;bJ0C2CD582:1,2
+loot|order	g034	intense	J	5	150			pJB591F311:1,2;bL0C2CD582:1,2
+loot|order	g033	combat	L	5	150			pLB591F311:1,2;bJ0C2CD582:1,2
+loot|order	g034	combat	J	5	150			pJB591F311:1,2;bL0C2CD582:1,2
+loot|order	g035	intense	L	4	150			pL79058E11:1,2;bJ5818D4A2:1,2;pLA11E0484:1,2
+loot|order	g036	intense	J	4	150			pJ79058E11:1,2;bL5818D4A2:1,2;pJA11E0484:1,2
+loot|order	g035	combat	L	4	150			pL79058E11:1,2;bJ5818D4A2:1,2;pLA11E0484:1,2
+loot|order	g036	combat	J	4	150			pJ79058E11:1,2;bL5818D4A2:1,2;pJA11E0484:1,2
+loot|order	g037	intense	L	4	200		police	pL9C04855D:1;bJC905004A:2
+loot|order	g038	intense	L	4	200		police	pLA489633B:1;bJ8A36C5A7:1
+loot|order	g039	intense	L	4	200		police	pL5FB09ED7:1;bJ0C2CD582:1,2
+loot|order	g040	intense	J	4	200		police	pJ5FB09ED7:1;bL0C2CD582:1,2
+loot|answer	g041	calm	L	3	240			bJ46D440D9:1,2
+loot|answer	g042	calm	J	3	240			bL46D440D9:1,2
+loot|answer	g043	calm	L	2	240			bJ1FDB06E6:1,2,3
+loot|answer	g044	calm	J	2	240			bL1FDB06E6:1,2,3
+loot|answer	g043	intense	L	3	120			bJ1FDB06E6:1,2,3
+loot|answer	g044	intense	J	3	120			bL1FDB06E6:1,2,3
+loot|answer	g043	combat	L	3	120			bJ1FDB06E6:1,2,3
+loot|answer	g044	combat	J	3	120			bL1FDB06E6:1,2,3
+loot|answer	g045	lowkey	L	3	200			bJD0AD8DD9:1
+loot|answer	g046	lowkey	J	3	200			bLD0AD8DD9:1
+loot|answer	g045	stealth	L	3	200			bJD0AD8DD9:1
+loot|answer	g046	stealth	J	3	200			bLD0AD8DD9:1
+loot|during	g047	calm	L	5	300		goods:jewels	pL1D9D59CC:1,2;bJ1FDB06E6:1,2,3
+loot|during	g048	calm	J	5	300		goods:jewels	pJ1D9D59CC:1,2;bL1FDB06E6:1,2,3
+loot|during	g047	lowkey	L	5	300		goods:jewels	pL1D9D59CC:1,2;bJ1FDB06E6:1,2,3
+loot|during	g048	lowkey	J	5	300		goods:jewels	pJ1D9D59CC:1,2;bL1FDB06E6:1,2,3
+loot|during	g049	calm	L	5	300		goods:jewels	pL5013C12C:1,2;bJB675908C:1,3
+loot|during	g050	calm	J	5	300		goods:jewels	pJ5013C12C:1,2;bLB675908C:2,3,5
+loot|during	g051	stealth	L	4	300		goods:jewels	pLA23DA92A:1,2;bJD95C4C2E:1,2
+loot|during	g052	stealth	J	4	300		goods:jewels	pJA23DA92A:1,2;bLD95C4C2E:2
+loot|during	g053	intense	L	5	150		goods:jewels	pL074ED4C9:1,2;bJ0C2CD582:1,2
+loot|during	g054	intense	J	5	150		goods:jewels	pJ074ED4C9:1,2;bL0C2CD582:1,2
+loot|during	g053	combat	L	5	150		goods:jewels	pL074ED4C9:1,2;bJ0C2CD582:1,2
+loot|during	g054	combat	J	5	150		goods:jewels	pJ074ED4C9:1,2;bL0C2CD582:1,2
+loot|during	g055	calm	L	5	300		goods:cash	pL044178DA:1,2;bJ07EE7E26:1,2
+loot|during	g056	calm	J	5	300		goods:cash	pJ044178DA:1,2;bLE3119EE3:2
+loot|during	g057	stealth	L	4	300		goods:cash	pL0D5FDE85:1,2;bJD95C4C2E:1,2
+loot|during	g058	stealth	J	4	300		goods:cash	pJ0D5FDE85:1,2;bLD95C4C2E:2
+loot|during	g059	intense	L	5	150		goods:cash	pL1882DEDB:1,2;bJ0C2CD582:1,2
+loot|during	g060	intense	J	5	150		goods:cash	pJ1882DEDB:1,2;bL0C2CD582:1,2
+loot|during	g059	combat	L	5	150		goods:cash	pL1882DEDB:1,2;bJ0C2CD582:1,2
+loot|during	g060	combat	J	5	150		goods:cash	pJ1882DEDB:1,2;bL0C2CD582:1,2
+loot|during	g061	calm	L	5	300		goods:drugs	pL4B9017E6:1,2;bJD95C4C2E:1,2
+loot|during	g062	calm	J	5	300		goods:drugs	pJ4B9017E6:1,2;bLD95C4C2E:1,2
+loot|during	g061	lowkey	L	5	300		goods:drugs	pL4B9017E6:1,2;bJD95C4C2E:1,2
+loot|during	g062	lowkey	J	5	300		goods:drugs	pJ4B9017E6:1,2;bLD95C4C2E:1,2
+loot|during	g063	stealth	L	4	300		goods:drugs	pL9EDD1900:1,2;bJD95C4C2E:1,2
+loot|during	g064	stealth	J	4	300		goods:drugs	pJ9EDD1900:1,2;bLD95C4C2E:2
+loot|during	g065	intense	L	5	150		goods:drugs	pL40B9D94A:1,2;bJ1FDB06E6:1,2,3
+loot|during	g066	intense	J	5	150		goods:drugs	pJ40B9D94A:1,2;bL1FDB06E6:1,2,3
+loot|during	g065	combat	L	5	150		goods:drugs	pL40B9D94A:1,2;bJ1FDB06E6:1,2,3
+loot|during	g066	combat	J	5	150		goods:drugs	pJ40B9D94A:1,2;bL1FDB06E6:1,2,3
+loot|during	g077	calm	L	4	240		smashed>=1	pL0C028089:1,2;bJE62FC909:1,2
+loot|during	g078	calm	J	4	240		smashed>=1	pJ0C028089:1;bLE62FC909:1,2
+loot|during	g077	lowkey	L	4	240		smashed>=1	pL0C028089:1,2;bJE62FC909:1,2
+loot|during	g078	lowkey	J	4	240		smashed>=1	pJ0C028089:1;bLE62FC909:1,2
+loot|during	g079	calm	L	4	300		smashed>=1	pL01D0C67B:1;bJCE3443E4:2
+loot|during	g080	calm	J	4	300		smashed>=1	pJ01D0C67B:1;bLCE3443E4:1,2
+loot|during	g079	lowkey	L	4	300		smashed>=1	pL01D0C67B:1;bJCE3443E4:2
+loot|during	g080	lowkey	J	4	300		smashed>=1	pJ01D0C67B:1;bLCE3443E4:1,2
+loot|during	g081	calm	J	3	240		smashed>=1	bL21DDA823:1;pJD6FBAEEC:1,2
+loot|during	g082	calm	L	4	240		locked>=1	bJ8D33C82C:2;pL4A22215B:2
+loot|during	g083	calm	J	4	240		locked>=1	bL8D33C82C:2;pJ4A22215B:1
+loot|during	g082	lowkey	L	4	240		locked>=1	bJ8D33C82C:2;pL4A22215B:2
+loot|during	g083	lowkey	J	4	240		locked>=1	bL8D33C82C:2;pJ4A22215B:1
+loot|during	g084	calm	L	3	240		locked>=1	bJ176B26D2:1,2;pL72165260:1,2
+loot|during	g085	calm	J	3	240		locked>=1	bL176B26D2:1;pJ72165260:1
+loot|during	g086	calm	L	5	120		resumed	bJF9C9BEAA:1,2
+loot|during	g087	calm	J	5	120		resumed	bLF9C9BEAA:2
+loot|during	g088	calm	L	5	120		resumed	bJ29791A80:2
+loot|during	g089	calm	J	5	120		resumed	bL29791A80:2
+loot|during	g090	calm	L	5	120		resumed	pL0B806A73:1;bJF9C9BEAA:1
+loot|during	g091	calm	J	5	120		resumed	pJ0B806A73:1;bLF9C9BEAA:2
+loot|during	g090	lowkey	L	5	120		resumed	pL0B806A73:1;bJF9C9BEAA:1
+loot|during	g091	lowkey	J	5	120		resumed	pJ0B806A73:1;bLF9C9BEAA:2
+loot|during	g092	calm	L	5	150		pieces>=2	bJB676EAE9:1,2
+loot|during	g093	calm	J	5	150		pieces>=2	bLB676EAE9:1,2
+loot|during	g094	calm	L	5	240		pieces>=3	bJC1D12F96:1;pL8CDD9CDD:1,2
+loot|during	g095	calm	L	5	240		pieces>=3	bJ84C22DD6:1,2;pL9966129C:1
+loot|during	g096	calm	J	5	240		pieces>=3	bL84C22DD6:1,2;pJ9966129C:1,2
+loot|during	g097	calm	L	4	200		pieces>=2	bJD182E406:1,2;pLE33D4887:1,2
+loot|during	g098	calm	J	4	200		pieces>=2	bLD182E406:1,2;pJE33D4887:1,2
+loot|during	g099	calm	L	4	200		cash>=500	bJ7F6857A3:1,2
+loot|during	g100	calm	J	4	200		cash>=500	bL7F6857A3:1,2
+loot|during	g101	calm	L	4	240		cash>=1000	bJE33D4887:1,2;pLBFFA9C8F:1,2
+loot|during	g102	calm	J	4	240		cash>=1000	bLE33D4887:2;pJBFFA9C8F:1,2,3
+loot|during	g103	calm	J	4	240		seconds>=40	pJFED4B0AD:1,2;bL37AB00A7:1,2
+loot|during	g104	calm	L	4	240		seconds>=40	pLC029B17D:1,2;bJE7F540BA:2
+loot|during	g105	calm	J	4	240		seconds>=40	pJC029B17D:1,2;bLE7F540BA:1,2
+loot|during	g106	calm	L	5	300		seconds>=40	pLC029B17D:1,2;bJEFFABE59:1,2
+loot|during	g106	lowkey	L	5	300		seconds>=40	pLC029B17D:1,2;bJEFFABE59:1,2
+loot|during	g107	calm	L	3	300		seconds>=60	pLC029B17D:1,2;bJ767A1116:2
+loot|during	g108	calm	J	3	300		seconds>=60	pJAA29C088:1;bLC905004A:1,2
+loot|during	g109	calm	J	3	300		seconds>=60	pJ5AC2F3F4:1;bLD09DBFFA:1
+loot|during	g110	calm	L	3	300		seconds>=40	pLCBD1E6CC:1;bJ9D97A515:1,2
+loot|during	g111	lowkey	J	4	200			pJCBD1E6CC:1;bL37AB00A7:1
+loot|during	g112	lowkey	L	3	200			bJB12B97EE:1,2;pL1FDB06E6:2
+loot|during	g112	stealth	L	3	200			bJB12B97EE:1,2;pL1FDB06E6:2
+loot|during	g113	lowkey	L	3	200			pLB6F494A4:1,2;bJ94CE5735:1
+loot|during	g114	lowkey	J	3	200			pJB6F494A4:1;bL94CE5735:1
+loot|during	g113	stealth	L	3	200			pLB6F494A4:1,2;bJ94CE5735:1
+loot|during	g114	stealth	J	3	200			pJB6F494A4:1;bL94CE5735:1
+loot|during	g115	intense	L	5	120		police	pL9C04855D:1;bJE7F540BA:1,2
+loot|during	g116	intense	J	5	120		police	pJ9C04855D:1;bLE7F540BA:1,2
+loot|during	g117	intense	L	4	120		police	pLA489633B:1;bJ9D97A515:1
+loot|during	g118	intense	L	4	120			pLB510E073:1,2;bJC905004A:1,2
+loot|during	g119	intense	J	4	120			pJB510E073:1,2;bLC905004A:1,2
+loot|during	g120	combat	L	4	90		enemies	pL04718907:1;bJB490F5B4:1
+loot|during	g121	combat	J	4	90		enemies	pJ04718907:1;bLB490F5B4:2
+loot|during	g122	combat	L	4	90		enemies	pLA11E0484:1,2;bJE7F540BA:1,2
+loot|during	g123	combat	J	4	90		enemies	pJA11E0484:1,2;bLE7F540BA:1,2
+loot|done	g124	calm	L	5	200		pieces>=1	bJC6A10624:1,2,3;pL61668416:1,2
+loot|done	g125	calm	J	5	200		pieces>=1	bLC6A10624:1,2,3;pJ61668416:1,2
+loot|done	g126	calm	L	5	240		loot>=300	bJE2FEF2F1:1;pL5E9FF1F1:1
+loot|done	g127	calm	L	5	240			pLCE422C7E:1,2;bJFB212069:1,2,3
+loot|done	g128	calm	J	5	240			pJCE422C7E:1,2;bLFB212069:1,2
+loot|done	g129	calm	L	5	300		loot>=1000	bJ1B153129:1,2;pL8CFFCA8D:1,2
+loot|done	g130	calm	J	5	300		loot>=1000	bL1B153129:1,2;pJ8CFFCA8D:1,2
+loot|done	g131	calm	L	5	300		loot>=1000	bJ17ED72BD:1,2;pLBFFA9C8F:1,2
+loot|done	g132	calm	J	5	300		loot>=1000	bL17ED72BD:1,2;pJBFFA9C8F:1,2,3
+loot|done	g133	calm	L	4	300		loot>=1000	bJ1F6EA08A:1,2;pL8CD0AD2E:1
+loot|done	g134	calm	J	4	300		loot>=1000	bL1F6EA08A:1,2;pJ8CD0AD2E:2
+loot|done	g135	calm	L	4	300		loot>=1000	bJF02CC67A:1,2;pL6D4A492B:1,2
+loot|done	g136	calm	J	4	300		loot>=1000	bLF02CC67A:2;pJ6D4A492B:1
+loot|done	g137	calm	L	4	300		loot>=1000	pLCCA346E2:1,2;bJBFFA9C8F:1,3
+loot|done	g138	calm	J	4	300		loot>=1000	pJCCA346E2:1,2;bLBFFA9C8F:1,2
+loot|done	g139	calm	L	4	300		pieces>=5	pL9D58A46F:1,2;bJBFFA9C8F:2
+loot|done	g140	calm	J	4	300		pieces>=5	pJ9D58A46F:2;bLBFFA9C8F:1,2,3
+loot|done	g141	calm	L	3	400		loot>=2500	bJ018203A1:1;pLFD2D1F70:1
+loot|done	g142	calm	J	3	400		loot>=2500	bL018203A1:1,2;pJFD2D1F70:1
+loot|done	g143	calm	L	4	300		loot<300	bJ0CF9259C:1,2;pL9E670C00:1,2
+loot|done	g144	calm	J	4	300		loot<300	bL0CF9259C:1,2;pJ9E670C00:1,2
+loot|done	g145	calm	L	4	300		loot<150	bJ106AD9FB:1,2;pL9E670C00:2
+loot|done	g146	calm	J	4	300		loot<150	bL106AD9FB:2;pJ9E670C00:1,2
+loot|done	g147	lowkey	L	5	200			bJFB212069:1,2,3;pL6DAEC801:1,2
+loot|done	g148	lowkey	J	5	200			bLFB212069:1,2;pJ6DAEC801:1,2
+loot|done	g147	stealth	L	5	200			bJFB212069:1,2,3;pL6DAEC801:1,2
+loot|done	g148	stealth	J	5	200			bLFB212069:1,2;pJ6DAEC801:1,2
+loot|done	g149	lowkey	L	4	240			pL6DAEC801:1,2;bJFB212069:1
+loot|done	g150	lowkey	J	4	240			pJ6DAEC801:1,2;bLFB212069:1
+loot|done	g151	intense	L	5	120			bJC6A10624:3;pLD3BB5879:1,2
+loot|done	g152	intense	J	5	120			bLC6A10624:1,2,3;pJD3BB5879:2
+loot|done	g151	combat	L	5	120			bJC6A10624:3;pLD3BB5879:1,2
+loot|done	g152	combat	J	5	120			bLC6A10624:1,2,3;pJD3BB5879:2
+loot|done	g153	intense	L	4	150		police	bJE2FEF2F1:1;pL7F3A189E:1,2
+loot|done	g154	intense	L	4	150		police	bJ19169C53:2;pL7F3A189E:1,2
+loot|done	g155	intense	J	4	150		police	bL19169C53:1;pJ7F3A189E:1,2
+loot|done	g156	combat	L	4	120			bJC6A10624:3;pL17C176B3:1,2
+loot|done	g157	combat	J	4	120			bLC6A10624:1,2,3;pJ17C176B3:1,2
+loot|fail	g158	calm	L	5	200		reason:no_loot	bJ00C2FBFF:2;pL9E670C00:1,2
+loot|fail	g159	calm	J	5	200		reason:no_loot	bL00C2FBFF:1,2;pJ9E670C00:1
+loot|fail	g160	calm	L	5	200		reason:no_loot	pLCBA079C5:1,2;bJ2BFCD715:1,2
+loot|fail	g161	calm	J	5	200		reason:no_loot	pJCBA079C5:1,2;bL2BFCD715:1,2
+loot|fail	g162	calm	L	4	300		reason:no_loot	pLCBA079C5:1,2;bJC3D24013:1
+loot|fail	g163	calm	J	4	300		reason:no_loot	pJCBA079C5:1,2;bLC3D24013:1
+loot|fail	g164	calm	J	4	300		reason:no_loot	bL77BFFAD2:1,2;pJ22B9F380:1
+loot|fail	g165	calm	J	4	300		reason:no_loot	bLCE921588:1,2;pJ22B9F380:1
+loot|fail	g139	calm	L	4	200		reason:no_room	pL9D58A46F:1,2;bJBFFA9C8F:2
+loot|fail	g140	calm	J	4	200		reason:no_room	pJ9D58A46F:2;bLBFFA9C8F:1,2,3
+loot|fail	g139	lowkey	L	4	200		reason:no_room	pL9D58A46F:1,2;bJBFFA9C8F:2
+loot|fail	g140	lowkey	J	4	200		reason:no_room	pJ9D58A46F:2;bLBFFA9C8F:1,2,3
+loot|fail	g166	calm	L	4	200		reason:no_room	bJ86528319:1;pL8CFFCA8D:1
+loot|fail	g167	calm	L	4	200		reason:purse	bJ42E642D7:1,2;pLFD72C8C9:1,2
+loot|fail	g168	calm	J	4	200		reason:purse	bL42E642D7:1;pJFD72C8C9:1,2
+loot|fail	g169	calm	L	3	200		reason:failed	bJ61EFB8BB:1;pLF4B31C06:2
+loot|fail	g170	calm	J	3	200		reason:failed	bL61EFB8BB:2;pJF4B31C06:1,2
+loot|fail	g169	lowkey	L	3	200		reason:failed	bJ61EFB8BB:1;pLF4B31C06:2
+loot|fail	g170	lowkey	J	3	200		reason:failed	bL61EFB8BB:2;pJF4B31C06:1,2
+loot|fail	g171	lowkey	L	4	200			bJ2BFCD715:1,2;pL6DAEC801:1,2
+loot|fail	g172	lowkey	J	4	200			bL2BFCD715:1,2;pJ6DAEC801:1,2
+loot|fail	g171	stealth	L	4	200			bJ2BFCD715:1,2;pL6DAEC801:1,2
+loot|fail	g172	stealth	J	4	200			bL2BFCD715:1,2;pJ6DAEC801:1,2
+loot|fail	g173	intense	L	5	120			bJE2ACE7BD:1;pL7F3A189E:1,2
+loot|fail	g174	intense	J	5	120			bLE2ACE7BD:1;pJ7F3A189E:1,2
+loot|fail	g173	combat	L	5	120			bJE2ACE7BD:1;pL7F3A189E:1,2
+loot|fail	g174	combat	J	5	120			bLE2ACE7BD:1;pJ7F3A189E:1,2
+loot|fail	g175	intense	L	4	120		reason:left	pLE2ACE7BD:1;bJ7F3A189E:1,2
+loot|fail	g176	intense	J	4	120		reason:left	pJE2ACE7BD:1;bL7F3A189E:1,2
+first_bag|event	g139	calm	L	5	600			pL9D58A46F:1,2;bJBFFA9C8F:2
+first_bag|event	g140	calm	J	5	600			pJ9D58A46F:2;bLBFFA9C8F:1,2,3
+first_bag|event	g177	calm	L	5	600			pL2100C905:1;bJ294AD061:1
+first_bag|event	g178	calm	J	5	600			pJ2100C905:1;bL294AD061:2
+first_bag|event	g179	calm	L	4	600			bJ4C769634:1;pL273A1612:1
+first_bag|event	g180	intense	L	3	300			pL9D58A46F:2;bJE7F540BA:1,2
+first_bag|event	g181	intense	J	3	300			pJ9D58A46F:2;bLE7F540BA:1,2
+first_bag|event	g180	combat	L	3	300			pL9D58A46F:2;bJE7F540BA:1,2
+first_bag|event	g181	combat	J	3	300			pJ9D58A46F:2;bLE7F540BA:1,2
+first_bag|event	g182	lowkey	L	4	600			pL9D58A46F:1;bJBFFA9C8F:2
+first_bag|event	g183	lowkey	J	4	600			pJ9D58A46F:2;bLBFFA9C8F:3
+big_haul|event	g184	calm	L	5	600			bJ7BEB4CCD:1,2;pL23C151A6:1
+big_haul|event	g185	calm	J	5	600			bL7BEB4CCD:1,2;pJ23C151A6:1
+big_haul|event	g186	calm	J	5	600			bL146A32F5:1,2;pJBD68514F:1
+big_haul|event	g187	calm	L	5	600			pL146A32F5:1;bJEA511031:2
+big_haul|event	g188	calm	J	5	600			pJ146A32F5:1;bLEA511031:1,2
+big_haul|event	g189	calm	J	5	600			bLF02CC67A:1;pJC824D6A2:1
+big_haul|event	g190	calm	L	4	600			bJF02CC67A:1,2;pLF02CC67A:1
+big_haul|event	g191	calm	L	4	900			bJ23C151A6:1;pL23C151A6:1
+big_haul|event	g192	calm	L	4	900			pL7BEB4CCD:2;bJ9FECE157:2
+big_haul|event	g193	calm	J	4	900			pJ7BEB4CCD:1;bL9FECE157:2
+big_haul|event	g194	calm	L	4	900			bJFD2D1F70:1;pLFD2D1F70:1
+big_haul|event	g195	calm	L	3	900			bJ7BEB4CCD:1,2;pL4ACCA36B:1,2
+big_haul|event	g196	calm	J	3	900			bL7BEB4CCD:2;pJ4ACCA36B:1
+big_haul|event	g197	lowkey	L	4	600			bJCCA346E2:2;pLE33D4887:1
+big_haul|event	g198	lowkey	J	4	600			bLCCA346E2:1;pJE33D4887:1
+big_haul|event	g199	intense	L	4	400			bJF02CC67A:2;pL7F3A189E:1,2
+big_haul|event	g200	intense	J	4	400			bLF02CC67A:1;pJ7F3A189E:1,2
+big_haul|event	g199	combat	L	4	400			bJF02CC67A:2;pL7F3A189E:1,2
+big_haul|event	g200	combat	J	4	400			bLF02CC67A:1;pJ7F3A189E:1,2
+long_search|event	g201	calm	L	5	300			pLCBA079C5:1,2;bJ176B26D2:2
+long_search|event	g202	calm	J	5	300			pJCBA079C5:1,2;bL176B26D2:1
+long_search|event	g203	calm	L	4	300			bJ00C2FBFF:2;pL72165260:1
+long_search|event	g204	calm	J	4	300			bL00C2FBFF:1,2;pJ72165260:1
+long_search|event	g205	calm	L	4	300			pLC029B17D:1,2;bJD09DBFFA:1
+long_search|event	g206	calm	J	4	300			pJC029B17D:1,2;bLD09DBFFA:1
+long_search|event	g207	lowkey	L	4	300			pL39820204:1,2;bJD09DBFFA:1
+long_search|event	g208	lowkey	J	4	300			pJ39820204:1;bLD09DBFFA:1
+long_search|event	g209	intense	L	4	200			pLCB75FEA9:1,2;bJE7F540BA:1,2
+long_search|event	g210	intense	J	4	200			pJCB75FEA9:1;bLE7F540BA:1,2
+long_search|event	g209	combat	L	4	200			pLCB75FEA9:1,2;bJE7F540BA:1,2
+long_search|event	g210	combat	J	4	200			pJCB75FEA9:1;bLE7F540BA:1,2
+boot|order	g211	calm	L	5	240			pL19E8E2DC:1,2;bJE3119EE3:1,2,3,4
+boot|order	g212	calm	J	5	240			pJ19E8E2DC:1,2;bLE3119EE3:1,3,4
+boot|order	g213	calm	L	4	240			pLF9C7F147:1,2;bJB675908C:1,3
+boot|order	g214	calm	J	4	240			pJF9C7F147:1,2;bLB675908C:2,3,5
+boot|order	g215	calm	L	4	300		bag_cash	pL42E642D7:1,2;bJFD72C8C9:1,2
+boot|order	g216	calm	J	4	300		bag_cash	pJ42E642D7:1,2;bLFD72C8C9:1,2
+boot|order	g215	lowkey	L	4	300		bag_cash	pL42E642D7:1,2;bJFD72C8C9:1,2
+boot|order	g216	lowkey	J	4	300		bag_cash	pJ42E642D7:1,2;bLFD72C8C9:1,2
+boot|order	g217	calm	L	3	300		bag_cash	pL42E642D7:1;bJ96469604:1,2
+boot|order	g218	calm	J	3	300		bag_cash	pJ42E642D7:2;bL96469604:2
+boot|order	g219	lowkey	L	4	240			pLB513F8E4:1,2;bJD95C4C2E:1,2
+boot|order	g220	lowkey	J	4	240			pJB513F8E4:1,2;bLD95C4C2E:2
+boot|order	g219	stealth	L	4	240			pLB513F8E4:1,2;bJD95C4C2E:1,2
+boot|order	g220	stealth	J	4	240			pJB513F8E4:1,2;bLD95C4C2E:2
+boot|order	g221	intense	L	5	150			pL44D8D15C:1,2;bJ0C2CD582:1,2
+boot|order	g222	intense	J	5	150			pJ44D8D15C:1,2;bL0C2CD582:1,2
+boot|order	g221	combat	L	5	150			pL44D8D15C:1,2;bJ0C2CD582:1,2
+boot|order	g222	combat	J	5	150			pJ44D8D15C:1,2;bL0C2CD582:1,2
+boot|order	g223	intense	L	4	150			pL8F07C136:1,2;bJ1FDB06E6:1,2,3
+boot|order	g224	intense	J	4	150			pJ8F07C136:1,2;bL1FDB06E6:1,2,3
+boot|order	g223	combat	L	4	150			pL8F07C136:1,2;bJ1FDB06E6:1,2,3
+boot|order	g224	combat	J	4	150			pJ8F07C136:1,2;bL1FDB06E6:1,2,3
+boot|answer	g225	calm	L	3	240			bJB675908C:1,3
+boot|answer	g226	calm	J	3	240			bLB675908C:2,3,5
+boot|during	g095	calm	L	3	400			bJ84C22DD6:1,2;pL9966129C:1
+boot|during	g096	calm	J	3	400			bL84C22DD6:1,2;pJ9966129C:1,2
+boot|done	g227	calm	J	5	300			bL1AC23E6E:2;pJ9404EB2B:1,2
+boot|done	g228	calm	J	5	300			bLCF6A6A27:1;pJ8CFFCA8D:1,2
+boot|done	g229	calm	L	4	300			bJFB212069:1,2,3;pL61668416:1,2
+boot|done	g230	calm	J	4	300			bLFB212069:1,2;pJ61668416:1,2
+boot|done	g231	calm	J	4	300			bL1F6EA08A:1,2;pJF77668AB:1,2
+boot|done	g232	calm	L	3	400			bJ2390944E:2;pL2B3C9D2A:1,2
+boot|done	g233	lowkey	L	4	240			bJ9404EB2B:2;pL6DAEC801:1,2
+boot|done	g234	lowkey	J	4	240			bL9404EB2B:2;pJ6DAEC801:1,2
+boot|done	g151	intense	L	5	150			bJC6A10624:3;pLD3BB5879:1,2
+boot|done	g235	intense	J	5	150			bLC6A10624:1,2;pJD3BB5879:2
+boot|done	g151	combat	L	5	150			bJC6A10624:3;pLD3BB5879:1,2
+boot|done	g235	combat	J	5	150			bLC6A10624:1,2;pJD3BB5879:2
+boot|fail	g236	calm	L	5	200		reason:boot_full	bJ9D58A46F:2;pLBFFA9C8F:1,2,3
+boot|fail	g237	calm	J	5	200		reason:boot_full	bL9D58A46F:1;pJBFFA9C8F:2
+boot|fail	g236	lowkey	L	5	200		reason:boot_full	bJ9D58A46F:2;pLBFFA9C8F:1,2,3
+boot|fail	g237	lowkey	J	5	200		reason:boot_full	bL9D58A46F:1;pJBFFA9C8F:2
+boot|fail	g238	calm	J	4	200		reason:boot_part	bL9D58A46F:1;pJE1CCD6AA:1
+boot|fail	g239	calm	L	4	200		reason:boot_full	bJ2100C905:2;pLBFFA9C8F:3
+boot|fail	g240	calm	J	4	200		reason:boot_full	bL2100C905:1;pJBFFA9C8F:1,2,3
+boot|fail	g241	calm	L	5	200		reason:boot_far	bJ459EC5C6:2
+boot|fail	g242	calm	J	5	200		reason:boot_far	bL459EC5C6:1,2
+boot|fail	g243	calm	L	5	200		reason:boot_none	bJ9A41314A:2,3;pL195C4BEF:1
+boot|fail	g244	calm	J	5	200		reason:boot_none	bL9A41314A:1,3;pJ195C4BEF:1
+boot|fail	g245	calm	L	5	200		reason:boot_no_bag	bJEED9B511:2;pLE62FC909:1,2
+boot|fail	g246	calm	J	5	200		reason:boot_no_bag	bLEED9B511:2;pJE62FC909:1
+boot|fail	g247	calm	L	4	200		reason:boot_locked	bJ176B26D2:1;pL9E670C00:1
+boot|fail	g248	calm	L	4	200		reason:boot_locked	bJ5031DC83:2;pL22B9F380:1
+boot|fail	g249	calm	J	4	200		reason:boot_locked	bL5031DC83:2;pJ22B9F380:1
+boot|fail	g169	calm	L	3	200			bJ61EFB8BB:1;pLF4B31C06:2
+boot|fail	g170	calm	J	3	200			bL61EFB8BB:2;pJF4B31C06:1,2
+boot|fail	g173	intense	L	4	120			bJE2ACE7BD:1;pL7F3A189E:1,2
+boot|fail	g174	intense	J	4	120			bLE2ACE7BD:1;pJ7F3A189E:1,2
+boot|fail	g173	combat	L	4	120			bJE2ACE7BD:1;pL7F3A189E:1,2
+boot|fail	g174	combat	J	4	120			bLE2ACE7BD:1;pJ7F3A189E:1,2
+give|order	g250	calm	L	5	200		partner_bag,take:bag	pL0092C947:1,2;bJ5DD8F8D8:1;pL2B3C9D2A:1,2
+give|order	g251	calm	J	5	200		partner_bag,take:bag	pJ0092C947:1,2;bL5DD8F8D8:1,2;pJ2B3C9D2A:1,2
+give|order	g250	lowkey	L	5	200		partner_bag,take:bag	pL0092C947:1,2;bJ5DD8F8D8:1;pL2B3C9D2A:1,2
+give|order	g251	lowkey	J	5	200		partner_bag,take:bag	pJ0092C947:1,2;bL5DD8F8D8:1,2;pJ2B3C9D2A:1,2
+give|order	g252	calm	L	4	240		partner_bag,take:bag	pL0092C947:1,2;bJA4897C83:1,2
+give|order	g253	stealth	L	4	200		partner_bag,take:bag	pLAA70EA53:1;bJ096DCD37:2
+give|order	g254	stealth	J	4	200		partner_bag,take:bag	pJAA70EA53:1;bL096DCD37:1
+give|order	g255	intense	L	5	120		partner_bag,take:bag	pLA011D297:1,2;bJFECC0CCB:1,2
+give|order	g256	intense	J	5	120		partner_bag,take:bag	pJA011D297:1,2;bLFECC0CCB:1,2
+give|order	g255	combat	L	5	120		partner_bag,take:bag	pLA011D297:1,2;bJFECC0CCB:1,2
+give|order	g256	combat	J	5	120		partner_bag,take:bag	pJA011D297:1,2;bLFECC0CCB:1,2
+give|order	g257	calm	L	5	200		!partner_bag,give:bag	pL65A7C535:1,2;bJ94CE5735:1
+give|order	g258	calm	J	5	200		!partner_bag,give:bag	pJ65A7C535:1,2;bL94CE5735:1
+give|order	g257	lowkey	L	5	200		!partner_bag,give:bag	pL65A7C535:1,2;bJ94CE5735:1
+give|order	g258	lowkey	J	5	200		!partner_bag,give:bag	pJ65A7C535:1,2;bL94CE5735:1
+give|order	g259	calm	L	4	240		!partner_bag,give:bag	pL5DD8F8D8:1,2;bJ4CF2CD8E:1
+give|order	g260	intense	L	5	120		!partner_bag,give:bag	pLFECC0CCB:1,2;bJ1FDB06E6:1
+give|order	g261	intense	J	5	120		!partner_bag,give:bag	pJFECC0CCB:1,2;bL1FDB06E6:2
+give|order	g260	combat	L	5	120		!partner_bag,give:bag	pLFECC0CCB:1,2;bJ1FDB06E6:1
+give|order	g261	combat	J	5	120		!partner_bag,give:bag	pJFECC0CCB:1,2;bL1FDB06E6:2
+give|order	g262	calm	L	5	200		take:weapon	pL8F622CAB:1,2;bJ5DD8F8D8:1;pL2B3C9D2A:1,2
+give|order	g263	calm	J	5	200		take:weapon	pJ8F622CAB:1,2;bL5DD8F8D8:1,2;pJ2B3C9D2A:1,2
+give|order	g264	calm	L	4	240		take:weapon	pL80F58479:1,2;bJA4897C83:1,2;pL302C8E31:1,2
+give|order	g265	calm	L	3	300		take:weapon	pL696CF36B:1;bJ65A7C535:1,2
+give|order	g266	calm	J	3	300		take:weapon	pJ696CF36B:1;bL65A7C535:1,2
+give|order	g267	stealth	L	4	200		take:weapon	pL43E7EEBF:1;bJ65A7C535:1,2
+give|order	g268	stealth	J	4	200		take:weapon	pJ43E7EEBF:1;bL65A7C535:1,2
+give|order	g269	intense	L	5	120		take:weapon	pLFBF950DE:1,2;bJFECC0CCB:1,2
+give|order	g270	intense	J	5	120		take:weapon	pJFBF950DE:1,2;bLFECC0CCB:1,2
+give|order	g269	combat	L	5	120		take:weapon	pLFBF950DE:1,2;bJFECC0CCB:1,2
+give|order	g270	combat	J	5	120		take:weapon	pJFBF950DE:1,2;bLFECC0CCB:1,2
+give|order	g271	intense	L	4	120		take:weapon	pLFB08FC38:1,2;bJ7CFF2293:1,2
+give|order	g272	intense	J	4	120		take:weapon	pJFB08FC38:1,2;bL7CFF2293:1,2
+give|order	g271	combat	L	4	120		take:weapon	pLFB08FC38:1,2;bJ7CFF2293:1,2
+give|order	g272	combat	J	4	120		take:weapon	pJFB08FC38:1,2;bL7CFF2293:1,2
+give|order	g273	calm	J	5	200		give:weapon	pJA4897C83:1,2;bL2B3C9D2A:1,2;pJ79386288:1,2
+give|order	g274	calm	L	4	240		give:weapon	pL5DD8F8D8:1;bJD4955187:2
+give|order	g275	calm	J	4	240		give:weapon	pJ5DD8F8D8:2;bLD4955187:2
+give|order	g276	calm	L	4	300		give:weapon	pL65A7C535:1,2;bJABFABB0F:2
+give|order	g277	calm	J	4	300		give:weapon	pJ65A7C535:1,2;bLABFABB0F:2
+give|order	g278	intense	L	5	120		give:weapon	pLFECC0CCB:1,2;bJD86ED935:1,2
+give|order	g279	intense	J	5	120		give:weapon	pJFECC0CCB:1,2;bLD86ED935:1
+give|order	g278	combat	L	5	120		give:weapon	pLFECC0CCB:1,2;bJD86ED935:1,2
+give|order	g279	combat	J	5	120		give:weapon	pJFECC0CCB:1,2;bLD86ED935:1
+give|order	g280	calm	L	3	60			bJ94CE5735:1
+give|order	g281	calm	J	3	60			bL94CE5735:1
+give|order	g280	lowkey	L	3	60			bJ94CE5735:1
+give|order	g281	lowkey	J	3	60			bL94CE5735:1
+give|order	g280	stealth	L	3	60			bJ94CE5735:1
+give|order	g281	stealth	J	3	60			bL94CE5735:1
+give|order	g282	intense	L	3	60			bJ0C2CD582:1,2
+give|order	g283	intense	J	3	60			bL0C2CD582:1,2
+give|order	g282	combat	L	3	60			bJ0C2CD582:1,2
+give|order	g283	combat	J	3	60			bL0C2CD582:1,2
+give|answer	g280	calm	L	3	60			bJ94CE5735:1
+give|answer	g281	calm	J	3	60			bL94CE5735:1
+give|answer	g280	lowkey	L	3	60			bJ94CE5735:1
+give|answer	g281	lowkey	J	3	60			bL94CE5735:1
+give|answer	g282	intense	L	3	60			bJ0C2CD582:1,2
+give|answer	g283	intense	J	3	60			bL0C2CD582:1,2
+give|answer	g282	combat	L	3	60			bJ0C2CD582:1,2
+give|answer	g283	combat	J	3	60			bL0C2CD582:1,2
+give|done	g284	calm	L	3	300		give:any	bJ2B3C9D2A:1,2;pL572B5D5B:2
+give|done	g285	calm	J	3	300		give:any	bL2B3C9D2A:1,2;pJ572B5D5B:1,2
+give|done	g286	calm	L	3	300		take:any	pLD4955187:2;bJC73C4A83:1,2
+give|done	g287	calm	J	3	300		take:any	pJD4955187:2;bLC73C4A83:1
+give|fail	g288	calm	L	4	200		reason:hand_busy	bJD5A912C3:1
+give|fail	g289	calm	J	4	200		reason:hand_busy	bLD5A912C3:1
+give|fail	g290	calm	L	4	200		reason:hand_no	bJ5031DC83:2
+give|fail	g291	calm	J	4	200		reason:hand_no	bL5031DC83:2
+give|fail	g292	intense	L	3	120			bJ28827562:1
+give|fail	g293	intense	J	3	120			bL28827562:1
+give|fail	g292	combat	L	3	120			bJ28827562:1
+give|fail	g293	combat	J	3	120			bL28827562:1
+follow|order	g294	calm	L	5	240			pL3F65B9F5:1;bJA9297B1A:1,2
+follow|order	g295	calm	J	5	240			pJ3F65B9F5:1;bLA9297B1A:1,2
+follow|order	g296	calm	L	5	240		driving	pLC720D996:2,3;bJE3104D5D:1
+follow|order	g297	calm	J	5	240		driving	pJC720D996:1,3;bLE3104D5D:1
+follow|order	g298	calm	L	5	240		driving	pLE65D98FA:1,3;bJ4AE0C010:1,2,3
+follow|order	g299	calm	J	5	240		driving	pJE65D98FA:2,3;bL4AE0C010:1,2,3
+follow|order	g298	lowkey	L	5	240		driving	pLE65D98FA:1,3;bJ4AE0C010:1,2,3
+follow|order	g299	lowkey	J	5	240		driving	pJE65D98FA:2,3;bL4AE0C010:1,2,3
+follow|order	g300	calm	L	4	300			pL77573EA7:1,2;bJ1B3268E4:1
+follow|order	g301	calm	J	4	300			pJ77573EA7:1,2;bL1B3268E4:2
+follow|order	g302	calm	L	3	400			pLE957B7C8:1,2;bJ96469604:1,2
+follow|order	g303	calm	J	3	400			pJE957B7C8:1,2;bL96469604:2
+follow|order	g304	lowkey	L	4	300			pL15531B73:1;bJ2F2E049B:1,2
+follow|order	g305	lowkey	J	4	300			pJ15531B73:1,2;bL2F2E049B:2
+follow|order	g304	stealth	L	4	300			pL15531B73:1;bJ2F2E049B:1,2
+follow|order	g305	stealth	J	4	300			pJ15531B73:1,2;bL2F2E049B:2
+follow|order	g306	intense	L	5	200			pL57367EDF:1,2;bJ541F32CA:1
+follow|order	g307	intense	L	5	150			pL9DB8E391:1,2;bJ1FDB06E6:1,2,3
+follow|order	g308	intense	J	5	150			pJ9DB8E391:1,2;bL1FDB06E6:1,2,3
+follow|order	g307	combat	L	5	150			pL9DB8E391:1,2;bJ1FDB06E6:1,2,3
+follow|order	g308	combat	J	5	150			pJ9DB8E391:1,2;bL1FDB06E6:1,2,3
+follow|order	g309	intense	L	4	150			pLCE6A04CB:1,2;bJ0C2CD582:1,2
+follow|order	g310	intense	J	4	150			pJCE6A04CB:1,2;bL0C2CD582:1,2
+follow|order	g309	combat	L	4	150			pLCE6A04CB:1,2;bJ0C2CD582:1,2
+follow|order	g310	combat	J	4	150			pJCE6A04CB:1,2;bL0C2CD582:1,2
+follow|order	g311	intense	L	4	150		driving	pL56F51CE3:1,2;bJ7E373B35:1,2
+follow|order	g312	intense	J	4	150		driving	pJ56F51CE3:1,2,3;bL7E373B35:1,2
+follow|order	g311	combat	L	4	150		driving	pL56F51CE3:1,2;bJ7E373B35:1,2
+follow|order	g312	combat	J	4	150		driving	pJ56F51CE3:1,2,3;bL7E373B35:1,2
+follow|answer	g313	calm	L	4	240			bJA9297B1A:1,2
+follow|answer	g314	calm	J	4	240			bLA9297B1A:1,2
+follow|answer	g315	calm	L	3	240		driving	bJ6E95B828:1,2,3,4
+follow|answer	g316	calm	J	3	240		driving	bL6E95B828:1,2,3
+follow|answer	g317	intense	L	3	150			bJ7E373B35:1,2
+follow|answer	g318	intense	J	3	150			bL7E373B35:1,2
+follow|answer	g317	combat	L	3	150			bJ7E373B35:1,2
+follow|answer	g318	combat	J	3	150			bL7E373B35:1,2
+follow|during	g319	calm	L	5	240		picking	bJ027BC0C8:1,2;pL72165260:1,2
+follow|during	g320	calm	J	5	240		picking	bL027BC0C8:1,2;pJ72165260:1
+follow|during	g321	calm	J	4	240		picking	pJ4A22215B:1,2;bLD4242AA5:1,2
+follow|during	g321	lowkey	J	4	240		picking	pJ4A22215B:1,2;bLD4242AA5:1,2
+follow|during	g322	calm	L	4	240		picking	pLD951B359:1;bJ8CC2DD54:1
+follow|done	g323	calm	L	5	300			bJEA1F7C1E:2;pL603F77D0:1,2
+follow|done	g324	calm	J	5	300			bLEA1F7C1E:1;pJ603F77D0:2
+follow|done	g327	calm	L	4	300		!reason:steal_parked	bJCED2F47D:1,2;pLC6CCEDCF:1,2
+follow|done	g328	calm	J	4	300		!reason:steal_parked	bLCED2F47D:1,2;pJC6CCEDCF:1,2
+follow|done	g329	calm	L	4	300		!reason:steal_parked	pL30E3D759:1,2;bJBFFA9C8F:2
+follow|done	g330	calm	J	4	300		!reason:steal_parked	pJ30E3D759:2;bLBFFA9C8F:1,2,3
+follow|done	g331	calm	L	5	240		reason:steal_parked	bJ7F71166B:1,2;pLC492AEC2:1,2
+follow|done	g332	calm	J	5	240		reason:steal_parked	bL7F71166B:1,2;pJC492AEC2:1,2
+follow|done	g333	lowkey	L	4	240			bJCED2F47D:1,2
+follow|done	g334	lowkey	J	4	240			bLCED2F47D:1
+follow|done	g335	intense	L	5	150			bJ1549C256:1,2;pLD3BB5879:1,2
+follow|done	g336	intense	J	5	150			bL1549C256:1;pJD3BB5879:2
+follow|done	g335	combat	L	5	150			bJ1549C256:1,2;pLD3BB5879:1,2
+follow|done	g336	combat	J	5	150			bL1549C256:1;pJD3BB5879:2
+follow|fail	g337	calm	L	5	120		reason:steal_tracker	bJ69C71F6F:1,2;pL22B9F380:1
+follow|fail	g338	calm	J	5	120		reason:steal_tracker	bL69C71F6F:1,2;pJ22B9F380:1
+follow|fail	g337	lowkey	L	5	120		reason:steal_tracker	bJ69C71F6F:1,2;pL22B9F380:1
+follow|fail	g338	lowkey	J	5	120		reason:steal_tracker	bL69C71F6F:1,2;pJ22B9F380:1
+follow|fail	g339	calm	L	5	200		reason:steal_tracker	bJ69C71F6F:1,2;pL9E670C00:1,2
+follow|fail	g340	calm	J	5	200		reason:steal_tracker	bL69C71F6F:1,2;pJ9E670C00:1
+follow|fail	g341	calm	L	5	120		reason:steal_cloner	bJED5F5C6B:1,2;pL22B9F380:1
+follow|fail	g342	calm	J	5	120		reason:steal_cloner	bLED5F5C6B:1,2;pJ22B9F380:1
+follow|fail	g343	calm	L	4	120		reason:steal_shut	bJ5031DC83:2;pL9E670C00:1
+follow|fail	g344	calm	J	4	120		reason:steal_shut	bL5031DC83:2;pJ9E670C00:1
+follow|fail	g345	calm	L	4	120		reason:steal_wreck	bJ63025F17:1,2;pL22B9F380:1
+follow|fail	g346	calm	J	4	120		reason:steal_wreck	bL63025F17:2;pJ22B9F380:1
+follow|fail	g347	calm	L	4	120		reason:steal_wreck	bJ6440F1C4:2
+follow|fail	g348	calm	J	4	120		reason:steal_wreck	bL6440F1C4:1,2
+follow|fail	g241	calm	L	4	120		reason:steal_far	bJ459EC5C6:2
+follow|fail	g242	calm	J	4	120		reason:steal_far	bL459EC5C6:1,2
+follow|fail	g349	calm	L	4	120		reason:steal_yours	bJ1B18850D:1;pLE62FC909:1,2
+follow|fail	g350	calm	L	5	120		reason:no_car	bJ9A41314A:1,2,3
+follow|fail	g351	calm	J	5	120		reason:no_car	bL9A41314A:1,2,3
+follow|fail	g352	calm	L	3	120			bJ7090D9B3:1,2
+follow|fail	g353	calm	J	3	120			bL7090D9B3:1,2
+follow|fail	g352	lowkey	L	3	120			bJ7090D9B3:1,2
+follow|fail	g353	lowkey	J	3	120			bL7090D9B3:1,2
+follow|fail	g354	calm	L	3	200			bJ61EFB8BB:1;pL9E670C00:1
+follow|fail	g355	calm	J	3	200			bL61EFB8BB:2;pJ9E670C00:1
+follow|fail	g356	intense	L	4	120		reason:steal_wreck	bJ421E742A:1,2;pL0C2CD582:1,2
+follow|fail	g357	intense	J	4	120		reason:steal_wreck	bL421E742A:1,2;pJ0C2CD582:1,2
+follow|fail	g356	combat	L	4	120		reason:steal_wreck	bJ421E742A:1,2;pL0C2CD582:1,2
+follow|fail	g357	combat	J	4	120		reason:steal_wreck	bL421E742A:1,2;pJ0C2CD582:1,2
+follow|fail	g173	intense	L	3	120			bJE2ACE7BD:1;pL7F3A189E:1,2
+follow|fail	g174	intense	J	3	120			bLE2ACE7BD:1;pJ7F3A189E:1,2
+follow|fail	g173	combat	L	3	120			bJE2ACE7BD:1;pL7F3A189E:1,2
+follow|fail	g174	combat	J	3	120			bLE2ACE7BD:1;pJ7F3A189E:1,2
+mycar|order	g358	calm	L	5	300			pL50AE63EF:1,2;bJ15F2B47F:1,2
+mycar|order	g359	calm	J	5	300			pJ50AE63EF:1,2;bL15F2B47F:1,2
+mycar|order	g360	calm	L	5	300			pLC6576BB3:1;bJ15F2B47F:1,2
+mycar|order	g361	calm	J	5	300			pJC6576BB3:1;bL15F2B47F:1,2
+mycar|order	g362	calm	J	4	400			pJ875DFE7E:1;bLBD83D4B3:1,3
+mycar|order	g363	calm	L	4	400			pL3F65B9F5:1,2;bJE3119EE3:1,2,3
+mycar|order	g364	calm	J	4	400			pJ3F65B9F5:1;bLE3119EE3:1,3,4
+mycar|order	g365	calm	L	3	400		far	pL50AE63EF:2;bJ6E95B828:3
+mycar|order	g366	calm	J	3	400		far	pJ50AE63EF:1;bL6E95B828:1,3
+mycar|order	g367	lowkey	L	4	300			pL15531B73:1,2;bJ15F2B47F:1
+mycar|order	g368	lowkey	J	4	300			pJ15531B73:1,2;bL15F2B47F:1,2
+mycar|order	g367	stealth	L	4	300			pL15531B73:1,2;bJ15F2B47F:1
+mycar|order	g368	stealth	J	4	300			pJ15531B73:1,2;bL15F2B47F:1,2
+mycar|order	g369	intense	L	5	200			pLF403605F:1,2;bJ4996333F:1
+mycar|order	g369	combat	L	5	200			pLF403605F:1,2;bJ4996333F:1
+mycar|order	g370	intense	L	5	200			pLF403605F:1,2;bJ0C2CD582:1,2
+mycar|order	g371	intense	J	5	200			pJF403605F:1,2;bL0C2CD582:1,2
+mycar|order	g370	combat	L	5	200			pLF403605F:1,2;bJ0C2CD582:1,2
+mycar|order	g371	combat	J	5	200			pJF403605F:1,2;bL0C2CD582:1,2
+mycar|order	g372	intense	J	4	200			pJD5811C2B:1;bL1FDB06E6:1,2,3
+mycar|order	g372	combat	J	4	200			pJD5811C2B:1;bL1FDB06E6:1,2,3
+mycar|order	g373	intense	L	4	200			pLCE6A04CB:1;bJ023B307B:1
+mycar|order	g373	combat	L	4	200			pLCE6A04CB:1;bJ023B307B:1
+mycar|answer	g374	calm	L	3	300			bJ15F2B47F:1,2
+mycar|answer	g375	calm	J	3	300			bL15F2B47F:1,2
+mycar|answer	g376	intense	L	3	300			bJ6E95B828:3
+mycar|answer	g377	intense	J	3	300			bL6E95B828:1,3
+mycar|answer	g376	combat	L	3	300			bJ6E95B828:3
+mycar|answer	g377	combat	J	3	300			bL6E95B828:1,3
+mycar|done	g378	calm	L	5	300			bJBD83D4B3:1,3;pLD4955187:2
+mycar|done	g379	calm	J	5	300			bLF5951BFE:1,2;pJ7F71166B:2
+mycar|done	g380	calm	L	5	300			bJBD83D4B3:2;pL8CDD9CDD:1,2
+mycar|done	g381	calm	L	4	300			bJ3504113C:1;pL2B3C9D2A:1,2
+mycar|done	g382	calm	J	4	300			bL3504113C:1;pJ2B3C9D2A:1,2
+mycar|done	g383	calm	J	4	300			bLF5951BFE:1;pJD4955187:2
+mycar|done	g384	lowkey	L	4	240			bJCCA0B829:1,2
+mycar|done	g385	lowkey	J	4	240			bLCCA0B829:1
+mycar|done	g386	intense	L	5	200			bJ0872BFA9:1,2;pL23C50C69:1
+mycar|done	g387	intense	J	5	200			bL0872BFA9:1,2;pJ23C50C69:2
+mycar|done	g386	combat	L	5	200			bJ0872BFA9:1,2;pL23C50C69:1
+mycar|done	g387	combat	J	5	200			bL0872BFA9:1,2;pJ23C50C69:2
+mycar|done	g388	intense	L	5	200			bJ470EBB70:1;pL23C50C69:1,2
+mycar|done	g388	combat	L	5	200			bJ470EBB70:1;pL23C50C69:1,2
+mycar|fail	g389	calm	J	5	200		reason:bring_stuck	bLE0ADFE38:1;pJ22B9F380:1
+mycar|fail	g389	lowkey	J	5	200		reason:bring_stuck	bLE0ADFE38:1;pJ22B9F380:1
+mycar|fail	g390	calm	L	5	200		reason:bring_stuck	bJE0ADFE38:1;pL9E670C00:1
+mycar|fail	g390	lowkey	L	5	200		reason:bring_stuck	bJE0ADFE38:1;pL9E670C00:1
+mycar|fail	g391	calm	L	4	200		reason:no_delivery	bJ62846563:1,2
+mycar|fail	g392	calm	J	4	200		reason:no_delivery	bL62846563:1,2
+mycar|fail	g393	calm	L	4	200		reason:no_car	bJ9A41314A:2,3
+mycar|fail	g394	calm	J	4	200		reason:no_car	bL9A41314A:1,3
+mycar|fail	g169	calm	L	3	200			bJ61EFB8BB:1;pLF4B31C06:2
+mycar|fail	g170	calm	J	3	200			bL61EFB8BB:2;pJF4B31C06:1,2
+mycar|fail	g292	intense	L	3	200			bJ28827562:1
+mycar|fail	g293	intense	J	3	200			bL28827562:1
+mycar|fail	g292	combat	L	3	200			bJ28827562:1
+mycar|fail	g293	combat	J	3	200			bL28827562:1
+mycar|fail	g356	intense	L	4	200		reason:bring_stuck	bJ421E742A:1,2;pL0C2CD582:1,2
+mycar|fail	g357	intense	J	4	200		reason:bring_stuck	bL421E742A:1,2;pJ0C2CD582:1,2
+mycar|fail	g356	combat	L	4	200		reason:bring_stuck	bJ421E742A:1,2;pL0C2CD582:1,2
+mycar|fail	g357	combat	J	4	200		reason:bring_stuck	bL421E742A:1,2;pJ0C2CD582:1,2
+sell|order	g395	calm	L	5	300			pL275EE9E6:1,2,3;bJE3119EE3:1,2,3,4
+sell|order	g396	calm	J	5	300			pJ275EE9E6:1,2,3;bLE3119EE3:1,2,3,4
+sell|order	g395	lowkey	L	5	300			pL275EE9E6:1,2,3;bJE3119EE3:1,2,3,4
+sell|order	g396	lowkey	J	5	300			pJ275EE9E6:1,2,3;bLE3119EE3:1,2,3,4
+sell|order	g397	calm	L	4	300			pLF55A9FEC:1,2;bJ9E8109E6:1,2
+sell|order	g398	calm	J	4	300			pJF55A9FEC:2;bL9E8109E6:1,2
+sell|order	g399	calm	L	4	300			pL031A5BF5:1,2;bJE3119EE3:1,3,4;pL5ADE044F:1,2
+sell|order	g400	calm	J	4	300			pJ031A5BF5:1,2;bLE3119EE3:1,2,3,4;pJ5ADE044F:1
+sell|order	g401	calm	L	4	300			pL275EE9E6:1,2,3;bJB675908C:1,3;pL16FB6237:1,2
+sell|order	g402	calm	J	4	300			pJ275EE9E6:1,2,3;bLB675908C:2,3,5;pJ16FB6237:1,2
+sell|order	g403	lowkey	L	4	300			pL275EE9E6:1,2,3;bJCE38C134:1,2;pL5ADE044F:1
+sell|order	g404	lowkey	J	4	300			pJ275EE9E6:1,2,3;bLCE38C134:2;pJ5ADE044F:1
+sell|order	g405	intense	L	5	200			pL77044A57:1,2,3;bJ0C2CD582:1,2
+sell|order	g406	intense	J	5	200			pJ77044A57:1,2,3;bL0C2CD582:1,2
+sell|order	g405	combat	L	5	200			pL77044A57:1,2,3;bJ0C2CD582:1,2
+sell|order	g406	combat	J	5	200			pJ77044A57:1,2,3;bL0C2CD582:1,2
+sell|order	g407	intense	L	4	200			pL77044A57:1,2,3;bJCDBFB589:2,3
+sell|order	g408	intense	J	4	200			pJ77044A57:1,2,3;bLCDBFB589:4
+sell|order	g407	combat	L	4	200			pL77044A57:1,2,3;bJCDBFB589:2,3
+sell|order	g408	combat	J	4	200			pJ77044A57:1,2,3;bLCDBFB589:4
+sell|answer	g409	calm	L	3	300			bJE3119EE3:1,2,3,4
+sell|answer	g410	calm	J	3	300			bLE3119EE3:1,2,3,4
+sell|done	g411	calm	L	5	300		reason:ready_sell	bJBA46E4CF:1,2;pL58E6F18E:4,5
+sell|done	g412	calm	J	5	300		reason:ready_sell	bLBA46E4CF:1;pJ58E6F18E:2
+sell|done	g413	calm	L	4	300		reason:ready_sell	bJ9E8109E6:2;pLC4258BC4:2
+sell|done	g414	calm	J	4	300		reason:ready_sell	bL9E8109E6:1;pJC4258BC4:1
+sell|done	g415	lowkey	L	4	300			bJBA46E4CF:1;pL5ADE044F:1,2
+sell|done	g416	lowkey	J	4	300			bLBA46E4CF:1;pJ5ADE044F:1
+sell|done	g417	intense	L	4	200			bJ0C2CD582:1,2;pLE8F7EB78:1,2
+sell|done	g418	intense	J	4	200			bL0C2CD582:1,2;pJE8F7EB78:1,2
+sell|done	g417	combat	L	4	200			bJ0C2CD582:1,2;pLE8F7EB78:1,2
+sell|done	g418	combat	J	4	200			bL0C2CD582:1,2;pJE8F7EB78:1,2
+sell|fail	g393	calm	L	4	200		reason:no_car	bJ9A41314A:2,3
+sell|fail	g394	calm	J	4	200		reason:no_car	bL9A41314A:1,3
+sell|fail	g354	calm	L	4	200			bJ61EFB8BB:1;pL9E670C00:1
+sell|fail	g355	calm	J	4	200			bL61EFB8BB:2;pJ9E670C00:1
+sell|fail	g354	lowkey	L	4	200			bJ61EFB8BB:1;pL9E670C00:1
+sell|fail	g355	lowkey	J	4	200			bL61EFB8BB:2;pJ9E670C00:1
+sell|fail	g337	calm	L	3	200		reason:steal_tracker	bJ69C71F6F:1,2;pL22B9F380:1
+sell|fail	g338	calm	J	3	200		reason:steal_tracker	bL69C71F6F:1,2;pJ22B9F380:1
+sell|fail	g173	intense	L	4	200			bJE2ACE7BD:1;pL7F3A189E:1,2
+sell|fail	g174	intense	J	4	200			bLE2ACE7BD:1;pJ7F3A189E:1,2
+sell|fail	g173	combat	L	4	200			bJE2ACE7BD:1;pL7F3A189E:1,2
+sell|fail	g174	combat	J	4	200			bLE2ACE7BD:1;pJ7F3A189E:1,2
+haul|order	g426	calm	L	4	300			pLC3B9EE09:2;bJ9E8109E6:1,2
+haul|order	g427	calm	J	4	300			pJC3B9EE09:1;bL9E8109E6:1
+haul|order	g428	calm	L	5	300			pLBA46E4CF:1,2;bJ8F0CBE6E:1,2
+haul|order	g429	calm	J	5	300			pJBA46E4CF:1,2;bL8F0CBE6E:1,2
+haul|order	g430	calm	L	5	300			pLC3B9EE09:1,2;bJ61668416:1,2
+haul|order	g431	calm	J	5	300			pJC3B9EE09:1;bL61668416:1,2
+haul|order	g432	calm	L	4	300		bag_cash	pL42E642D7:1;bJFD72C8C9:1,2
+haul|order	g216	calm	J	4	300		bag_cash	pJ42E642D7:1,2;bLFD72C8C9:1,2
+haul|order	g432	lowkey	L	4	300		bag_cash	pL42E642D7:1;bJFD72C8C9:1,2
+haul|order	g216	lowkey	J	4	300		bag_cash	pJ42E642D7:1,2;bLFD72C8C9:1,2
+haul|order	g433	calm	L	3	400			pLC3B9EE09:2;bJ84C22DD6:1,2;pL9966129C:1
+haul|order	g434	lowkey	L	4	300			pLC3B9EE09:1,2;bJE789758C:1,2,3,4,5
+haul|order	g435	lowkey	J	4	300			pJC3B9EE09:1;bLE789758C:1,2,5
+haul|order	g436	intense	L	4	200			pLD3BB5879:1,2;bJ7F3A189E:1,2
+haul|order	g437	intense	J	4	200			pJD3BB5879:2;bL7F3A189E:1,2
+haul|order	g436	combat	L	4	200			pLD3BB5879:1,2;bJ7F3A189E:1,2
+haul|order	g437	combat	J	4	200			pJD3BB5879:2;bL7F3A189E:1,2
+haul|answer	g438	calm	L	3	300			bJ61668416:1,2
+haul|answer	g439	calm	J	3	300			bL61668416:1,2
+haul|during	g440	calm	L	5	300			pL84C22DD6:1,2;bJ9966129C:1,2
+haul|during	g441	calm	J	5	300			pJ84C22DD6:1,2;bL9966129C:1
+haul|during	g442	calm	L	4	400			bJ146A32F5:1;pLEA511031:1,2
+haul|during	g443	lowkey	L	4	300		police	bJ759B44A6:1;pLFD72C8C9:1,2
+haul|during	g444	lowkey	J	4	300		police	bL759B44A6:1;pJFD72C8C9:1,2
+haul|done	g445	calm	L	5	300			bJ3070C734:1,2,3;pLBA46E4CF:1
+haul|done	g446	calm	J	5	300			bL3070C734:1,2,3;pJBA46E4CF:1,2
+haul|done	g447	calm	L	4	300			bJ3070C734:1,2,3;pL8CFFCA8D:1
+haul|done	g448	calm	J	4	300			bL3070C734:1,2,3;pJ8CFFCA8D:1,2
+haul|done	g449	lowkey	L	4	300			bJCE9A7DB2:2;pL94CE5735:1
+haul|done	g450	lowkey	J	4	300			bLCE9A7DB2:1;pJ94CE5735:1
+haul|done	g451	intense	L	3	200			bJ3070C734:1;pLD3BB5879:1,2
+haul|done	g452	intense	J	3	200			bL3070C734:1;pJD3BB5879:2
+haul|done	g451	combat	L	3	200			bJ3070C734:1;pLD3BB5879:1,2
+haul|done	g452	combat	J	3	200			bL3070C734:1;pJD3BB5879:2
+haul|fail	g245	calm	L	5	200		reason:haul_empty	bJEED9B511:2;pLE62FC909:1,2
+haul|fail	g246	calm	J	5	200		reason:haul_empty	bLEED9B511:2;pJE62FC909:1
+haul|fail	g453	calm	L	4	200		reason:haul_empty	bJ72B3B85D:1;pL195C4BEF:1
+haul|fail	g454	calm	L	3	200			bJ9E670C00:1;pL22B9F380:1
+haul|fail	g455	calm	J	3	200			bL9E670C00:1;pJ22B9F380:1
+haul|fail	g454	lowkey	L	3	200			bJ9E670C00:1;pL22B9F380:1
+haul|fail	g455	lowkey	J	3	200			bL9E670C00:1;pJ22B9F380:1
+haul|fail	g173	intense	L	3	200			bJE2ACE7BD:1;pL7F3A189E:1,2
+haul|fail	g174	intense	J	3	200			bLE2ACE7BD:1;pJ7F3A189E:1,2
+haul|fail	g173	combat	L	3	200			bJE2ACE7BD:1;pL7F3A189E:1,2
+haul|fail	g174	combat	J	3	200			bLE2ACE7BD:1;pJ7F3A189E:1,2
+fence|order	g456	calm	L	5	300			pL54CD7625:1,2,3,4;bJE3119EE3:1,2,3,4
+fence|order	g457	calm	J	5	300			pJ54CD7625:1,2,3,4;bLE3119EE3:1,2,3,4
+fence|order	g458	calm	L	5	300			pL2AB55BD5:1,2,3,4;bJE3119EE3:1,2,3,4;pLC4258BC4:2
+fence|order	g459	calm	L	4	300			pL670FF114:1,2,3,4;bJE3119EE3:1,2,3,4
+fence|order	g460	calm	J	4	300			pJ670FF114:1,2,3,4;bLE3119EE3:1,2,3,4
+fence|order	g461	calm	L	4	300			pL2AB55BD5:1,2,3,4;bJB675908C:1,3;pL16FB6237:1,2
+fence|order	g462	calm	J	4	300			pJ2AB55BD5:1,2,3,4;bLB675908C:2,3,5;pJ16FB6237:1,2
+fence|order	g463	lowkey	L	5	300			pLE851A1F5:1,2,3,4;bJE3119EE3:1,3,4
+fence|order	g464	lowkey	J	5	300			pJE851A1F5:1,2,3,4;bLE3119EE3:1,3,4
+fence|order	g465	intense	L	4	200			pLBEA98328:1;bJ158FC396:3
+fence|order	g466	intense	J	4	200			pJBEA98328:1;bL158FC396:2
+fence|order	g465	combat	L	4	200			pLBEA98328:1;bJ158FC396:3
+fence|order	g466	combat	J	4	200			pJBEA98328:1;bL158FC396:2
+fence|answer	g409	calm	L	3	120			bJE3119EE3:1,2,3,4
+fence|answer	g467	calm	J	3	120			bLE3119EE3:1,3,4
+fence|answer	g409	lowkey	L	3	120			bJE3119EE3:1,2,3,4
+fence|answer	g467	lowkey	J	3	120			bLE3119EE3:1,3,4
+fence|answer	g468	intense	L	3	120			bJ158FC396:3
+fence|answer	g469	intense	J	3	120			bL158FC396:2
+fence|answer	g468	combat	L	3	120			bJ158FC396:3
+fence|answer	g469	combat	J	3	120			bL158FC396:2
+fence|done	g470	calm	L	5	300			pLDC256350:1;bJ9686029A:1,2,3,4
+fence|done	g471	calm	L	5	300			bJ9686029A:2;pL8CFFCA8D:1,2
+fence|done	g472	calm	J	5	300			bL9686029A:4;pJ8CFFCA8D:1,2
+fence|done	g473	calm	L	4	300			bJCCA346E2:1,2;pLBFFA9C8F:2
+fence|done	g474	calm	J	4	300			bLCCA346E2:2;pJBFFA9C8F:2
+fence|done	g475	lowkey	L	4	300			bJ07EE7E26:3;pL8CFFCA8D:1
+fence|done	g476	lowkey	J	4	300			bL07EE7E26:2;pJ8CFFCA8D:1,2
+fence|done	g477	intense	L	3	200			bJ07EE7E26:3;pL7F3A189E:1,2
+fence|done	g478	intense	J	3	200			bL07EE7E26:2;pJ7F3A189E:1,2
+fence|done	g477	combat	L	3	200			bJ07EE7E26:3;pL7F3A189E:1,2
+fence|done	g478	combat	J	3	200			bL07EE7E26:2;pJ7F3A189E:1,2
+fence|fail	g354	calm	L	4	200			bJ61EFB8BB:1;pL9E670C00:1
+fence|fail	g355	calm	J	4	200			bL61EFB8BB:2;pJ9E670C00:1
+fence|fail	g354	lowkey	L	4	200			bJ61EFB8BB:1;pL9E670C00:1
+fence|fail	g355	lowkey	J	4	200			bL61EFB8BB:2;pJ9E670C00:1
+fence|fail	g173	intense	L	3	200			bJE2ACE7BD:1;pL7F3A189E:1,2
+fence|fail	g174	intense	J	3	200			bLE2ACE7BD:1;pJ7F3A189E:1,2
+fence|fail	g173	combat	L	3	200			bJE2ACE7BD:1;pL7F3A189E:1,2
+fence|fail	g174	combat	J	3	200			bLE2ACE7BD:1;pJ7F3A189E:1,2
+drive|order	g479	calm	L	5	240			pL4A3A54B2:1,2;bJBD83D4B3:1,3
+drive|order	g480	calm	J	5	240			pJ4A3A54B2:1,2;bLBD83D4B3:1,2,3
+drive|order	g481	calm	L	5	300			pL4A3A54B2:1,2;bJBD83D4B3:2
+drive|order	g482	calm	L	5	300			pL4A3A54B2:1,2;bJF4693463:1,2,3;pL85E2DE5A:1
+drive|order	g483	calm	J	5	300			pJ4A3A54B2:1,2;bLF4693463:1,2,3;pJ85E2DE5A:1
+drive|order	g484	calm	L	4	300			pLF1C2617E:1;bJD95C4C2E:1,2
+drive|order	g485	calm	J	4	300			pJF1C2617E:1,2;bLD95C4C2E:1,2
+drive|order	g486	calm	L	4	300			pLFB5792B5:1,2;bJB675908C:1,3
+drive|order	g487	calm	J	4	300			pJFB5792B5:1,2;bLB675908C:2,3,5
+drive|order	g488	calm	L	3	300			pL01BE25A1:1,2;bJ1FDB06E6:1
+drive|order	g489	calm	J	3	300			pJ01BE25A1:1,2;bL1FDB06E6:2
+drive|order	g490	lowkey	L	4	240			pLFB5792B5:1;bJF4693463:1,2,3
+drive|order	g491	lowkey	J	4	240			pJFB5792B5:2;bLF4693463:1,2,3
+drive|order	g490	stealth	L	4	240			pLFB5792B5:1;bJF4693463:1,2,3
+drive|order	g491	stealth	J	4	240			pJFB5792B5:2;bLF4693463:1,2,3
+drive|order	g492	intense	L	5	120			pL33F508C3:1,2;bJ380B11DD:1,2
+drive|order	g493	intense	J	5	120			pJ33F508C3:1,2;bL380B11DD:1,2
+drive|order	g492	combat	L	5	120			pL33F508C3:1,2;bJ380B11DD:1,2
+drive|order	g493	combat	J	5	120			pJ33F508C3:1,2;bL380B11DD:1,2
+drive|order	g494	intense	L	4	120			pL2591247C:1,2;bJ1FDB06E6:1,2,3
+drive|order	g495	intense	J	4	120			pJ2591247C:1,2;bL1FDB06E6:1,2,3
+drive|order	g494	combat	L	4	120			pL2591247C:1,2;bJ1FDB06E6:1,2,3
+drive|order	g495	combat	J	4	120			pJ2591247C:1,2;bL1FDB06E6:1,2,3
+drive|order	g496	intense	L	4	120			pL4612CCC9:1,2;bJ0C2CD582:1,2
+drive|order	g497	intense	J	4	120			pJ4612CCC9:1,2;bL0C2CD582:1,2
+drive|order	g496	combat	L	4	120			pL4612CCC9:1,2;bJ0C2CD582:1,2
+drive|order	g497	combat	J	4	120			pJ4612CCC9:1,2;bL0C2CD582:1,2
+drive|answer	g498	calm	L	3	240			bJBD83D4B3:1,3
+drive|answer	g499	calm	J	3	240			bLBD83D4B3:1,3
+drive|answer	g500	intense	L	3	120			bJ380B11DD:1,2
+drive|answer	g501	intense	J	3	120			bL380B11DD:1,2
+drive|answer	g500	combat	L	3	120			bJ380B11DD:1,2
+drive|answer	g501	combat	J	3	120			bL380B11DD:1,2
+drive|done	g502	calm	L	5	300			bJ030686CD:1,2;pL492AED0C:1
+drive|done	g503	calm	J	5	300			bL030686CD:1,2;pJ492AED0C:1
+drive|done	g504	calm	L	5	300			bJ030686CD:1,2;pL5B250E08:1,2
+drive|done	g505	calm	J	5	300			bL030686CD:1,2;pJ5B250E08:1
+drive|done	g506	calm	L	4	300			bJ030686CD:1,2;pLAFB78D58:1
+drive|done	g507	calm	J	4	300			bL030686CD:1;pJAFB78D58:1
+drive|done	g508	calm	L	4	300			bJB5775D9A:2;pL972E17B6:1
+drive|done	g509	lowkey	L	4	240			bJ5AA15EB7:1,2;pLC6CCEDCF:1,2
+drive|done	g510	lowkey	J	4	240			bL5AA15EB7:1,2;pJC6CCEDCF:1
+drive|done	g511	intense	L	4	120			bJF4D7AF79:1,2;pL23C50C69:1
+drive|done	g512	intense	J	4	120			bLF4D7AF79:1,2;pJ23C50C69:2
+drive|done	g511	combat	L	4	120			bJF4D7AF79:1,2;pL23C50C69:1
+drive|done	g512	combat	J	4	120			bLF4D7AF79:1,2;pJ23C50C69:2
+drive|fail	g350	calm	L	5	200		reason:no_car	bJ9A41314A:1,2,3
+drive|fail	g351	calm	J	5	200		reason:no_car	bL9A41314A:1,2,3
+drive|fail	g350	lowkey	L	5	200		reason:no_car	bJ9A41314A:1,2,3
+drive|fail	g351	lowkey	J	5	200		reason:no_car	bL9A41314A:1,2,3
+drive|fail	g352	calm	L	3	200			bJ7090D9B3:1,2
+drive|fail	g353	calm	J	3	200			bL7090D9B3:1,2
+drive|fail	g352	lowkey	L	3	200			bJ7090D9B3:1,2
+drive|fail	g353	lowkey	J	3	200			bL7090D9B3:1,2
+drive|fail	g292	intense	L	3	120			bJ28827562:1
+drive|fail	g293	intense	J	3	120			bL28827562:1
+drive|fail	g292	combat	L	3	120			bJ28827562:1
+drive|fail	g293	combat	J	3	120			bL28827562:1
+drive|fail	g513	intense	L	4	120		reason:no_car	bJ421E742A:1,2
+drive|fail	g514	intense	J	4	120		reason:no_car	bL421E742A:1,2
+drive|fail	g513	combat	L	4	120		reason:no_car	bJ421E742A:1,2
+drive|fail	g514	combat	J	4	120		reason:no_car	bL421E742A:1,2
+kill|order	g515	calm	L	5	120		target_male	pLEE2ED0E3:1,2;bJD2519BC8:2
+kill|order	g516	calm	J	5	120		target_male	pJEE2ED0E3:1;bLD2519BC8:1
+kill|order	g515	lowkey	L	5	120		target_male	pLEE2ED0E3:1,2;bJD2519BC8:2
+kill|order	g516	lowkey	J	5	120		target_male	pJEE2ED0E3:1;bLD2519BC8:1
+kill|order	g517	calm	L	4	150		target_male	pL13A61DE5:1;bJD2519BC8:1,2
+kill|order	g517	lowkey	L	4	150		target_male	pL13A61DE5:1;bJD2519BC8:1,2
+kill|order	g518	calm	J	5	120		target_female	pJA34F8EFD:2;bLD642E911:2
+kill|order	g518	lowkey	J	5	120		target_female	pJA34F8EFD:2;bLD642E911:2
+kill|order	g519	calm	L	5	120		target_female	pL48B7D4EA:1;bJD642E911:2
+kill|order	g520	calm	J	5	120		target_female	pJ48B7D4EA:1;bLD642E911:2
+kill|order	g519	lowkey	L	5	120		target_female	pL48B7D4EA:1;bJD642E911:2
+kill|order	g520	lowkey	J	5	120		target_female	pJ48B7D4EA:1;bLD642E911:2
+kill|order	g521	calm	J	3	150			pJ7897DB7D:2;bL7452E075:1
+kill|order	g522	calm	L	3	150			pL7897DB7D:1;bJ7452E075:1
+kill|order	g523	intense	L	5	60		target_male	pL8022EAB2:1,2,3,4,5;bJB490F5B4:1
+kill|order	g524	intense	J	5	60		target_male	pJ8022EAB2:1,2,3,4,5;bLB490F5B4:2
+kill|order	g523	combat	L	5	60		target_male	pL8022EAB2:1,2,3,4,5;bJB490F5B4:1
+kill|order	g524	combat	J	5	60		target_male	pJ8022EAB2:1,2,3,4,5;bLB490F5B4:2
+kill|order	g525	intense	L	5	60		target_female	pL83EE93A0:1,3;bJB490F5B4:1
+kill|order	g526	intense	J	5	60		target_female	pJ83EE93A0:1,2,3;bLB490F5B4:2
+kill|order	g525	combat	L	5	60		target_female	pL83EE93A0:1,3;bJB490F5B4:1
+kill|order	g526	combat	J	5	60		target_female	pJ83EE93A0:1,2,3;bLB490F5B4:2
+kill|order	g527	intense	L	5	60		enemies>=2	pLAC96885C:1,2,3,4,5,6;bJBCA8E32B:1
+kill|order	g527	combat	L	5	60		enemies>=2	pLAC96885C:1,2,3,4,5,6;bJBCA8E32B:1
+kill|order	g528	intense	L	5	60		enemies>=2	pLAC96885C:1,2,3,4,5,6;bJB5CA8AB0:1,2
+kill|order	g529	intense	J	5	60		enemies>=2	pJAC96885C:1,2,3,4,5,6;bLB5CA8AB0:1,2
+kill|order	g528	combat	L	5	60		enemies>=2	pLAC96885C:1,2,3,4,5,6;bJB5CA8AB0:1,2
+kill|order	g529	combat	J	5	60		enemies>=2	pJAC96885C:1,2,3,4,5,6;bLB5CA8AB0:1,2
+kill|answer	g225	calm	L	3	90			bJB675908C:1,3
+kill|answer	g530	calm	J	3	90			bLB675908C:2,5
+kill|answer	g225	lowkey	L	3	90			bJB675908C:1,3
+kill|answer	g530	lowkey	J	3	90			bLB675908C:2,5
+kill|answer	g531	intense	L	3	60			bJB5CA8AB0:1,2
+kill|answer	g532	intense	J	3	60			bLB5CA8AB0:1,2
+kill|answer	g531	combat	L	3	60			bJB5CA8AB0:1,2
+kill|answer	g532	combat	J	3	60			bLB5CA8AB0:1,2
+kill|during	g533	combat	L	3	60		enemies>=2	bJ72286CAA:1,2,3;pLC9B395C9:1,2
+kill|during	g534	combat	J	3	60		enemies>=2	bL72286CAA:1,2,3;pJC9B395C9:2
+kill|done	g535	calm	L	5	120		target_male	bJE6458328:1;pL070DE9F6:1,2
+kill|done	g536	calm	L	4	200		target_male	bJA9AC66FB:1;pL8CFFCA8D:1,2
+kill|done	g537	calm	J	4	200		target_male	bLA9AC66FB:1,5;pJ8CFFCA8D:1,2
+kill|done	g538	calm	L	4	200			pLCA4FBCAD:1,2;bJ403CFAC0:1
+kill|done	g539	calm	J	4	200			pJCA4FBCAD:1;bL403CFAC0:2
+kill|done	g538	lowkey	L	4	200			pLCA4FBCAD:1,2;bJ403CFAC0:1
+kill|done	g539	lowkey	J	4	200			pJCA4FBCAD:1;bL403CFAC0:2
+kill|done	g540	intense	L	5	60		target_male	bJA9AC66FB:1,3;pLE4EB92BE:1,2
+kill|done	g541	intense	J	5	60		target_male	bLA9AC66FB:1,4,5;pJE4EB92BE:1,2
+kill|done	g540	combat	L	5	60		target_male	bJA9AC66FB:1,3;pLE4EB92BE:1,2
+kill|done	g541	combat	J	5	60		target_male	bLA9AC66FB:1,4,5;pJE4EB92BE:1,2
+kill|done	g542	intense	L	5	60		target_female	bJAE50DC41:1,3;pLE4EB92BE:1,2
+kill|done	g543	intense	J	5	60		target_female	bLAE50DC41:1,3;pJE4EB92BE:1,2
+kill|done	g542	combat	L	5	60		target_female	bJAE50DC41:1,3;pLE4EB92BE:1,2
+kill|done	g543	combat	J	5	60		target_female	bLAE50DC41:1,3;pJE4EB92BE:1,2
+kill|done	g544	intense	L	4	60			bJ03B0D1E5:1;pL070DE9F6:1,2
+kill|done	g545	intense	J	4	60			bL03B0D1E5:1;pJ070DE9F6:1,2
+kill|done	g544	combat	L	4	60			bJ03B0D1E5:1;pL070DE9F6:1,2
+kill|done	g545	combat	J	4	60			bL03B0D1E5:1;pJ070DE9F6:1,2
+kill|fail	g546	calm	L	5	90		reason:no_target	bJ73B35A73:1
+kill|fail	g547	calm	J	5	90		reason:no_target	bL73B35A73:1
+kill|fail	g546	lowkey	L	5	90		reason:no_target	bJ73B35A73:1
+kill|fail	g547	lowkey	J	5	90		reason:no_target	bL73B35A73:1
+kill|fail	g548	calm	L	5	90		reason:no_target	bJE2E7DFB4:1;pL195C4BEF:1
+kill|fail	g549	calm	J	5	90		reason:no_target	bLE2E7DFB4:1;pJ195C4BEF:1
+kill|fail	g548	lowkey	L	5	90		reason:no_target	bJE2E7DFB4:1;pL195C4BEF:1
+kill|fail	g549	lowkey	J	5	90		reason:no_target	bLE2E7DFB4:1;pJ195C4BEF:1
+kill|fail	g352	calm	L	3	90			bJ7090D9B3:1,2
+kill|fail	g353	calm	J	3	90			bL7090D9B3:1,2
+kill|fail	g352	lowkey	L	3	90			bJ7090D9B3:1,2
+kill|fail	g353	lowkey	J	3	90			bL7090D9B3:1,2
+kill|fail	g550	intense	L	4	90			bJE2E7DFB4:1
+kill|fail	g551	intense	J	4	90			bLE2E7DFB4:1
+kill|fail	g550	combat	L	4	90			bJE2E7DFB4:1
+kill|fail	g551	combat	J	4	90			bLE2E7DFB4:1
+wait|order	g552	calm	L	5	200			pL3D1FA3E3:1,2,3,4;bJ956B0AF2:1,2,3
+wait|order	g553	calm	J	5	200			pJ3D1FA3E3:1,2,3,4;bL956B0AF2:1,2,3
+wait|order	g554	calm	L	5	240			pL3D1FA3E3:1,2,3,4;bJ63712CB3:1,2,3
+wait|order	g555	calm	J	5	240			pJ3D1FA3E3:1,2,3,4;bL63712CB3:1,2,3,5
+wait|order	g556	calm	L	5	240			pL3D1FA3E3:1,2,3,4;bJ096FBBB0:2
+wait|order	g557	calm	J	5	240			pJ3D1FA3E3:1,2,3,4;bL096FBBB0:1
+wait|order	g558	calm	L	4	300		partner_in_car	pLD11B707A:1,2;bJD95C4C2E:1,2
+wait|order	g559	calm	J	4	300		partner_in_car	pJD11B707A:1,2;bLD95C4C2E:1,2
+wait|order	g560	calm	L	4	300			pL3D1FA3E3:1,2,3,4;bJ87F59CC5:2
+wait|order	g561	calm	L	3	300			pL3D1FA3E3:1,2,3,4;bJD16C61C7:2
+wait|order	g562	calm	J	3	300			pJ3D1FA3E3:1,2,3,4;bLD16C61C7:2
+wait|order	g563	lowkey	L	5	200			pLDCA06D87:1,2;bJ956B0AF2:1,2,3
+wait|order	g564	lowkey	J	5	200			pJDCA06D87:1,2;bL956B0AF2:1,2,3
+wait|order	g563	stealth	L	5	200			pLDCA06D87:1,2;bJ956B0AF2:1,2,3
+wait|order	g564	stealth	J	5	200			pJDCA06D87:1,2;bL956B0AF2:1,2,3
+wait|order	g565	intense	L	5	150			pLF8B1C9CA:1,2;bJD0AD8DD9:1,2
+wait|order	g566	intense	J	5	150			pJF8B1C9CA:1,2;bLD0AD8DD9:1,2,3
+wait|order	g567	combat	L	5	100			pL95456CE1:1,2;bJB5CA8AB0:1,2
+wait|order	g568	combat	J	5	100			pJ95456CE1:1,2;bLB5CA8AB0:1
+wait|answer	g569	calm	L	3	200			bJ956B0AF2:1,2,3
+wait|answer	g570	calm	J	3	200			bL956B0AF2:1,2,3
+wait|answer	g531	intense	L	3	150			bJB5CA8AB0:1,2
+wait|answer	g571	intense	J	3	150			bLB5CA8AB0:1
+wait|answer	g531	combat	L	3	150			bJB5CA8AB0:1,2
+wait|answer	g571	combat	J	3	150			bLB5CA8AB0:1
+wait|done	g572	calm	L	5	200			pLF270E865:1,2,3,4,5;bJF4570042:1,2
+wait|done	g573	calm	J	5	200			pJF270E865:1,2,3,4,5;bLF4570042:1,2
+wait|done	g574	calm	L	5	300			pL455F3E43:2;bJ1395D039:2
+wait|done	g575	calm	J	5	300			pJ455F3E43:1,2;bL1395D039:1,2
+wait|done	g576	calm	L	4	400			pL455F3E43:2;bJEBB982CA:1
+wait|done	g577	calm	J	4	400			pJ455F3E43:1,2;bLEBB982CA:2
+wait|done	g578	calm	L	4	300			pLF270E865:1,2,3,4,5;bJAFDACEB9:2
+wait|done	g579	calm	J	4	300			pJF270E865:1,2,3,4,5;bLAFDACEB9:2
+wait|done	g580	lowkey	L	4	200			pL6DAEC801:1,2;bJF4570042:1
+wait|done	g581	lowkey	J	4	200			pJ6DAEC801:1,2;bLF4570042:1,2
+wait|done	g582	intense	L	5	150			pLC3A39280:1,2;bJE1AF1776:2
+wait|done	g583	intense	J	5	150			pJC3A39280:1,2;bLE1AF1776:1,2
+wait|done	g584	combat	L	5	100			pL20F25DAE:1,2;bJF28A02AB:1,2
+wait|done	g585	combat	J	5	100			pJ20F25DAE:1,2;bLF28A02AB:1
+wait|fail	g586	calm	L	3	300			bJ39820204:2
+wait|fail	g587	calm	J	3	300			bL39820204:1,2
+back|order	g588	calm	L	5	200			pLC1887A1D:1,2,3;bJ4AE0C010:1,2,3
+back|order	g589	calm	J	5	200			pJC1887A1D:1,2,3;bL4AE0C010:1,2
+back|order	g590	calm	L	5	200			pL88AA3634:1,2,3,4,5;bJC2C1376B:1,2,3,6
+back|order	g591	calm	J	5	200			pJ88AA3634:1,2,3,4,5;bLC2C1376B:1,2,3,4,6
+back|order	g592	calm	L	4	240		far	pL051FFF08:1,2,3;bJ6E95B828:1,3,4
+back|order	g593	calm	J	4	240		far	pJ051FFF08:1,2,3;bL6E95B828:1,2,3,4
+back|order	g594	calm	L	3	300			pLDE807224:1;bJC905004A:1,2
+back|order	g595	calm	J	3	300			pJDE807224:1;bLC905004A:1,2
+back|order	g596	lowkey	L	4	200			pL554C7796:1,2,3,4,5;bJ2F2E049B:1,2
+back|order	g597	lowkey	J	4	200			pJ554C7796:1,2,3,4;bL2F2E049B:2
+back|order	g598	stealth	L	4	200			pL7F834114:1,2,3,4,5;bJ2F2E049B:1,2
+back|order	g599	stealth	J	4	200			pJ7F834114:1,2,3,4,5;bL2F2E049B:2
+back|order	g600	intense	L	5	100			pLBD10DE61:1,2;bJ7E373B35:1
+back|order	g601	intense	J	5	100			pJBD10DE61:1,2;bL7E373B35:1
+back|order	g600	combat	L	5	100			pLBD10DE61:1,2;bJ7E373B35:1
+back|order	g601	combat	J	5	100			pJBD10DE61:1,2;bL7E373B35:1
+back|order	g602	intense	L	5	100			pL09770C1E:1,2,3,4,5,6;bJ7E373B35:1,2
+back|order	g603	intense	J	5	100			pJ09770C1E:1,2,3,4,5,6;bL7E373B35:1,2
+back|order	g602	combat	L	5	100			pL09770C1E:1,2,3,4,5,6;bJ7E373B35:1,2
+back|order	g603	combat	J	5	100			pJ09770C1E:1,2,3,4,5,6;bL7E373B35:1,2
+back|order	g604	intense	L	4	100		far	pL6F4361E8:1,2,3,4;bJ6E95B828:1,3,4
+back|order	g605	intense	J	4	100		far	pJ6F4361E8:1,2,3,4;bL6E95B828:1,2,3
+back|order	g604	combat	L	4	100		far	pL6F4361E8:1,2,3,4;bJ6E95B828:1,3,4
+back|order	g605	combat	J	4	100		far	pJ6F4361E8:1,2,3,4;bL6E95B828:1,2,3
+back|answer	g606	calm	L	3	200			bJ4AE0C010:1,2,3
+back|answer	g607	calm	J	3	200			bL4AE0C010:1,2
+back|answer	g317	intense	L	3	100			bJ7E373B35:1,2
+back|answer	g318	intense	J	3	100			bL7E373B35:1,2
+back|answer	g317	combat	L	3	100			bJ7E373B35:1,2
+back|answer	g318	combat	J	3	100			bL7E373B35:1,2
+back|done	g331	calm	L	4	400			bJ7F71166B:1,2;pLC492AEC2:1,2
+back|done	g332	calm	J	4	400			bL7F71166B:1,2;pJC492AEC2:1,2
+back|done	g608	lowkey	L	3	300			bJD0AD8DD9:1,2
+back|done	g609	lowkey	J	3	300			bLD0AD8DD9:1,2,3
+back|done	g610	intense	L	3	200			bJ8972209D:1,2
+back|done	g611	intense	J	3	200			bL8972209D:1
+back|done	g610	combat	L	3	200			bJ8972209D:1,2
+back|done	g611	combat	J	3	200			bL8972209D:1
+join|order	g612	calm	L	5	200		near	pL035496C5:1,2;bJ13584656:1,2,3,5
+join|order	g613	calm	J	5	200		near	pJ035496C5:1,2;bL13584656:1,2,3,4
+join|order	g614	calm	L	5	200		near	pLC6CCEDCF:1,2;bJE789758C:1,2,3,4,5,6
+join|order	g615	calm	J	5	200		near	pJC6CCEDCF:1,2;bLE789758C:1,2,4,5,6
+join|order	g616	calm	L	5	300		far	pL65BF8620:1,2;bJAD88D797:1
+join|order	g617	calm	J	5	300		far	pJ65BF8620:1,2;bLAD88D797:1
+join|order	g618	calm	L	5	300		far	pL3B82A8C3:1,2;bJ13584656:2,3
+join|order	g619	calm	J	5	300		far	pJ3B82A8C3:1;bL13584656:1
+join|order	g620	calm	L	4	400		far	pL870B00FF:1,2;bJAD88D797:1
+join|order	g621	calm	J	4	400		far	pJ870B00FF:1;bLAD88D797:1
+join|order	g622	lowkey	L	4	200			pL6DAEC801:1,2;bJ2F2E049B:1,2
+join|order	g623	lowkey	J	4	200			pJ6DAEC801:1,2;bL2F2E049B:2
+join|order	g622	stealth	L	4	200			pL6DAEC801:1,2;bJ2F2E049B:1,2
+join|order	g623	stealth	J	4	200			pJ6DAEC801:1,2;bL2F2E049B:2
+join|order	g602	intense	L	5	100			pL09770C1E:1,2,3,4,5,6;bJ7E373B35:1,2
+join|order	g603	intense	J	5	100			pJ09770C1E:1,2,3,4,5,6;bL7E373B35:1,2
+join|order	g602	combat	L	5	100			pL09770C1E:1,2,3,4,5,6;bJ7E373B35:1,2
+join|order	g603	combat	J	5	100			pJ09770C1E:1,2,3,4,5,6;bL7E373B35:1,2
+join|answer	g624	calm	L	3	200			bJE789758C:1,2,3,4,5,6
+join|answer	g625	calm	J	3	200			bLE789758C:1,2,4,5,6
+join|answer	g317	intense	L	3	100			bJ7E373B35:1,2
+join|answer	g318	intense	J	3	100			bL7E373B35:1,2
+join|answer	g317	combat	L	3	100			bJ7E373B35:1,2
+join|answer	g318	combat	J	3	100			bL7E373B35:1,2
+join|fail	g391	calm	L	4	300			bJ62846563:1,2
+join|fail	g392	calm	J	4	300			bL62846563:1,2
+join|fail	g626	calm	L	3	300			bJDC2116B6:2
+join|fail	g627	calm	J	3	300			bLDC2116B6:1,2
+split|order	g628	calm	L	5	300			pLCB23B8EC:1,2,3;bJ125DF60D:1,2,3
+split|order	g629	calm	J	5	300			pJCB23B8EC:1,2,3;bL125DF60D:1,2,3
+split|order	g630	calm	L	4	300			pL41D9EA22:1;bJ2B6A7890:1,2,3
+split|order	g631	calm	J	4	300			pJ41D9EA22:2;bL2B6A7890:1,2,3
+split|order	g632	calm	L	4	300			pLCB23B8EC:1,2;bJ125DF60D:1,2,3;pL58E6F18E:2,3,4,5
+split|order	g633	calm	J	4	300			pJCB23B8EC:1,3;bL125DF60D:1,2;pJ58E6F18E:2
+split|order	g634	calm	L	4	500			pL41D9EA22:1;bJ09FFDE8D:1
+split|order	g635	lowkey	L	5	240			pLBB200D4A:1,2,3,4;bJ158FC396:1,2,3,4
+split|order	g636	lowkey	J	5	240			pJBB200D4A:1,2,3,4;bL158FC396:1,2,3,4
+split|order	g637	lowkey	L	4	240			pLE8FA78D3:2;bJE88516C6:1,4
+split|order	g638	lowkey	J	4	240			pJE8FA78D3:3;bLE88516C6:1,2,3
+split|order	g639	intense	L	5	150		police	pLF6942536:1,2,3,4;bJCDBFB589:1,2,3,4
+split|order	g640	intense	J	5	150		police	pJF6942536:1,2,3,4;bLCDBFB589:1,2,3,4
+split|order	g639	combat	L	5	150		police	pLF6942536:1,2,3,4;bJCDBFB589:1,2,3,4
+split|order	g640	combat	J	5	150		police	pJF6942536:1,2,3,4;bLCDBFB589:1,2,3,4
+split|order	g641	intense	L	4	150			pLEAC643C1:1,2,3,4,5;bJE09BCD54:1,2,3,4
+split|order	g642	intense	J	4	150			pJEAC643C1:1,2,3,4,5;bLE09BCD54:1,2,3
+split|order	g641	combat	L	4	150			pLEAC643C1:1,2,3,4,5;bJE09BCD54:1,2,3,4
+split|order	g642	combat	J	4	150			pJEAC643C1:1,2,3,4,5;bLE09BCD54:1,2,3
+split|order	g643	intense	L	4	200			pLEAC643C1:2,3,4,5;bJ86BE5B16:2
+split|order	g644	intense	J	4	200			pJEAC643C1:1,2,3,4,5;bL86BE5B16:1,2
+split|order	g643	combat	L	4	200			pLEAC643C1:2,3,4,5;bJ86BE5B16:2
+split|order	g644	combat	J	4	200			pJEAC643C1:1,2,3,4,5;bL86BE5B16:1,2
+split|answer	g645	calm	L	3	300			bJ125DF60D:1,2,3
+split|answer	g646	calm	J	3	300			bL125DF60D:1,2,3
+split|answer	g647	intense	L	3	150			bJCDBFB589:1,2,3,4
+split|answer	g648	intense	J	3	150			bLCDBFB589:1,2,3,4
+split|answer	g647	combat	L	3	150			bJCDBFB589:1,2,3,4
+split|answer	g648	combat	J	3	150			bLCDBFB589:1,2,3,4
+distract|order	g649	calm	L	5	240		police	pLE8FA78D3:1,4;bJE88516C6:1,2,3
+distract|order	g650	calm	J	5	240		police	pJE8FA78D3:2;bLE88516C6:1,2,3,4
+distract|order	g649	lowkey	L	5	240		police	pLE8FA78D3:1,4;bJE88516C6:1,2,3
+distract|order	g650	lowkey	J	5	240		police	pJE8FA78D3:2;bLE88516C6:1,2,3,4
+distract|order	g651	intense	L	5	150		police	pLE8FA78D3:4;bJE88516C6:2,3
+distract|order	g652	intense	J	5	150		police	pJE8FA78D3:1,2;bLE88516C6:1,2,3
+distract|order	g651	combat	L	5	150		police	pLE8FA78D3:4;bJE88516C6:2,3
+distract|order	g652	combat	J	5	150		police	pJE8FA78D3:1,2;bLE88516C6:1,2,3
+distract|order	g653	intense	L	4	150		police	pL1617C5A5:1,2,3;bJ1702A3A3:1,2
+distract|order	g654	intense	J	4	150		police	pJ1617C5A5:1,2,3;bL1702A3A3:1,2
+distract|order	g653	combat	L	4	150		police	pL1617C5A5:1,2,3;bJ1702A3A3:1,2
+distract|order	g654	combat	J	4	150		police	pJ1617C5A5:1,2,3;bL1702A3A3:1,2
+distract|order	g655	intense	L	4	150		police	pL1617C5A5:1,2,3;bJ1FDB06E6:1,2,3;pLE8F7EB78:1,2
+distract|order	g656	intense	J	4	150		police	pJ1617C5A5:1,2,3;bL1FDB06E6:1,2,3;pJE8F7EB78:2
+distract|order	g655	combat	L	4	150		police	pL1617C5A5:1,2,3;bJ1FDB06E6:1,2,3;pLE8F7EB78:1,2
+distract|order	g656	combat	J	4	150		police	pJ1617C5A5:1,2,3;bL1FDB06E6:1,2,3;pJE8F7EB78:2
+distract|answer	g657	calm	L	3	240			bJE88516C6:1,3
+distract|answer	g658	calm	J	3	240			bLE88516C6:2,4
+distract|answer	g657	lowkey	L	3	240			bJE88516C6:1,3
+distract|answer	g658	lowkey	J	3	240			bLE88516C6:2,4
+distract|answer	g659	intense	L	3	150			bJ1702A3A3:1,2
+distract|answer	g660	intense	J	3	150			bL1702A3A3:1,2
+distract|answer	g659	combat	L	3	150			bJ1702A3A3:1,2
+distract|answer	g660	combat	J	3	150			bL1702A3A3:1,2
+call|order	g661	calm	J	5	300			pJ136D201F:1;bLD6F67B3D:1,2
+call|order	g662	calm	L	5	300			pL931D33DE:1,2;bJD6F67B3D:1,2
+call|order	g663	calm	J	5	300			pJ931D33DE:2;bLD6F67B3D:1,2
+call|order	g664	calm	L	4	600			pL61D5E395:1,2;bJB00E328E:1,2;pLBD27CFFE:1
+call|order	g665	calm	J	4	600			pJ61D5E395:1,2;bLB00E328E:1,2;pJBD27CFFE:1
+call|order	g666	calm	L	3	600			pL61D5E395:2;bJ46A87ED4:1,2
+call|order	g667	calm	J	3	600			pJ61D5E395:1;bL46A87ED4:1,2
+call|order	g668	calm	L	3	900			pLFEF2A8AC:1;bJBD27CFFE:1
+call|order	g669	calm	J	3	900			pJFEF2A8AC:1;bLBD27CFFE:1
+call|order	g670	lowkey	L	4	300			pL931D33DE:1;bJ37BCA175:1,2;pL5ADE044F:1
+call|order	g671	lowkey	J	4	300			pJ136D201F:1;bL37BCA175:1,2;pJ5ADE044F:1
+call|order	g672	intense	L	5	200			pL81EAB140:1,2;bJ236487D5:1,2
+call|order	g673	intense	J	5	200			pJ81EAB140:1;bL236487D5:1,2
+call|order	g672	combat	L	5	200			pL81EAB140:1,2;bJ236487D5:1,2
+call|order	g673	combat	J	5	200			pJ81EAB140:1;bL236487D5:1,2
+call|order	g674	intense	L	4	200		partner_hurt	pL81EAB140:1,2;bJEE6E3B31:1,2;pL1E9FA57D:1,2
+call|order	g675	intense	J	4	200		partner_hurt	pJ81EAB140:1,2;bLEE6E3B31:1,2;pJ1E9FA57D:1,2
+call|order	g674	combat	L	4	200		partner_hurt	pL81EAB140:1,2;bJEE6E3B31:1,2;pL1E9FA57D:1,2
+call|order	g675	combat	J	4	200		partner_hurt	pJ81EAB140:1,2;bLEE6E3B31:1,2;pJ1E9FA57D:1,2
+call|answer	g676	calm	L	3	300			bJD6F67B3D:1,2
+call|answer	g677	calm	J	3	300			bLD6F67B3D:1,2
+call|answer	g678	intense	L	3	200			bJ236487D5:1,2
+call|answer	g679	intense	J	3	200			bL236487D5:1,2
+call|answer	g678	combat	L	3	200			bJ236487D5:1,2
+call|answer	g679	combat	J	3	200			bL236487D5:1,2
+call|done	g680	calm	L	4	600			pLB261D998:1;bJBD27CFFE:1
+call|done	g681	calm	J	4	600			pJB261D998:2;bLBD27CFFE:1
+help|order	g682	calm	L	4	240			pLB9DA6AF4:1,2;bJ15F2B47F:1,2
+help|order	g683	calm	J	4	240			pJB9DA6AF4:1,2;bL15F2B47F:1,2
+help|order	g682	lowkey	L	4	240			pLB9DA6AF4:1,2;bJ15F2B47F:1,2
+help|order	g683	lowkey	J	4	240			pJB9DA6AF4:1,2;bL15F2B47F:1,2
+help|order	g684	calm	L	4	300			pLB9DA6AF4:2;bJ6E95B828:1,3,4
+help|order	g685	calm	J	4	300			pJB9DA6AF4:1;bL6E95B828:1,3
+help|order	g686	intense	L	5	100			pLEFB4ACD4:1,2;bJ1E9FA57D:1,2
+help|order	g687	intense	J	5	100			pJEFB4ACD4:1,2;bL1E9FA57D:1,2
+help|order	g686	combat	L	5	100			pLEFB4ACD4:1,2;bJ1E9FA57D:1,2
+help|order	g687	combat	J	5	100			pJEFB4ACD4:1,2;bL1E9FA57D:1,2
+help|order	g688	intense	L	5	100			pL7760924D:1,2,3;bJB490F5B4:1,2
+help|order	g689	intense	J	5	100			pJ7760924D:1,2,3;bLB490F5B4:1,2
+help|order	g688	combat	L	5	100			pL7760924D:1,2,3;bJB490F5B4:1,2
+help|order	g689	combat	J	5	100			pJ7760924D:1,2,3;bLB490F5B4:1,2
+help|order	g690	intense	L	5	100		far	pLEFB4ACD4:1,2;bJ221806B8:1,2
+help|order	g691	intense	J	5	100		far	pJEFB4ACD4:1,2;bL221806B8:1,2
+help|order	g690	combat	L	5	100		far	pLEFB4ACD4:1,2;bJ221806B8:1,2
+help|order	g691	combat	J	5	100		far	pJEFB4ACD4:1,2;bL221806B8:1,2
+help|answer	g374	calm	L	3	240			bJ15F2B47F:1,2
+help|answer	g375	calm	J	3	240			bL15F2B47F:1,2
+help|answer	g692	intense	L	4	100			bJ1E9FA57D:1,2
+help|answer	g693	intense	J	4	100			bL1E9FA57D:1,2
+help|answer	g692	combat	L	4	100			bJ1E9FA57D:1,2
+help|answer	g693	combat	J	4	100			bL1E9FA57D:1,2
+help|done	g694	calm	L	4	300			pLD86ED935:1;bJ89973D77:1,2
+help|done	g695	calm	J	4	300			pJD86ED935:1,2;bL89973D77:2
+help|done	g696	calm	L	4	300			pL4CF2CD8E:2;bJC73C4A83:1,2
+help|done	g697	calm	J	4	300			pJ4CF2CD8E:2;bLC73C4A83:1
+help|done	g698	intense	L	4	200			bJA2754A86:1,2;pL302C8E31:1
+help|done	g699	intense	J	4	200			bLA2754A86:1;pJ302C8E31:1
+help|done	g698	combat	L	4	200			bJA2754A86:1,2;pL302C8E31:1
+help|done	g699	combat	J	4	200			bLA2754A86:1;pJ302C8E31:1
+any|order	g700	calm	L	2	120			bJD95C4C2E:1,2
+any|order	g701	calm	J	2	120			bLD95C4C2E:1,2
+any|order	g531	intense	L	2	120			bJB5CA8AB0:1,2
+any|order	g532	intense	J	2	120			bLB5CA8AB0:1,2
+any|order	g531	combat	L	2	120			bJB5CA8AB0:1,2
+any|order	g532	combat	J	2	120			bLB5CA8AB0:1,2
+any|order	g700	lowkey	L	2	120			bJD95C4C2E:1,2
+any|order	g702	lowkey	J	2	120			bLD95C4C2E:2
+any|order	g700	stealth	L	2	120			bJD95C4C2E:1,2
+any|order	g702	stealth	J	2	120			bLD95C4C2E:2
+any|done	g703	calm	L	2	200			bJFB212069:1
+any|done	g704	calm	J	2	200			bLFB212069:1
+any|done	g703	lowkey	L	2	200			bJFB212069:1
+any|done	g704	lowkey	J	2	200			bLFB212069:1
+any|done	g705	intense	L	2	120			bJC6A10624:3
+any|done	g706	intense	J	2	120			bLC6A10624:1
+any|done	g705	combat	L	2	120			bJC6A10624:3
+any|done	g706	combat	J	2	120			bLC6A10624:1
+any|fail	g352	calm	L	4	120			bJ7090D9B3:1,2
+any|fail	g353	calm	J	4	120			bL7090D9B3:1,2
+any|fail	g707	calm	L	3	200			bJ4129B9A2:1,2;pLF4B31C06:2
+any|fail	g708	calm	J	3	200			bL4129B9A2:1,2;pJF4B31C06:1,2
+any|fail	g709	calm	J	3	200			bL61EFB8BB:1,2;pJE452046C:1
+any|fail	g709	lowkey	J	3	200			bL61EFB8BB:1,2;pJE452046C:1
+any|fail	g710	calm	J	3	200			bLE5E1BF06:1;pJF4B31C06:1,2
+any|fail	g352	lowkey	L	3	120			bJ7090D9B3:1,2
+any|fail	g353	lowkey	J	3	120			bL7090D9B3:1,2
+any|fail	g352	stealth	L	3	120			bJ7090D9B3:1,2
+any|fail	g353	stealth	J	3	120			bL7090D9B3:1,2
+any|fail	g292	intense	L	4	120			bJ28827562:1
+any|fail	g293	intense	J	4	120			bL28827562:1
+any|fail	g292	combat	L	4	120			bJ28827562:1
+any|fail	g293	combat	J	4	120			bL28827562:1
+any|fail	g711	intense	L	3	120			bJE2ACE7BD:1
+any|fail	g712	intense	J	3	120			bLE2ACE7BD:1
+any|fail	g711	combat	L	3	120			bJE2ACE7BD:1
+any|fail	g712	combat	J	3	120			bLE2ACE7BD:1
+fight_over|event	g713	calm	L	5	200			pL81EAB140:1,2;bJ37BCA175:1,2
+fight_over|event	g714	calm	J	5	200			pJ81EAB140:1,2;bL37BCA175:1,2
+fight_over|event	g713	lowkey	L	5	200			pL81EAB140:1,2;bJ37BCA175:1,2
+fight_over|event	g714	lowkey	J	5	200			pJ81EAB140:1,2;bL37BCA175:1,2
+fight_over|event	g715	calm	L	5	240			bJ81EAB140:1,2;pLA0297651:1
+fight_over|event	g716	calm	J	5	240			bL81EAB140:1,2;pJA0297651:1,2
+fight_over|event	g717	calm	L	5	240			bJ179A49BF:1,2;pL81EAB140:1,2
+fight_over|event	g718	calm	J	5	240			bL179A49BF:1;pJ81EAB140:1
+fight_over|event	g719	calm	L	5	300			bJ5A4D39FA:1,2;pLF78BDFD6:2
+fight_over|event	g720	calm	J	5	300			bL5A4D39FA:2;pJF78BDFD6:1,2
+fight_over|event	g721	calm	L	5	300			bJF78BDFD6:1;pLF78BDFD6:1
+fight_over|event	g722	calm	J	5	300			pJF78BDFD6:2;bLF78BDFD6:1
+fight_over|event	g723	calm	L	4	300			bJBB93DDD8:1;pLF255DBDD:1
+fight_over|event	g724	calm	J	4	300			bLBB93DDD8:1;pJF255DBDD:1,2
+fight_over|event	g725	calm	L	4	300			pL403CFAC0:1,2;bJF0CE8FF3:1
+fight_over|event	g726	calm	J	4	300			pJ403CFAC0:1,2;bLF0CE8FF3:1
+fight_over|event	g727	calm	L	4	300			pL61B4D118:1,2;bJ78BE700F:2
+fight_over|event	g728	calm	J	4	300			pJ61B4D118:1,2;bL78BE700F:1,2
+fight_over|event	g729	calm	L	4	400			bJA7605F30:1,2;pLC824D6A2:1
+fight_over|event	g730	calm	J	4	400			bLA7605F30:1;pJC824D6A2:1
+fight_over|event	g731	calm	L	4	300		partner_hurt	bJ535BE54F:1;pL535BE54F:1
+fight_over|event	g732	calm	L	5	200		partner_hurt	pLA902D3B4:2;bJCB11DCE5:1,2
+fight_over|event	g733	calm	J	5	200		partner_hurt	pJA902D3B4:1;bLCB11DCE5:2
+fight_over|event	g732	intense	L	5	200		partner_hurt	pLA902D3B4:2;bJCB11DCE5:1,2
+fight_over|event	g733	intense	J	5	200		partner_hurt	pJA902D3B4:1;bLCB11DCE5:2
+fight_over|event	g732	lowkey	L	5	200		partner_hurt	pLA902D3B4:2;bJCB11DCE5:1,2
+fight_over|event	g733	lowkey	J	5	200		partner_hurt	pJA902D3B4:1;bLCB11DCE5:2
+fight_over|event	g734	calm	L	5	200		partner_hurt	pL66D3A946:1,2;bJEEC72E93:1,2
+fight_over|event	g735	calm	J	5	200		partner_hurt	pJ66D3A946:2;bLEEC72E93:1,2
+fight_over|event	g734	intense	L	5	200		partner_hurt	pL66D3A946:1,2;bJEEC72E93:1,2
+fight_over|event	g735	intense	J	5	200		partner_hurt	pJ66D3A946:2;bLEEC72E93:1,2
+fight_over|event	g734	lowkey	L	5	200		partner_hurt	pL66D3A946:1,2;bJEEC72E93:1,2
+fight_over|event	g735	lowkey	J	5	200		partner_hurt	pJ66D3A946:2;bLEEC72E93:1,2
+fight_over|event	g736	calm	L	5	200		hurt	bJ81EAB140:1,2;pLF0CE8FF3:2
+fight_over|event	g737	calm	J	5	200		hurt	bL81EAB140:1,2;pJF0CE8FF3:2
+fight_over|event	g736	intense	L	5	200		hurt	bJ81EAB140:1,2;pLF0CE8FF3:2
+fight_over|event	g737	intense	J	5	200		hurt	bL81EAB140:1,2;pJF0CE8FF3:2
+fight_over|event	g736	lowkey	L	5	200		hurt	bJ81EAB140:1,2;pLF0CE8FF3:2
+fight_over|event	g737	lowkey	J	5	200		hurt	bL81EAB140:1,2;pJF0CE8FF3:2
+fight_over|event	g738	calm	J	5	240		hurt	bL8A2FCF26:1;pJ357E6BF5:1,2
+fight_over|event	g738	intense	J	5	240		hurt	bL8A2FCF26:1;pJ357E6BF5:1,2
+fight_over|event	g738	lowkey	J	5	240		hurt	bL8A2FCF26:1;pJ357E6BF5:1,2
+fight_over|event	g739	calm	L	5	240		hurt	bJ8A2FCF26:1,2;pLA0297651:1,2
+fight_over|event	g740	calm	J	5	240		hurt	bL8A2FCF26:1;pJA0297651:1,2
+fight_over|event	g739	intense	L	5	240		hurt	bJ8A2FCF26:1,2;pLA0297651:1,2
+fight_over|event	g740	intense	J	5	240		hurt	bL8A2FCF26:1;pJA0297651:1,2
+fight_over|event	g739	lowkey	L	5	240		hurt	bJ8A2FCF26:1,2;pLA0297651:1,2
+fight_over|event	g740	lowkey	J	5	240		hurt	bL8A2FCF26:1;pJA0297651:1,2
+fight_over|event	g741	calm	J	3	400		hurt	bLFAC9960B:2;pJ357E6BF5:1
+fight_over|event	g742	lowkey	L	4	240			bJD7ABF684:1,2;pL522A4640:1,2
+fight_over|event	g743	lowkey	J	4	240			bLD7ABF684:1,2;pJ522A4640:1,2
+fight_over|event	g744	intense	L	5	150			pL81EAB140:1,2;bJ2FFD5B6E:1,2
+fight_over|event	g745	intense	J	5	150			pJ81EAB140:1,2;bL2FFD5B6E:1
+fight_over|event	g746	intense	L	4	150			bJB2E194DB:1,2,3,4,5;pLEFF8780D:1,2
+fight_over|event	g747	intense	J	4	150			bLB2E194DB:1,2,3,4,5;pJEFF8780D:1,2
+fight_over|event	g748	combat	L	3	150			bJB2E194DB:1,2,3,4,5
+fight_over|event	g749	combat	J	3	150			bLB2E194DB:1,2,3,4,5
+police_start|event	g752	calm	L	5	240			bJ2E49CF65:1,2;pL0811B6BA:1,2
+police_start|event	g753	calm	J	5	240			bL2E49CF65:1,2;pJ0811B6BA:1,2
+police_start|event	g752	lowkey	L	5	240			bJ2E49CF65:1,2;pL0811B6BA:1,2
+police_start|event	g753	lowkey	J	5	240			bL2E49CF65:1,2;pJ0811B6BA:1,2
+police_start|event	g754	calm	L	5	240			bJ62DD2009:1,2;pLB6F494A4:1,2
+police_start|event	g755	calm	J	5	240			bL62DD2009:1,2;pJB6F494A4:1
+police_start|event	g754	lowkey	L	5	240			bJ62DD2009:1,2;pLB6F494A4:1,2
+police_start|event	g755	lowkey	J	5	240			bL62DD2009:1,2;pJB6F494A4:1
+police_start|event	g756	calm	L	4	300			pL62DD2009:1,2;bJ59FBABD6:2
+police_start|event	g757	calm	J	4	300			pJ62DD2009:1,2;bL59FBABD6:1,2
+police_start|event	g756	lowkey	L	4	300			pL62DD2009:1,2;bJ59FBABD6:2
+police_start|event	g757	lowkey	J	4	300			pJ62DD2009:1,2;bL59FBABD6:1,2
+police_start|event	g758	calm	L	5	400			bJ8A74278C:1;pL4ABCB24D:1
+police_start|event	g758	lowkey	L	5	400			bJ8A74278C:1;pL4ABCB24D:1
+police_start|event	g759	calm	J	4	400			pJ8A74278C:1;bL4ABCB24D:1
+police_start|event	g759	lowkey	J	4	400			pJ8A74278C:1;bL4ABCB24D:1
+police_start|event	g760	calm	L	4	300		driving,same_car	bJEB7F17A0:1;pL94CE5735:1
+police_start|event	g761	calm	J	4	300		driving,same_car	bLEB7F17A0:1;pJ94CE5735:1
+police_start|event	g760	lowkey	L	4	300		driving,same_car	bJEB7F17A0:1;pL94CE5735:1
+police_start|event	g761	lowkey	J	4	300		driving,same_car	bLEB7F17A0:1;pJ94CE5735:1
+police_start|event	g762	lowkey	J	4	300		driving,same_car	bL85E2DE5A:1;pJ59FBABD6:2
+police_start|event	g763	intense	L	5	150			bJ4B7F692F:1,2;pL9DF68DD0:1,2
+police_start|event	g764	intense	J	5	150			bL4B7F692F:1;pJ9DF68DD0:1
+police_start|event	g763	combat	L	5	150			bJ4B7F692F:1,2;pL9DF68DD0:1,2
+police_start|event	g764	combat	J	5	150			bL4B7F692F:1;pJ9DF68DD0:1
+police_start|event	g765	intense	L	5	150			pL7C0D14BD:1;bJ86BE5B16:1
+police_start|event	g766	intense	J	5	150			pJ7C0D14BD:1;bL86BE5B16:2
+police_start|event	g765	combat	L	5	150			pL7C0D14BD:1;bJ86BE5B16:1
+police_start|event	g766	combat	J	5	150			pJ7C0D14BD:1;bL86BE5B16:2
+police_start|event	g767	intense	L	4	150			bJ7C0D14BD:1;pLC7B9C9EF:1,2
+police_start|event	g768	intense	J	4	150			bL7C0D14BD:1;pJC7B9C9EF:1,2
+police_start|event	g767	combat	L	4	150			bJ7C0D14BD:1;pLC7B9C9EF:1,2
+police_start|event	g768	combat	J	4	150			bL7C0D14BD:1;pJC7B9C9EF:1,2
+police_lost|event	g769	calm	L	5	240			bJ1A0357A3:1,2,3,4;pLDEEB797F:1,2
+police_lost|event	g770	calm	J	5	240			bL1A0357A3:1,2,3,4;pJDEEB797F:1,2
+police_lost|event	g769	lowkey	L	5	240			bJ1A0357A3:1,2,3,4;pLDEEB797F:1,2
+police_lost|event	g770	lowkey	J	5	240			bL1A0357A3:1,2,3,4;pJDEEB797F:1,2
+police_lost|event	g771	calm	L	5	240			pLB47497A0:1;bJBB93DDD8:1
+police_lost|event	g772	calm	J	5	240			pJB47497A0:1,2;bLBB93DDD8:1,2
+police_lost|event	g773	calm	L	5	300			pL1A0357A3:1,2,3,4;bJ5A4D39FA:2
+police_lost|event	g774	calm	J	5	300			pJ1A0357A3:1,2,3,4;bL5A4D39FA:2
+police_lost|event	g775	calm	L	5	300			bJC5B01198:2;pL84A016BF:2
+police_lost|event	g776	calm	J	5	300			bLC5B01198:1,2;pJ84A016BF:1,2
+police_lost|event	g777	calm	L	4	300			bJ14FBEA80:1;pLF255DBDD:1,2
+police_lost|event	g778	calm	J	4	300			bL14FBEA80:1;pJF255DBDD:1,2
+police_lost|event	g779	calm	L	4	400			bJ1D988F42:1;pLC824D6A2:1
+police_lost|event	g780	calm	J	4	400			bL1D988F42:2;pJC824D6A2:1
+police_lost|event	g781	calm	L	4	400		driving,same_car	bJB47497A0:1,2;pL526EE4C9:1,2
+police_lost|event	g782	calm	J	4	400		driving,same_car	bLB47497A0:1;pJ526EE4C9:1
+police_lost|event	g783	calm	L	3	300			bJD7ABF684:1,2;pL99B085E6:1
+police_lost|event	g784	calm	J	3	300			bLD7ABF684:1,2;pJ99B085E6:2
+police_lost|event	g783	lowkey	L	3	300			bJD7ABF684:1,2;pL99B085E6:1
+police_lost|event	g784	lowkey	J	3	300			bLD7ABF684:1,2;pJ99B085E6:2
+crash|event	g785	calm	L	5	90		same_car,driving,!police>=2	bJ0EF55B1D:1,2;pL92B25CC8:1,2
+crash|event	g786	calm	J	5	90		same_car,driving,!police>=2	bL0EF55B1D:1,2;pJ92B25CC8:1,2
+crash|event	g785	lowkey	L	5	90		same_car,driving,!police>=2	bJ0EF55B1D:1,2;pL92B25CC8:1,2
+crash|event	g786	lowkey	J	5	90		same_car,driving,!police>=2	bL0EF55B1D:1,2;pJ92B25CC8:1,2
+crash|event	g785	intense	L	5	90		same_car,driving,!police>=2	bJ0EF55B1D:1,2;pL92B25CC8:1,2
+crash|event	g786	intense	J	5	90		same_car,driving,!police>=2	bL0EF55B1D:1,2;pJ92B25CC8:1,2
+crash|event	g787	calm	J	5	240		same_car,driving,!police>=2	bL724A4D11:1;pJ2DC50CE8:1
+crash|event	g787	intense	J	5	240		same_car,driving,!police>=2	bL724A4D11:1;pJ2DC50CE8:1
+crash|event	g788	calm	L	5	240		same_car,driving,!police>=2	bJB842FC82:1;pL323119DC:1
+crash|event	g788	intense	L	5	240		same_car,driving,!police>=2	bJB842FC82:1;pL323119DC:1
+crash|event	g789	calm	J	5	240		same_car,driving,!police>=2	bL46ACF7BB:2;pJ323119DC:1
+crash|event	g789	intense	J	5	240		same_car,driving,!police>=2	bL46ACF7BB:2;pJ323119DC:1
+crash|event	g790	calm	L	4	240		same_car,driving,!police>=2	bJ46DCFEBA:1;pL2DC50CE8:2
+crash|event	g791	calm	J	4	240		same_car,driving,!police>=2	bL46DCFEBA:1;pJ2DC50CE8:1,2
+crash|event	g790	intense	L	4	240		same_car,driving,!police>=2	bJ46DCFEBA:1;pL2DC50CE8:2
+crash|event	g791	intense	J	4	240		same_car,driving,!police>=2	bL46DCFEBA:1;pJ2DC50CE8:1,2
+crash|event	g792	calm	L	4	240		same_car,driving,!police>=2	bJ418F48B8:2;pL92B25CC8:1,2
+crash|event	g793	calm	J	4	240		same_car,driving,!police>=2	bL418F48B8:1,2;pJ92B25CC8:1,2
+crash|event	g792	intense	L	4	240		same_car,driving,!police>=2	bJ418F48B8:2;pL92B25CC8:1,2
+crash|event	g793	intense	J	4	240		same_car,driving,!police>=2	bL418F48B8:1,2;pJ92B25CC8:1,2
+crash|event	g794	calm	L	4	240		same_car,driving,partner_bag,!police>=2	bJF08E6524:1;pL92B25CC8:1,2
+crash|event	g794	intense	L	4	240		same_car,driving,partner_bag,!police>=2	bJF08E6524:1;pL92B25CC8:1,2
+crash|event	g795	calm	L	4	240		same_car,driving,partner_bag,!police>=2	bJ24456A11:1;pL92B25CC8:1,2
+crash|event	g796	calm	J	4	240		same_car,driving,partner_bag,!police>=2	bL24456A11:1;pJ92B25CC8:1,2
+crash|event	g795	intense	L	4	240		same_car,driving,partner_bag,!police>=2	bJ24456A11:1;pL92B25CC8:1,2
+crash|event	g796	intense	J	4	240		same_car,driving,partner_bag,!police>=2	bL24456A11:1;pJ92B25CC8:1,2
+crash|event	g797	calm	L	3	300		same_car,driving,!police>=2	bJ0ACD2589:2;pL78BE700F:1,2
+crash|event	g798	calm	J	3	300		same_car,driving,!police>=2	bL0ACD2589:2;pJ78BE700F:2
+crash|event	g797	intense	L	3	300		same_car,driving,!police>=2	bJ0ACD2589:2;pL78BE700F:1,2
+crash|event	g798	intense	J	3	300		same_car,driving,!police>=2	bL0ACD2589:2;pJ78BE700F:2
+crash|event	g799	calm	L	3	300		same_car,partner_driving,!police>=2	pL0EF55B1D:1,2;bJ92B25CC8:1,2
+crash|event	g800	calm	J	3	300		same_car,partner_driving,!police>=2	pJ0EF55B1D:1,2;bL92B25CC8:1,2
+crash|event	g799	intense	L	3	300		same_car,partner_driving,!police>=2	pL0EF55B1D:1,2;bJ92B25CC8:1,2
+crash|event	g800	intense	J	3	300		same_car,partner_driving,!police>=2	pJ0EF55B1D:1,2;bL92B25CC8:1,2
+crash|event	g801	calm	L	4	300		same_car,partner_driving,!police>=2	pL724A4D11:1;bJ418F48B8:1,2
+crash|event	g801	intense	L	4	300		same_car,partner_driving,!police>=2	pL724A4D11:1;bJ418F48B8:1,2
+crash|event	g802	calm	L	3	300		same_car,driving,stolen_car,!police>=2	bJ21EB2479:1;pL323119DC:1
+crash|event	g802	intense	L	3	300		same_car,driving,stolen_car,!police>=2	bJ21EB2479:1;pL323119DC:1
+crash|event	g803	intense	L	4	90		same_car,driving	bJ88EFF8DF:1,2;pL37AB00A7:2
+crash|event	g804	intense	J	4	90		same_car,driving	bL88EFF8DF:1;pJ37AB00A7:2
+crash|event	g803	combat	L	4	90		same_car,driving	bJ88EFF8DF:1,2;pL37AB00A7:2
+crash|event	g804	combat	J	4	90		same_car,driving	bL88EFF8DF:1;pJ37AB00A7:2
+crash|event	g805	intense	L	4	90		same_car,driving,police>=2	bJ396DC3C4:2;pL0C2CD582:1,2
+crash|event	g806	intense	J	4	90		same_car,driving,police>=2	bL396DC3C4:1,2;pJ0C2CD582:1,2
+drive|idle	g807	calm	L	5	300		same_car,driving,speed>=150	bJ2B869932:1,2;pL54657355:2
+drive|idle	g808	calm	J	5	300		same_car,driving,speed>=150	bL2B869932:1;pJ54657355:1,2
+drive|idle	g809	calm	L	4	300		same_car,driving,speed>=150	bJ0EF55B1D:1,2;pL0BCA4A40:1
+drive|idle	g810	calm	J	4	300		same_car,driving,speed>=150	bL0EF55B1D:1,2;pJ0BCA4A40:2
+drive|idle	g811	calm	L	3	900		same_car,driving,!speed>=30	bJ94405732:1,2
+drive|idle	g812	calm	J	3	900		same_car,driving,!speed>=30	bL94405732:1,2
+drive|idle	g896	calm	L	5	1200			pL0E83DDDE:2;bJ106D4DEC:1
+drive|idle	g897	calm	L	5	1200			bJFEF2A8AC:1;pLBD27CFFE:1
+drive|idle	g898	calm	J	5	1200			bLFEF2A8AC:1;pJBD27CFFE:1
+drive|idle	g899	calm	J	4	1200			bLF31D47BC:1;pJ2C064586:1
+drive|idle	g900	calm	L	4	1200			pLF31D47BC:1;bJ2C064586:1
+drive|idle	g901	calm	L	4	1200			bJ37E00961:1,2;pL2C064586:1
+drive|idle	g902	calm	J	4	1200			pJ37E00961:1,2;bL2C064586:1
+drive|idle	g903	calm	J	4	1200			bLD48DBAC4:2;pJ5B9D14BE:2
+drive|idle	g904	calm	L	4	1200			pLD48DBAC4:2;bJ5B9D14BE:2
+drive|idle	g905	calm	L	4	1200			bJA31F56D1:1;pLA31F56D1:1
+drive|idle	g906	calm	J	4	1200			pJA31F56D1:1;bLA31F56D1:1
+drive|idle	g907	calm	L	4	1200			bJ7A0A1739:1,2;pL7A0A1739:1,2
+drive|idle	g908	calm	J	4	1200			pJ7A0A1739:1,2;bL7A0A1739:1,2
+drive|idle	g909	calm	L	4	1200			bJD46355AA:1;pLC3937ADB:1,2
+drive|idle	g910	calm	J	3	1200			pJ0EEAF5C2:1;bL8CDD9CDD:2
+drive|idle	g911	calm	L	3	1200			bJ0EEAF5C2:1;pL8CDD9CDD:2
+drive|idle	g912	calm	L	4	900			bJ39A9ACD8:1,2;pLD3215AA8:1,2
+drive|idle	g913	calm	J	4	900			bL39A9ACD8:1,2;pJD3215AA8:2
+drive|idle	g914	calm	J	3	900			bL45C6B61A:1,2;pJ98771E14:1
+drive|idle	g915	calm	L	3	900			bJDBFB8854:1,2;pL0579AA03:2
+drive|idle	g916	calm	J	3	900			bLDBFB8854:1,2;pJ0579AA03:1
+drive|idle	g921	calm	L	4	900		night	bJ526EE4C9:1,2;pL4F6888CF:1,2
+drive|idle	g922	calm	J	4	900		night	bL526EE4C9:1,2;pJ4F6888CF:1,2
+drive|idle	g923	calm	L	4	900		night	pL526EE4C9:1,2;bJ4F6888CF:1,2
+drive|idle	g924	calm	J	4	900		night	pJ526EE4C9:1,2;bL4F6888CF:1,2
+drive|idle	g925	calm	L	3	900		night	bJ3034298B:1,2;pL19AE41F5:1,2
+drive|idle	g926	calm	J	3	900		night	bL3034298B:1,2;pJ19AE41F5:1
+drive|idle	g927	calm	L	3	900		night	bJ5E6BBE8D:1;pL05CE1FC0:1
+drive|idle	g928	calm	L	3	900		night	bJB32E2699:2;pLAB29D702:1
+drive|idle	g929	calm	J	3	900		night	bLB32E2699:2;pJAB29D702:1,2
+drive|idle	g942	calm	L	5	900		driving	bJCC7555C0:2;pLCC7555C0:2
+drive|idle	g943	calm	J	5	900			pJCC7555C0:2;bLCC7555C0:2
+drive|idle	g944	calm	L	5	1200		driving	bJBDE9EFEA:1;pL3F26B83A:1,2,3
+drive|idle	g945	calm	J	5	1200		driving	bLBDE9EFEA:1,2;pJ3F26B83A:1,2,3
+drive|idle	g946	calm	L	4	900		driving	bJ030686CD:1;pLAFB78D58:1
+drive|idle	g507	calm	J	4	900		driving	bL030686CD:1;pJAFB78D58:1
+drive|idle	g949	calm	L	3	900		partner_driving	pL030686CD:1;bJAFB78D58:1
+drive|idle	g950	calm	J	3	900		partner_driving	pJ030686CD:1;bLAFB78D58:1
+player_hurt|event	g825	calm	L	5	150		!police>=2	bJ4A33ED23:1;pLF0CE8FF3:2
+player_hurt|event	g825	lowkey	L	5	150		!police>=2	bJ4A33ED23:1;pLF0CE8FF3:2
+player_hurt|event	g825	intense	L	5	150		!police>=2	bJ4A33ED23:1;pLF0CE8FF3:2
+player_hurt|event	g826	calm	L	5	150		!police>=2	bJ66D3A946:2;pL6BC0FCA8:1,2
+player_hurt|event	g827	calm	J	5	150		!police>=2	bL66D3A946:1,2;pJ6BC0FCA8:1,2
+player_hurt|event	g826	lowkey	L	5	150		!police>=2	bJ66D3A946:2;pL6BC0FCA8:1,2
+player_hurt|event	g827	lowkey	J	5	150		!police>=2	bL66D3A946:1,2;pJ6BC0FCA8:1,2
+player_hurt|event	g826	intense	L	5	150		!police>=2	bJ66D3A946:2;pL6BC0FCA8:1,2
+player_hurt|event	g827	intense	J	5	150		!police>=2	bL66D3A946:1,2;pJ6BC0FCA8:1,2
+player_hurt|event	g828	calm	L	4	240		!police>=2	bJ8A2FCF26:1,2;pLEEC72E93:1,2
+player_hurt|event	g829	calm	J	4	240		!police>=2	bL8A2FCF26:1;pJEEC72E93:1,2
+player_hurt|event	g828	lowkey	L	4	240		!police>=2	bJ8A2FCF26:1,2;pLEEC72E93:1,2
+player_hurt|event	g829	lowkey	J	4	240		!police>=2	bL8A2FCF26:1;pJEEC72E93:1,2
+player_hurt|event	g828	intense	L	4	240		!police>=2	bJ8A2FCF26:1,2;pLEEC72E93:1,2
+player_hurt|event	g829	intense	J	4	240		!police>=2	bL8A2FCF26:1;pJEEC72E93:1,2
+player_hurt|event	g830	calm	J	4	300		!police>=2	bL81EAB140:1,2;pJ357E6BF5:1,2
+player_hurt|event	g830	intense	J	4	300		!police>=2	bL81EAB140:1,2;pJ357E6BF5:1,2
+player_hurt|event	g831	calm	L	4	300		!police>=2	bJ81EAB140:1;pL528CF2CA:1,2
+player_hurt|event	g832	calm	J	4	300		!police>=2	bL81EAB140:1,2;pJ528CF2CA:2
+player_hurt|event	g831	intense	L	4	300		!police>=2	bJ81EAB140:1;pL528CF2CA:1,2
+player_hurt|event	g832	intense	J	4	300		!police>=2	bL81EAB140:1,2;pJ528CF2CA:2
+player_hurt|event	g833	intense	L	4	120			bJA6E2889C:2;pL236487D5:1,2
+player_hurt|event	g834	intense	J	4	120			bLA6E2889C:1;pJ236487D5:1,2
+player_hurt|event	g833	combat	L	4	120			bJA6E2889C:2;pL236487D5:1,2
+player_hurt|event	g834	combat	J	4	120			bLA6E2889C:1;pJ236487D5:1,2
+partner_hurt|event	g835	calm	L	5	150		!police>=2	pL66D3A946:1,2;bJCB11DCE5:1,2
+partner_hurt|event	g836	calm	J	5	150		!police>=2	pJ66D3A946:2;bLCB11DCE5:2
+partner_hurt|event	g835	lowkey	L	5	150		!police>=2	pL66D3A946:1,2;bJCB11DCE5:1,2
+partner_hurt|event	g836	lowkey	J	5	150		!police>=2	pJ66D3A946:2;bLCB11DCE5:2
+partner_hurt|event	g835	intense	L	5	150		!police>=2	pL66D3A946:1,2;bJCB11DCE5:1,2
+partner_hurt|event	g836	intense	J	5	150		!police>=2	pJ66D3A946:2;bLCB11DCE5:2
+partner_hurt|event	g837	calm	L	5	240		!police>=2	bJ528CF2CA:2;pL535BE54F:1
+partner_hurt|event	g837	intense	L	5	240		!police>=2	bJ528CF2CA:2;pL535BE54F:1
+partner_hurt|event	g838	calm	L	4	240		!police>=2	bJ6BC0FCA8:1,2;pLB33F0808:1
+partner_hurt|event	g838	intense	L	4	240		!police>=2	bJ6BC0FCA8:1,2;pLB33F0808:1
+partner_hurt|event	g839	calm	L	4	240		!police>=2	bJ6BC0FCA8:1,2;pL8A2FCF26:1
+partner_hurt|event	g840	calm	J	4	240		!police>=2	bL6BC0FCA8:1,2;pJ8A2FCF26:2
+partner_hurt|event	g839	intense	L	4	240		!police>=2	bJ6BC0FCA8:1,2;pL8A2FCF26:1
+partner_hurt|event	g840	intense	J	4	240		!police>=2	bL6BC0FCA8:1,2;pJ8A2FCF26:2
+partner_hurt|event	g841	calm	J	4	300		!police>=2	pJ4A33ED23:1;bL37BCA175:1,2
+partner_hurt|event	g841	intense	J	4	300		!police>=2	pJ4A33ED23:1;bL37BCA175:1,2
+partner_hurt|event	g842	intense	L	4	120			bJEE6E3B31:1;pL2E8A4ECC:2
+partner_hurt|event	g843	intense	J	4	120			bLEE6E3B31:1,2;pJ2E8A4ECC:1
+partner_hurt|event	g842	combat	L	4	120			bJEE6E3B31:1;pL2E8A4ECC:2
+partner_hurt|event	g843	combat	J	4	120			bLEE6E3B31:1,2;pJ2E8A4ECC:1
+got_in|event	g502	calm	L	5	300		driving	bJ030686CD:1,2;pL492AED0C:1
+got_in|event	g503	calm	J	5	300		driving	bL030686CD:1,2;pJ492AED0C:1
+got_in|event	g844	calm	J	5	400		driving	pJB5775D9A:2;bLB5775D9A:1
+got_in|event	g845	calm	J	5	400		driving	pJB5775D9A:2;bL972E17B6:1
+got_in|event	g846	calm	L	4	300		passenger	pL5AA15EB7:1,2;bJ76D997C1:1
+got_in|event	g847	calm	J	4	300		passenger	pJ5AA15EB7:1,2;bL76D997C1:1
+got_in|event	g848	calm	L	5	300		driving,stolen_car	bJ603F77D0:1,2;pLBFFA9C8F:1,2,3
+got_in|event	g849	calm	J	5	300		driving,stolen_car	bL603F77D0:1,2;pJBFFA9C8F:1,2,3
+got_in|event	g850	calm	L	5	300		driving,stolen_car	bJAEF2CD6C:1,2;pL769F2C97:1
+got_in|event	g851	calm	J	5	300		driving,stolen_car	bLAEF2CD6C:1;pJ769F2C97:2
+got_in|event	g852	calm	L	5	300		driving,stolen_car	bJ0461FB4A:1;pLBFFA9C8F:1,2,3
+got_in|event	g853	calm	J	5	300		driving,stolen_car	bL0461FB4A:1,2;pJBFFA9C8F:2
+got_in|event	g854	calm	L	4	300		driving,stolen_car	bJ0A09FDC7:1,2;pL460C9C76:2
+got_in|event	g855	calm	J	4	300		driving,stolen_car	bL0A09FDC7:1;pJ460C9C76:1,2
+got_in|event	g856	calm	J	4	300		driving,stolen_car	bLC0AE3C43:2;pJ460C9C76:1,2
+got_in|event	g857	lowkey	L	4	300		driving	bJ85E2DE5A:1;pL9A0FD071:1,2
+got_in|event	g858	lowkey	J	4	300		driving	bL85E2DE5A:1;pJ9A0FD071:1,2
+got_in|event	g859	intense	L	5	120		driving	bJ23C50C69:1,2;pL37AB00A7:2
+got_in|event	g860	intense	J	5	120		driving	bL23C50C69:1,2;pJ37AB00A7:2
+got_in|event	g859	combat	L	5	120		driving	bJ23C50C69:1,2;pL37AB00A7:2
+got_in|event	g860	combat	J	5	120		driving	bL23C50C69:1,2;pJ37AB00A7:2
+got_in|event	g861	intense	L	5	120		passenger	pL23C50C69:1,2;bJ8CC2DD54:1
+got_in|event	g862	intense	J	5	120		passenger	pJ23C50C69:1,2;bL8CC2DD54:2
+got_in|event	g861	combat	L	5	120		passenger	pL23C50C69:1,2;bJ8CC2DD54:1
+got_in|event	g862	combat	J	5	120		passenger	pJ23C50C69:1,2;bL8CC2DD54:2
+got_out|event	g863	calm	J	3	600			bLA09F0CEE:1;pJ79386288:1,2
+got_out|event	g864	calm	L	3	600			bJ3070C734:1;pLC6CCEDCF:1,2
+got_out|event	g865	calm	J	3	600			bL3070C734:1;pJC6CCEDCF:1,2
+got_out|event	g864	lowkey	L	3	600			bJ3070C734:1;pLC6CCEDCF:1,2
+got_out|event	g865	lowkey	J	3	600			bL3070C734:1;pJC6CCEDCF:1,2
+got_out|event	g866	intense	L	4	150			pLD3BB5879:1,2;bJ7E373B35:1
+got_out|event	g867	intense	J	4	150			pJD3BB5879:2;bL7E373B35:1,2
+got_out|event	g866	combat	L	4	150			pLD3BB5879:1,2;bJ7E373B35:1
+got_out|event	g867	combat	J	4	150			pJD3BB5879:2;bL7E373B35:1,2
+together_again|event	g868	calm	L	5	600			bJC492AEC2:1,2;pLEBB982CA:2
+together_again|event	g869	calm	J	5	600			bLC492AEC2:1,2;pJEBB982CA:1
+together_again|event	g870	calm	L	5	600			pLEBB982CA:1,2;bJ4B3C7A80:1
+together_again|event	g871	calm	J	5	600			pJEBB982CA:1,2;bL4B3C7A80:1
+together_again|event	g872	calm	L	5	900			bJ4B3C7A80:2;pL8CDD9CDD:1,2
+together_again|event	g873	calm	J	5	900			pJ4B3C7A80:2;bL8CDD9CDD:1,2
+together_again|event	g874	calm	L	4	900			bJ4C0BB6DB:2;pL69E0409C:2
+together_again|event	g875	calm	L	4	900			pL6C64C7D9:1;bJEBB982CA:1
+together_again|event	g876	calm	J	4	900			pJ6C64C7D9:1;bLEBB982CA:2
+together_again|event	g877	calm	J	4	900			bL1395D039:1;pJEBB982CA:1
+together_again|event	g878	calm	J	4	900			bL5452082D:1,2;pJ69E0409C:1
+together_again|event	g879	lowkey	L	4	600			bJ477F23AA:1;pL37BCA175:1,2
+together_again|event	g880	lowkey	J	4	600			bL477F23AA:1;pJ37BCA175:1
+together_again|event	g881	intense	L	5	240			bJ0652998F:2;pL37BCA175:1,2
+together_again|event	g881	combat	L	5	240			bJ0652998F:2;pL37BCA175:1,2
+together_again|event	g672	intense	L	5	240			pL81EAB140:1,2;bJ236487D5:1,2
+together_again|event	g673	intense	J	5	240			pJ81EAB140:1;bL236487D5:1,2
+together_again|event	g672	combat	L	5	240			pL81EAB140:1,2;bJ236487D5:1,2
+together_again|event	g673	combat	J	5	240			pJ81EAB140:1;bL236487D5:1,2
+walk|idle	g896	calm	L	5	1200			pL0E83DDDE:2;bJ106D4DEC:1
+walk|idle	g897	calm	L	5	1200			bJFEF2A8AC:1;pLBD27CFFE:1
+walk|idle	g898	calm	J	5	1200			bLFEF2A8AC:1;pJBD27CFFE:1
+walk|idle	g899	calm	J	4	1200			bLF31D47BC:1;pJ2C064586:1
+walk|idle	g900	calm	L	4	1200			pLF31D47BC:1;bJ2C064586:1
+walk|idle	g901	calm	L	4	1200			bJ37E00961:1,2;pL2C064586:1
+walk|idle	g902	calm	J	4	1200			pJ37E00961:1,2;bL2C064586:1
+walk|idle	g903	calm	J	4	1200			bLD48DBAC4:2;pJ5B9D14BE:2
+walk|idle	g904	calm	L	4	1200			pLD48DBAC4:2;bJ5B9D14BE:2
+walk|idle	g905	calm	L	4	1200			bJA31F56D1:1;pLA31F56D1:1
+walk|idle	g906	calm	J	4	1200			pJA31F56D1:1;bLA31F56D1:1
+walk|idle	g907	calm	L	4	1200			bJ7A0A1739:1,2;pL7A0A1739:1,2
+walk|idle	g908	calm	J	4	1200			pJ7A0A1739:1,2;bL7A0A1739:1,2
+walk|idle	g909	calm	L	4	1200			bJD46355AA:1;pLC3937ADB:1,2
+walk|idle	g910	calm	J	3	1200			pJ0EEAF5C2:1;bL8CDD9CDD:2
+walk|idle	g911	calm	L	3	1200			bJ0EEAF5C2:1;pL8CDD9CDD:2
+walk|idle	g912	calm	L	4	900			bJ39A9ACD8:1,2;pLD3215AA8:1,2
+walk|idle	g913	calm	J	4	900			bL39A9ACD8:1,2;pJD3215AA8:2
+walk|idle	g914	calm	J	3	900			bL45C6B61A:1,2;pJ98771E14:1
+walk|idle	g915	calm	L	3	900			bJDBFB8854:1,2;pL0579AA03:2
+walk|idle	g916	calm	J	3	900			bLDBFB8854:1,2;pJ0579AA03:1
+walk|idle	g917	calm	L	4	900		night	bJCB34B2B7:1;pLCB34B2B7:1
+walk|idle	g918	calm	J	4	900		night	pJCB34B2B7:1;bLCB34B2B7:1
+walk|idle	g919	calm	L	4	900		night,!indoors	bJ9625E67A:1,2;pLAB29D702:1,2
+walk|idle	g920	calm	J	4	900		night,!indoors	bL9625E67A:1,2;pJAB29D702:1,2
+walk|idle	g921	calm	L	4	900		night	bJ526EE4C9:1,2;pL4F6888CF:1,2
+walk|idle	g922	calm	J	4	900		night	bL526EE4C9:1,2;pJ4F6888CF:1,2
+walk|idle	g923	calm	L	4	900		night	pL526EE4C9:1,2;bJ4F6888CF:1,2
+walk|idle	g924	calm	J	4	900		night	pJ526EE4C9:1,2;bL4F6888CF:1,2
+walk|idle	g925	calm	L	3	900		night	bJ3034298B:1,2;pL19AE41F5:1,2
+walk|idle	g926	calm	J	3	900		night	bL3034298B:1,2;pJ19AE41F5:1
+walk|idle	g927	calm	L	3	900		night	bJ5E6BBE8D:1;pL05CE1FC0:1
+walk|idle	g928	calm	L	3	900		night	bJB32E2699:2;pLAB29D702:1
+walk|idle	g929	calm	J	3	900		night	bLB32E2699:2;pJAB29D702:1,2
+walk|idle	g930	calm	L	3	900		day,!indoors	bJ299F40B4:1;pL09DFFAF9:1,2
+walk|idle	g931	calm	J	3	900		day,!indoors	bL299F40B4:1;pJ09DFFAF9:1,2
+walk|idle	g936	calm	L	5	900		!indoors	bJE898EE13:2;pL4A22215B:2
+walk|idle	g937	calm	J	5	900		!indoors	bLE898EE13:1,2;pJ4A22215B:1,2
+walk|idle	g938	calm	L	3	900			bJ11DF85CF:1,2;pL492AED0C:1
+walk|idle	g939	calm	J	3	900			bL11DF85CF:1,2;pJ492AED0C:1
+walk|idle	g940	calm	L	3	900			bJ7159B6AA:1;pL893CCF2E:1
+walk|idle	g941	calm	J	3	900			bL7159B6AA:1;pJ893CCF2E:1,2
+wait|idle	g896	calm	L	5	1200			pL0E83DDDE:2;bJ106D4DEC:1
+wait|idle	g897	calm	L	5	1200			bJFEF2A8AC:1;pLBD27CFFE:1
+wait|idle	g898	calm	J	5	1200			bLFEF2A8AC:1;pJBD27CFFE:1
+wait|idle	g899	calm	J	4	1200			bLF31D47BC:1;pJ2C064586:1
+wait|idle	g900	calm	L	4	1200			pLF31D47BC:1;bJ2C064586:1
+wait|idle	g901	calm	L	4	1200			bJ37E00961:1,2;pL2C064586:1
+wait|idle	g902	calm	J	4	1200			pJ37E00961:1,2;bL2C064586:1
+wait|idle	g903	calm	J	4	1200			bLD48DBAC4:2;pJ5B9D14BE:2
+wait|idle	g904	calm	L	4	1200			pLD48DBAC4:2;bJ5B9D14BE:2
+wait|idle	g905	calm	L	4	1200			bJA31F56D1:1;pLA31F56D1:1
+wait|idle	g906	calm	J	4	1200			pJA31F56D1:1;bLA31F56D1:1
+wait|idle	g907	calm	L	4	1200			bJ7A0A1739:1,2;pL7A0A1739:1,2
+wait|idle	g908	calm	J	4	1200			pJ7A0A1739:1,2;bL7A0A1739:1,2
+wait|idle	g909	calm	L	4	1200			bJD46355AA:1;pLC3937ADB:1,2
+wait|idle	g910	calm	J	3	1200			pJ0EEAF5C2:1;bL8CDD9CDD:2
+wait|idle	g911	calm	L	3	1200			bJ0EEAF5C2:1;pL8CDD9CDD:2
+wait|idle	g912	calm	L	4	900			bJ39A9ACD8:1,2;pLD3215AA8:1,2
+wait|idle	g913	calm	J	4	900			bL39A9ACD8:1,2;pJD3215AA8:2
+wait|idle	g914	calm	J	3	900			bL45C6B61A:1,2;pJ98771E14:1
+wait|idle	g915	calm	L	3	900			bJDBFB8854:1,2;pL0579AA03:2
+wait|idle	g916	calm	J	3	900			bLDBFB8854:1,2;pJ0579AA03:1
+wait|idle	g917	calm	L	4	900		night	bJCB34B2B7:1;pLCB34B2B7:1
+wait|idle	g918	calm	J	4	900		night	pJCB34B2B7:1;bLCB34B2B7:1
+wait|idle	g919	calm	L	4	900		night,!indoors	bJ9625E67A:1,2;pLAB29D702:1,2
+wait|idle	g920	calm	J	4	900		night,!indoors	bL9625E67A:1,2;pJAB29D702:1,2
+wait|idle	g921	calm	L	4	900		night	bJ526EE4C9:1,2;pL4F6888CF:1,2
+wait|idle	g922	calm	J	4	900		night	bL526EE4C9:1,2;pJ4F6888CF:1,2
+wait|idle	g923	calm	L	4	900		night	pL526EE4C9:1,2;bJ4F6888CF:1,2
+wait|idle	g924	calm	J	4	900		night	pJ526EE4C9:1,2;bL4F6888CF:1,2
+wait|idle	g925	calm	L	3	900		night	bJ3034298B:1,2;pL19AE41F5:1,2
+wait|idle	g926	calm	J	3	900		night	bL3034298B:1,2;pJ19AE41F5:1
+wait|idle	g927	calm	L	3	900		night	bJ5E6BBE8D:1;pL05CE1FC0:1
+wait|idle	g930	calm	L	3	900		day,!indoors	bJ299F40B4:1;pL09DFFAF9:1,2
+wait|idle	g931	calm	J	3	900		day,!indoors	bL299F40B4:1;pJ09DFFAF9:1,2
+wait|idle	g940	calm	L	3	900			bJ7159B6AA:1;pL893CCF2E:1
+wait|idle	g941	calm	J	3	900			bL7159B6AA:1;pJ893CCF2E:1,2
+wait|idle	g951	calm	L	5	600			bJC4B075AE:1,2;pL7159B6AA:1
+wait|idle	g952	calm	J	5	600			bLC4B075AE:1,2;pJ7159B6AA:1
+wait|idle	g953	calm	L	4	600			bJ1362254D:2;pLC6CCEDCF:1,2
+wait|idle	g954	calm	J	4	600			bL1362254D:1,2;pJC6CCEDCF:1,2
+wait|idle	g955	calm	J	4	600			bLB971CBD3:2;pJAD88D797:1
+wait|idle	g956	calm	L	3	600			bJ0B3F3E87:1,2;pLAD88D797:1
+wait|idle	g957	calm	J	3	600			bL0B3F3E87:1,2;pJAD88D797:1
+wait|idle	g958	calm	L	4	600			bJ0B3F3E87:1;pL870B00FF:2
+any|answer	f61_any_answer	calm	J	2	0			bLD95C4C2E:1,2
+any|answer	f61_any_answer	calm	L	2	0			bJD95C4C2E:1,2
+any|answer	f62_any_answer	calm	J	2	0			bL1FDB06E6:1,2,3
+any|answer	f62_any_answer	calm	L	2	0			bJ1FDB06E6:1,2,3
+any|answer	f63_any_answer	intense	J	2	0			bLB5CA8AB0:1,2
+any|answer	f63_any_answer	intense	L	2	0			bJB5CA8AB0:1,2

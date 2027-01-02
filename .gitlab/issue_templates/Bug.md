@@ -3,7 +3,9 @@
 **What happened, and what I expected**
 
 **Versions**
+- Better Partner:
 - VISE:
+- GTA VI build:
 - Runner:
 - Game language:
 - Controller, or keyboard and mouse:

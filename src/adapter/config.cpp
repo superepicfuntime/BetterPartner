@@ -23,6 +23,13 @@ std::string debug_level(std::string_view value) {
     if (value == "2" || value == "verbose") return "verbose";
     return {};
 }
+std::string wheel_icon_style(std::string_view value) {
+    if (value == "default") return "default";
+    if (value == "native-muted") return "native-muted";
+    if (value == "native-neutral") return "native-neutral";
+    if (value == "upstream-original") return "upstream-original";
+    return {};
+}
 }
 
 Config parse(std::string_view text) {
@@ -58,6 +65,12 @@ Config parse(std::string_view text) {
             if (result.debug_level.empty()) { result.error = "invalid debug level: " + name; return result; }
             continue;
         }
+        if (name == wheel_style_setting) {
+            if (!seen.insert(name).second) { result.error = "duplicate setting: " + name; return result; }
+            result.wheel_icon_style = wheel_icon_style(parsed);
+            if (result.wheel_icon_style.empty()) { result.error = "invalid wheel icon style: " + name; return result; }
+            continue;
+        }
         auto key = std::find(names.begin(), names.end(), name);
         if (key == names.end()) { result.error = "unknown setting: " + name; return result; }
         if (!seen.insert(name).second) { result.error = "duplicate setting: " + name; return result; }
@@ -84,6 +97,7 @@ std::string settings_json(const Config& config) {
         out += '"'; out += names[i]; out += "\":"; out += config.values[i] ? "true" : "false";
     }
     out += ",\"debug_level\":\""; out += config.debug_level; out += '"';
+    out += ",\"wheel_icon_style\":\""; out += config.wheel_icon_style; out += '"';
     out += "}";
     return out;
 }

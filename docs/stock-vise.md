@@ -13,8 +13,9 @@ recognition of game choices are English-only.
   tried with the original author's modified VISE.
 - With stock VISE, the buyer has no name in the bank app after a sale. The
   partner's sale notification includes the known buyer instead. The message
-  asking whether to meet up can only be answered using **Meet up** on the
-  wheel; the game greys it out briefly after the sale.
+  asking whether to meet up points to **Meet up** on the wheel when the
+  existing conversation cannot take a reply; the game greys it out briefly
+  after the sale.
 - With Lucia as partner, her message after a sale cannot be answered in the
   conversation. The opt-in **Better Partner SMS contact** offers a separate
   conversation on stock VISE; it is not Lucia's original thread.
@@ -24,12 +25,13 @@ recognition of game choices are English-only.
 - Stock loot diagnostics and a **Display emptied** notice are configurable.
   The notice does not claim the shop's own scan light was cleared. See
   [Prompts and SMS](../README.md#prompts-and-sms).
-- See the [optional patch investigation](INVESTIGATIONS.md) for feature-by-
-  feature stock behavior, risks, and the workarounds that were ruled out.
-- The included `BetterPartner.asi` automatically raises the runner's global
+- See the [optional patch investigation](INVESTIGATIONS.md) for stock
+  behavior by feature, risks, and the workarounds that were ruled out.
+- The optional `BetterPartner.asi` automatically raises the runner's global
   Luau source limit to 1 MiB unless disabled in `plugins/BetterPartner.ini`.
   VISE reads the limit at startup: pre-set it manually to avoid a first-launch
-  issue, or restart after the ASI updates it. See [Install](../README.md#install).
+  issue, or restart after the ASI updates it. It also watches the mod's INI
+  for live settings. See [Install](../README.md#install).
 
 ## In-game testing
 
@@ -43,8 +45,8 @@ python scripts/package.py --stage
 
 The game picks up updates when the maintainer clicks the deploy button. The
 command stages the runtime files and regenerates `release/vmod.json`; it does
-not publish a release. See [Development](../DEVELOPMENT.md) for focused tests
-and ZIP packaging.
+not publish a release. The adapter is staged if it was built. See
+[Development](../DEVELOPMENT.md) for focused tests and ZIP packaging.
 
 To verify the remaining stock behaviors, use a backed-up offline save:
 
@@ -59,3 +61,6 @@ To verify the remaining stock behaviors, use a backed-up offline save:
    the door while a hostage flees. These were only tried with the original
    author's patched VISE; the offline suite verifies native names and mocked
    hostage behavior, not live gameplay.
+5. Reload the mod and open the partner wheel immediately. Check that labels
+   and button glyphs use VISE's game font when available and do not flash the
+   fallback font while it is loading.

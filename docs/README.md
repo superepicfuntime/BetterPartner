@@ -6,9 +6,12 @@ Better Partner is an offline, single-player GTA VI Luau mod. Start with the
 ## Guides
 
 - [Stock VISE and optional patch](stock-vise.md): compatibility, limitations
-  and the workflow for in-game testing.
+  and the workflow for in-game testing; the optional VISE source patch is
+  separate from Better Partner's native config adapter.
 - [Optional VISE patch investigation](INVESTIGATIONS.md): evidence, decisions
   and risks for stock-compatible workarounds.
+- [Partner wheel design guide](wheel-design.md): visual references, wheel
+  behavior, atlas layout and selectable artwork.
 
 ## Contributor references
 

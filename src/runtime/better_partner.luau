@@ -1,4 +1,4 @@
--- Better Partner 0.1.1 - GTA VI 1.0.2.1, offline story mode, VISE (Luau).
+-- Better Partner 1.0.0 - GTA VI 1.0.2.1, offline story mode, VISE (Luau).
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Original author: silvereyes. Maintainer: SuperEpicFuntime.
 --
@@ -14,6 +14,7 @@
 -- (keiranross, GPL-3.0).
 
 local Draw = require("ui_kit_draw")
+local wheel_font = require("partner_wheel_font").new(Draw, function() return (vise :: any).gameui end)
 local MenuBridge = require("menu_bridge")
 local Settings = require("partner_settings").new(vise.storage, vise.events, function(message: string)
 	vise.log("better partner: " .. message)
@@ -5714,6 +5715,30 @@ page:add_action("debug_level", debug_label(), "Cycle debugging in vise.log: Off,
 		page:set_label("debug_level", debug_label())
 	end
 end)
+local WHEEL_STYLES = { "default", "native-muted", "native-neutral", "upstream-original" }
+local WHEEL_STYLE_LABELS = {
+	default = "Wheel icons: Fork atlas",
+	["native-muted"] = "Wheel icons: Native muted",
+	["native-neutral"] = "Wheel icons: Native neutral",
+	["upstream-original"] = "Wheel icons: Upstream original",
+}
+local function wheel_style(): string
+	local style = Settings.get("wheel_icon_style")
+	return if table.find(WHEEL_STYLES, style) ~= nil then style else "upstream-original"
+end
+local function wheel_style_label(): string
+	return WHEEL_STYLE_LABELS[wheel_style()] or WHEEL_STYLE_LABELS["upstream-original"]
+end
+page:add_action("wheel_icon_style", wheel_style_label(),
+	"Cycle wheel icon atlas style: Fork atlas, Native muted, Native neutral, Upstream original.", function()
+	local at = math.max(1, table.find(WHEEL_STYLES, wheel_style()) or 1)
+	local next_style = WHEEL_STYLES[at % #WHEEL_STYLES + 1]
+	if not Settings.set("wheel_icon_style", next_style) then
+		log("setting could not be saved: wheel_icon_style")
+	else
+		page:set_label("wheel_icon_style", wheel_style_label())
+	end
+end)
 page:add_action("reset_settings", "Reset Better Partner settings", "Restore the defaults in partner_config.luau.", function()
 	if not Settings.reset() then
 		log("settings could not be reset")
@@ -5722,6 +5747,7 @@ page:add_action("reset_settings", "Reset Better Partner settings", "Restore the 
 			page:set_toggle(option[1], Settings.get(option[1]))
 		end
 		page:set_label("debug_level", debug_label())
+		page:set_label("wheel_icon_style", wheel_style_label())
 		if not (Settings.get("sale_contact") and Settings.get("prompts")) and Steal.sale ~= nil then
 			Steal.sale.close()
 		end
@@ -5794,6 +5820,14 @@ local PLACES = { { 0, -272 }, { 232, -162 }, { 293, 0 }, { 232, 162 }, { 0, 272 
 local KEYS: { [string]: string } = { hand = "B", drive = "A", split = "Y", bag = "B", extra = "X", loot = "LB", mycar = "RS" }
 local WHITE = { 255, 255, 255, 1 }
 local GREY = { 190, 190, 196, 1 }
+local RING = { 66, 65, 72, 0.28 }
+local TILE_FILL = { 214, 211, 205 }
+local TILE_ALPHA = { off = 0.07, normal = 0.13, selected = 0.2 }
+local TILE_FADE = { off = 0.28, normal = 0.48 }
+local TILE_BORDER = { off = 0.18, selected = 0.34 }
+local TILE_SELECT = { pad = 3, width = 2.75 }
+local TILE_BAND = { 47, 44, 54, 0.82 }
+local CENTER_SOFT = { 8, 7, 12, 0.14 }
 
 local MARKS: { [string]: number } = {
 	bag = 0, weapon = 0, bag_back = 1, weapon_back = 1, swap = 2, back = 3, boot = 4, slow = 4, speed = 5, help = 7, follow = 8,
@@ -6213,6 +6247,30 @@ local function read_words(m: Menu, key: string)
 end
 
 local icons: any = nil
+local icon_style: string?, missing_icon_style: string? = nil, nil
+local function icon_picture(style: string): string
+	return if style == "default" then "better_partner_signs.png" else "alternates/better_partner_signs." .. style .. ".png"
+end
+local function load_icons(force: boolean?)
+	local style = wheel_style()
+	if not force and icons ~= nil and icon_style == style then
+		return
+	end
+	local next_icons = Draw.picture(icon_picture(style))
+	if next_icons == nil and style ~= "default" then
+		if missing_icon_style ~= style then
+			log("wheel icon style not found; using default: " .. style)
+			missing_icon_style = style
+		end
+		style = "default"
+		next_icons = Draw.picture(icon_picture(style))
+	end
+	if next_icons ~= nil then
+		icons, icon_style = next_icons, style
+	elseif icons == nil then
+		log("wheel icon atlas could not be loaded")
+	end
+end
 
 local function draw_part(x: number, y: number, w: number, h: number, color: any, u: number, v: number, pw: number, ph: number)
 	Draw.image(icons, x, y, w, h, color, { u / 1712, v / 800, (u + pw) / 1712, (v + ph) / 800 })
@@ -6289,23 +6347,27 @@ local function draw_tile(m: Menu, i: number, cx: number, cy: number)
 	local x, y = cx + PLACES[i][1] - TILE_W / 2, cy + PLACES[i][2] - TILE_H / 2
 	local on = m.pick == i
 	local off = order == "" or is_off(m, order)
-	Draw.rect(x, y, TILE_W, TILE_H, { 200, 196, 200, if on then 0.24 elseif off then 0.08 else 0.17 })
+	Draw.rect(x, y, TILE_W, TILE_H, { TILE_FILL[1], TILE_FILL[2], TILE_FILL[3],
+		if on then TILE_ALPHA.selected elseif off then TILE_ALPHA.off else TILE_ALPHA.normal })
 	if on then
-		Draw.shape("fade_down", x, y, TILE_W, TILE_H * 0.55, { 255, 255, 255, if off then 0.35 else 0.6 })
-		Draw.frame(x - 4, y - 4, TILE_W + 8, TILE_H + 8, 3.5, WHITE)
+		Draw.shape("fade_down", x, y, TILE_W, TILE_H * 0.55, { 255, 255, 255, if off then TILE_FADE.off else TILE_FADE.normal })
+		Draw.frame(x - TILE_SELECT.pad, y - TILE_SELECT.pad, TILE_W + TILE_SELECT.pad * 2, TILE_H + TILE_SELECT.pad * 2,
+			TILE_SELECT.width, WHITE)
 	end
-	Draw.frame(x, y, TILE_W, TILE_H, 1.5, { 0, 0, 0, if on then 0.45 else 0.25 })
+	Draw.frame(x, y, TILE_W, TILE_H, 1.5, { 0, 0, 0, if on then TILE_BORDER.selected else TILE_BORDER.off })
 	if order == "" then
 		return
 	end
 	local side, sides = Now.sides_of(m, i)
 	if sides > 0 then
 		local under = y + TILE_H + 14
-		if on then
+		if on and wheel_font.ready() then
 			Now.button("btn_lt", x - 29, cy + PLACES[i][2], 34, 1)
 			Now.button("btn_rt", x + TILE_W + 29, cy + PLACES[i][2], 34, 1)
 		end
-		title(side .. " / " .. sides, cx + PLACES[i][1], under, 27, 100, if on then WHITE else GREY)
+		if wheel_font.ready() then
+			title(side .. " / " .. sides, cx + PLACES[i][1], under, 27, 100, if on then WHITE else GREY)
+		end
 	end
 	if icons ~= nil then
 		local doing = job ~= nil and job.order == order or order == "hand" and Give.run ~= nil
@@ -6318,8 +6380,10 @@ local function draw_tile(m: Menu, i: number, cx: number, cy: number)
 		end
 		if band ~= nil then
 			up = 32
-			Draw.rect(x, y + TILE_H - up, TILE_W, up, { 50, 46, 58, 0.9 })
-			title(Give.words(band), x + TILE_W / 2, y + TILE_H - 25, 25, 176, WHITE)
+			Draw.rect(x, y + TILE_H - up, TILE_W, up, TILE_BAND)
+			if wheel_font.ready() then
+				title(Give.words(band), x + TILE_W / 2, y + TILE_H - 25, 25, 176, WHITE)
+			end
 		end
 		if WHEEL[i] ~= "bag" or not Now.draw_shot(Now.entry(m).item, x + TILE_W / 2, y + 60 - up * 0.45, 164, color[4]) then
 			draw_icon(kind, x + 35, y + 15 - up * 0.45, 120, 90, color)
@@ -6332,7 +6396,7 @@ local function draw_tile(m: Menu, i: number, cx: number, cy: number)
 		end
 	end
 	local key = KEYS[order]
-	if key ~= nil and (GAME[order] ~= nil or not m.taken[key]) then
+	if key ~= nil and (GAME[order] ~= nil or not m.taken[key]) and wheel_font.ready() then
 		Now.button(if key == "RS" then "btn_r3" else "btn_" .. string.lower(key), x + TILE_W - 19, y + 17, if key == "LB" then 32
 			else 26, if off then 0.35 else 1)
 	end
@@ -6351,26 +6415,27 @@ local function draw_wheel(m: Menu, dt: number)
 	Draw.begin_frame(dt)
 	m.shown = math.min(1, m.shown + dt / 0.12)
 	Draw.set_alpha(m.shown)
-	Draw.rect(0, 0, Draw.width(), Draw.height(), { 8, 7, 12, 0.38 })
 	local cx, cy = Draw.width() / 2, Draw.height() / 2 - 11
-	Draw.shape("soft", cx - 260, cy - 110, 520, 220, { 8, 7, 12, 0.5 })
+	Draw.shape("soft", cx - 250, cy - 102, 500, 204, CENTER_SOFT)
 	if icons ~= nil then
-		Draw.image(icons, cx - 282, cy - 282, 564, 564, { 190, 188, 196, 0.4 }, { 960 / 1712, 0, 1, 0.94 })
+		Draw.image(icons, cx - 282, cy - 282, 564, 564, RING, { 960 / 1712, 0, 1, 0.94 })
 	end
 	for i = 1, #WHEEL do
 		draw_tile(m, i, cx, cy)
 	end
 	local order = if m.pick ~= nil then tile_order(m, m.pick) else "none"
 	local off = is_off(m, order)
-	title(name_of(m, order), cx, cy - 29, 36, 284, if off then GREY elseif m.pick ~= nil then { 36, 244, 220, 1 } else WHITE)
-	local e = if m.pick ~= nil and WHEEL[m.pick] == "bag" then Now.entry(m) else nil
-	if m.pick == nil then
-		Now.button("btn_rs", cx, cy + 27, 34, 1)
-	else
-		title(if e ~= nil and (order == "hand" or order ~= "none" and not off and e.item ~= nil) then Now.about(e)
-			else Give.words(if off and Now.no(m, order) ~= nil then Now.no(m,
-			order) :: string elseif off then "s_off" elseif GAME[order] ~= nil then "s_other" elseif order == "mycar"
-			and Now.by_phone(m) then Now.ordered() else "s_" .. order), cx, cy + 15, 25, 284, GREY)
+	if wheel_font.ready() then
+		title(name_of(m, order), cx, cy - 29, 36, 284, if off then GREY else WHITE)
+		local e = if m.pick ~= nil and WHEEL[m.pick] == "bag" then Now.entry(m) else nil
+		if m.pick == nil then
+			Now.button("btn_rs", cx, cy + 27, 34, 1)
+		else
+			title(if e ~= nil and (order == "hand" or order ~= "none" and not off and e.item ~= nil) then Now.about(e)
+				else Give.words(if off and Now.no(m, order) ~= nil then Now.no(m,
+				order) :: string elseif off then "s_off" elseif GAME[order] ~= nil then "s_other" elseif order == "mycar"
+				and Now.by_phone(m) then Now.ordered() else "s_" .. order), cx, cy + 15, 25, 284, GREY)
+		end
 	end
 	Draw.set_alpha(1)
 	Draw.end_frame()
@@ -7044,8 +7109,12 @@ vise.on_tick(function(dt: number)
 		Now.since_sync = 0.0
 		bridge:poll()
 		page:set_label("debug_level", debug_label())
+		page:set_label("wheel_icon_style", wheel_style_label())
 		if bridge:is_dirty() then
 			bridge:sync(false)
+		end
+		if Now.warm then
+			load_icons(false)
 		end
 	end
 	if not vise.native.available() then
@@ -7056,10 +7125,13 @@ vise.on_tick(function(dt: number)
 	if not Now.warm then
 		Now.warm = true -- loads the wheel's pictures now, not when it first opens
 		read_screen()
-		icons = Draw.picture("better_partner_signs.png")
+		load_icons(true)
 		Draw.begin_frame(dt)
 		Draw.end_frame()
 	end
+	local ui_active = menu ~= nil and not menu.done or vise.input.pad_is_down("DPAD_RIGHT")
+		or Steal.pick.order ~= nil or Switch.left > 0.0 and Settings.get("prompts")
+	wheel_font.tick(dt, ui_active)
 	Order.tick()
 	if Steal.sale ~= nil and Steal.sale.busy() then
 		Steal.sale.paid = function()

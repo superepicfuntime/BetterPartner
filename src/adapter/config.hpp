@@ -13,9 +13,11 @@ inline constexpr std::array<std::string_view, 9> names{
 inline constexpr std::size_t raise_vise_source_limit = 7;
 inline constexpr std::size_t vise_ini_notice = 8;
 inline constexpr std::string_view debug_setting = "debug_level";
+inline constexpr std::string_view wheel_style_setting = "wheel_icon_style";
 struct Config {
     std::array<bool, names.size()> values{};
     std::string debug_level = "off";
+    std::string wheel_icon_style = "upstream-original";
     std::string error;
     bool ok = false;
 };

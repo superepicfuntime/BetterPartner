@@ -29,7 +29,7 @@ class PackageTest(unittest.TestCase):
                 self.assertEqual(embedded, manifest)
                 self.assertEqual(archive.read("vmod.json"), (staging / "vmod.json").read_bytes())
                 self.assertEqual(manifest["schema"], "vise.vmod.v1")
-                self.assertEqual(manifest["version"], "0.1.1")
+                self.assertEqual(manifest["version"], "1.0.0")
                 self.assertEqual(manifest["min_vise_version"], "0.9.7")
                 self.assertEqual(manifest["depends"], [])
                 self.assertEqual(set(manifest["files"]), expected)
@@ -43,7 +43,7 @@ class PackageTest(unittest.TestCase):
             self.assertEqual(output.read_bytes(), second.read_bytes())
 
     def test_source_copies_and_assets_are_explicit(self):
-        self.assertEqual(package.check(ROOT, package.read_manifest(ROOT)), 24)
+        self.assertEqual(package.check(ROOT, package.read_manifest(ROOT)), 31)
         self.assertEqual(set(package.PAYLOAD), {
             "scripts/better_partner.luau",
             "plugins/BetterPartner.ini",
@@ -92,6 +92,7 @@ class PackageTest(unittest.TestCase):
         self.assertEqual(package.config_source(ROOT)["raise_vise_source_limit"]["default"], True)
         self.assertEqual(package.config_source(ROOT)["debug_level"]["default"], "off")
         self.assertEqual(package.config_source(ROOT)["vise_ini_notice"]["default"], True)
+        self.assertEqual(package.config_source(ROOT)["wheel_icon_style"]["default"], "upstream-original")
         self.assertIn(b"return {", package.generated_config(ROOT))
         self.assertIn(b"sale_contact = false", package.generated_config(ROOT))
         with tempfile.TemporaryDirectory() as directory:
@@ -105,16 +106,26 @@ class PackageTest(unittest.TestCase):
 
     def test_debug_levels_are_validated_generated_and_migrated(self):
         self.assertEqual(package.read_ini("[better_partner]\ndebug_level = 2"), {"debug_level": "verbose"})
+        self.assertEqual(package.read_ini("[better_partner]\nwheel_icon_style = native-neutral"),
+                         {"wheel_icon_style": "native-neutral"})
+        self.assertEqual(package.read_ini("[better_partner]\nwheel_icon_style = upstream-original"),
+                         {"wheel_icon_style": "upstream-original"})
         self.assertIn(b'debug_level = "off"', package.generated_config(ROOT))
+        self.assertIn(b'wheel_icon_style = "upstream-original"', package.generated_config(ROOT))
         self.assertIn(b'debug_level = "verbose"', package.generated_config(ROOT, {"debug_level": "verbose"}))
+        self.assertIn(b'wheel_icon_style = "native-muted"',
+                      package.generated_config(ROOT, {"wheel_icon_style": "native-muted"}))
         with self.assertRaisesRegex(ValueError, "debug_level must be"):
             package.read_ini("[better_partner]\ndebug_level = chatty")
+        with self.assertRaisesRegex(ValueError, "wheel_icon_style must be"):
+            package.read_ini("[better_partner]\nwheel_icon_style = arcade")
         with tempfile.TemporaryDirectory() as directory:
             staging = Path(directory) / "release"
             module = staging / "scripts/lib/partner_config.luau"
             module.parent.mkdir(parents=True)
-            module.write_text('return {\n debug_level = "verbose",\n}\n', encoding="utf-8")
+            module.write_text('return {\n debug_level = "verbose",\n wheel_icon_style = "native-muted",\n}\n', encoding="utf-8")
             self.assertEqual(package.module_values(module)["debug_level"], "verbose")
+            self.assertEqual(package.module_values(module)["wheel_icon_style"], "native-muted")
             ini = staging / "plugins/BetterPartner.ini"
             ini.parent.mkdir(parents=True)
             text = (ROOT / "config/BetterPartner.ini").read_text(encoding="utf-8")

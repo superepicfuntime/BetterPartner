@@ -21,5 +21,7 @@
   runs on, and notes on the robbery cash bundles. `vise-patch/` changes its
   files and stays under its [MIT license](vise-patch/LICENSE).
 
-The icons were drawn for this mod. The mod itself is licensed under
+The original icons were drawn for this mod. The upstream-original variants
+are preserved from silvereyes' project; the fork's base icons and its graded
+variants are separate selectable artwork. The mod itself is licensed under
 [GPL-3.0-or-later](LICENSE).
