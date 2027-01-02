@@ -2,9 +2,35 @@
 #include "config.hpp"
 #include <algorithm>
 #include <cctype>
+#include <fstream>
 #include <set>
 
 namespace better_partner {
+std::string read_ini(const std::filesystem::path& path, bool& failed) {
+    constexpr std::size_t max_bytes = 16 * 1024;
+    std::string text;
+    std::ifstream file(path, std::ios::binary);
+    if (file) {
+        char buffer[4096];
+        while (text.size() <= max_bytes) {
+            const auto amount = std::min(sizeof(buffer), max_bytes + 1 - text.size());
+            file.read(buffer, static_cast<std::streamsize>(amount));
+            text.append(buffer, static_cast<std::size_t>(file.gcount()));
+            if (file.gcount() == 0 || text.size() > max_bytes) break;
+        }
+    }
+    failed = !file.is_open() || file.bad() || text.size() > max_bytes;
+    return text;
+}
+bool IniReadState::changed(std::string_view text, bool failed, bool force) {
+    const bool changed = force || !has_text_ || failed != failed_ || (!failed && text != last_text_);
+    if (changed) {
+        has_text_ = true;
+        failed_ = failed;
+        last_text_ = text;
+    }
+    return changed;
+}
 namespace {
 std::string trim(std::string_view input) {
     auto start = input.begin();

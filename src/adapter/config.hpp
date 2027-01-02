@@ -21,6 +21,15 @@ struct Config {
     std::string error;
     bool ok = false;
 };
+class IniReadState {
+public:
+    bool changed(std::string_view text, bool failed, bool force);
+private:
+    bool has_text_ = false;
+    bool failed_ = false;
+    std::string last_text_;
+};
+std::string read_ini(const std::filesystem::path& path, bool& failed);
 Config parse(std::string_view text);
 std::string settings_json(const Config& config);
 std::string change_json(std::string_view id);

@@ -118,9 +118,13 @@ generator and inputs were not published upstream; this tool imports the
 existing generated data without assuming their original format. The TSV
 contains speech hashes and variation numbers only, not spoken text or audio.
 Stock VISE does not expose arbitrary INI-file reads to Luau. The optional
-adapter watches the INI and emits a VISE event; the packager also imports it
-into a generated Luau module as a fallback. VISE's persisted menu overrides
-still take precedence; see
+adapter watches the INI directory with Windows file notifications and reads
+the INI every two seconds as a fallback. It waits 100 ms after the last
+notification to avoid intermediate writes, including at a fallback boundary,
+and emits a VISE event only when content changes; missing and empty files
+remain distinguishable. The packager
+also imports it into a generated Luau module as a fallback. VISE's persisted
+menu overrides still take precedence; see
 [Prompts and SMS](README.md#prompts-and-sms).
 Run `python scripts/package.py --generate-config` after editing the canonical
 INI to regenerate the source module. `--check` verifies it is current.
@@ -213,13 +217,13 @@ numeric versions only; the original `0.1.0-alpha.1` history is retained.
 Keep [vmod.json](vmod.json) and both entrypoint version headers aligned and
 record user-facing changes in [CHANGELOG.md](CHANGELOG.md). Obtain maintainer
 approval before publishing. GitHub tags use `v<version>` (for example,
-`v1.0.0`); the managed manifest uses the numeric version without `v`.
+`v1.0.1`); the managed manifest uses the numeric version without `v`.
 
 ```powershell
 python scripts/package.py
 ```
 
-The default output is `build/BetterPartner-1.0.0-GTA-VI-1.0.2.1.zip`;
+The default output is `build/BetterPartner-1.0.1-GTA-VI-1.0.2.1.zip`;
 use `--output <path>` to override it. The archive is outside `release/` so it
 cannot include itself. `release/` is the staging root: `scripts/`, `plugins/`
 and `vmod.json` are archive top-level entries (no enclosing folder).

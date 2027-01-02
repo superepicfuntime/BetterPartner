@@ -1,4 +1,4 @@
--- Better Partner 1.0.0 - GTA VI 1.0.2.1, offline story mode, VISE (Luau).
+-- Better Partner 1.0.1 - GTA VI 1.0.2.1, offline story mode, VISE (Luau).
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Original author: silvereyes. Maintainer: SuperEpicFuntime.
 --

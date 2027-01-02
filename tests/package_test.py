@@ -29,7 +29,7 @@ class PackageTest(unittest.TestCase):
                 self.assertEqual(embedded, manifest)
                 self.assertEqual(archive.read("vmod.json"), (staging / "vmod.json").read_bytes())
                 self.assertEqual(manifest["schema"], "vise.vmod.v1")
-                self.assertEqual(manifest["version"], "1.0.0")
+                self.assertEqual(manifest["version"], "1.0.1")
                 self.assertEqual(manifest["min_vise_version"], "0.9.7")
                 self.assertEqual(manifest["depends"], [])
                 self.assertEqual(set(manifest["files"]), expected)

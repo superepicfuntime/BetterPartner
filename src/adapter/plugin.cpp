@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "config.hpp"
+#include "ini_watch.hpp"
 #include "vise_ini.hpp"
 #include <vise.h>
 #include <filesystem>
-#include <fstream>
 #include <string>
 #include <windows.h>
 
@@ -11,10 +11,12 @@ namespace {
 const vise_host_api_v1* host = nullptr;
 vise_handle_t tick_handle{}, event_handle{};
 std::filesystem::path ini;
+better_partner::IniWatch watch;
 better_partner::Config current;
-std::string last_text, last_error;
-bool has_text = false, has_error = false;
-double elapsed = 0;
+better_partner::IniReadState read_state;
+std::string last_error;
+bool has_error = false;
+bool watch_failed = false;
 bool limit_applied = false;
 std::string limit_error, limit_change_id;
 
@@ -57,25 +59,16 @@ void ensure_limit() {
 }
 void read(bool force) {
     if (ini.empty()) return;
-    std::ifstream file(ini, std::ios::binary);
-    std::string text;
-    if (file) {
-        char buffer[4096];
-        while (file.read(buffer, sizeof(buffer)) || file.gcount() > 0) {
-            text.append(buffer, static_cast<std::size_t>(file.gcount()));
-            if (text.size() > 16384) break;
-        }
-    }
+    bool failed = false;
+    const auto text = better_partner::read_ini(ini, failed);
     std::string error;
-    if (!file.is_open() || file.bad() || text.size() > 16384) error = "INI missing, unreadable or over 16 KiB";
-    else if (has_text && text == last_text && !force) return;
+    if (failed) error = "INI missing, unreadable or over 16 KiB";
+    if (!read_state.changed(text, failed, force)) return;
     if (error.empty()) {
         const auto parsed = better_partner::parse(text);
         if (!parsed.ok) error = parsed.error;
         else current = parsed;
     }
-    has_text = true;
-    last_text = text;
     if (!error.empty()) {
         const bool changed = !has_error || last_error != error;
         if (changed || force) {
@@ -99,12 +92,17 @@ void read(bool force) {
     ensure_limit();
     emit(better_partner::json(current, limit_change_id));
 }
-void VISE_CALL tick(void*, double dt) {
-    elapsed += dt;
-    if (elapsed >= 0.5) {
-        elapsed = 0;
-        read(false);
+void watch_status() {
+    const auto error = watch.error();
+    if (error && !watch_failed) {
+        log("BetterPartner: INI file notifications unavailable (" + std::to_string(error) + "); using periodic reads");
     }
+    watch_failed = error != 0;
+}
+void VISE_CALL tick(void*, double dt) {
+    const auto next = watch.poll(dt);
+    watch_status();
+    if (next.ready) read(false);
 }
 void VISE_CALL request(void*, vise_str_view_t, vise_str_view_t) { read(true); }
 }
@@ -120,6 +118,10 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* api, vise_plugin_info_v1* info) {
     info->author = view("SuperEpicFuntime");
     host = api;
     ini = module_path();
+    if (!ini.empty()) {
+        watch.open(ini.parent_path());
+        watch_status();
+    }
     auto status = api->subscribe_event(api->ctx, view("better_partner:config_request"), request, nullptr, &event_handle);
     if (status == VISE_OK) status = api->register_tick(api->ctx, tick, nullptr, &tick_handle);
     if (status != VISE_OK) {
@@ -133,5 +135,7 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* api) {
     if (host != api) return;
     if (tick_handle.id) api->unregister_tick(api->ctx, tick_handle);
     if (event_handle.id) api->unsubscribe_event(api->ctx, event_handle);
+    watch.close();
+    watch_failed = false;
     tick_handle = {}; event_handle = {}; host = nullptr;
 }

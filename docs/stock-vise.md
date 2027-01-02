@@ -31,7 +31,8 @@ recognition of game choices are English-only.
   Luau source limit to 1 MiB unless disabled in `plugins/BetterPartner.ini`.
   VISE reads the limit at startup: pre-set it manually to avoid a first-launch
   issue, or restart after the ASI updates it. It also watches the mod's INI
-  for live settings. See [Install](../README.md#install).
+  for live settings using Windows file notifications, a 100 ms settle time,
+  and a two-second periodic read as fallback. See [Install](../README.md#install).
 
 ## In-game testing
 
@@ -64,3 +65,6 @@ To verify the remaining stock behaviors, use a backed-up offline save:
 5. Reload the mod and open the partner wheel immediately. Check that labels
    and button glyphs use VISE's game font when available and do not flash the
    fallback font while it is loading.
+6. With the adapter installed, edit `plugins/BetterPartner.ini` in place and
+   then replace it via an editor's atomic save. Check that valid edits apply
+   without reloading and that unchanged files do not repeat events or logs.

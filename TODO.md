@@ -15,6 +15,16 @@ No active milestone is recorded. Ongoing verification work is listed below.
   including immediately after mod reload; confirm that the fallback remains
   usable when the font is unavailable.
 
+## Testing deployments
+
+- Use [Moonpool Mod Manager](docs/MOONPOOL.md) to deploy development builds.
+  The target display name is **~ Better Partner Dev**. Confirm its exact ID,
+  version and active profile in Moonpool before staging or deploying.
+- If **Better Partner** is enabled and linked to this Git repository, switch
+  it out before enabling **~ Better Partner Dev**; do not leave both enabled.
+  Verify the resulting deployment in Moonpool. Keep this as a conditional
+  switch, not a standing instruction to disable unrelated mods.
+
 The fork's issue tracker is [GitHub Issues](https://github.com/superepicfuntime/BetterPartner/issues).
 
 ## Completed
@@ -50,3 +60,5 @@ The fork's issue tracker is [GitHub Issues](https://github.com/superepicfuntime/
   added live-selectable icon styles, with the upstream original art as default.
 - [x] Added idle polling for VISE's game font and a bounded fallback for
   first-open wheel labels and controller glyphs.
+- [x] Added Windows file notifications to the INI adapter with periodic reads
+  as a fallback; it still applies valid settings live.

@@ -4,6 +4,8 @@
 
 - Read [Development](DEVELOPMENT.md) before changing code, running tests, or
   packaging. The [documentation index](docs/README.md) links project guides.
+- Follow [Moonpool Mod Manager instructions](docs/MOONPOOL.md) for staging,
+  deploying, or switching test versions; see [Testing deployments](TODO.md#testing-deployments).
 - Keep `src/runtime/better_partner.luau` and `src/better_partner.luau`
   aligned for behavior changes. Run `python scripts/strip_comments.py` after
   editing the source; `--check` verifies the generated runtime.

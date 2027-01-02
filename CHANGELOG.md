@@ -4,6 +4,17 @@
 
 - No unreleased changes yet.
 
+## 1.0.1 - 2027-01-02
+
+- Add Windows file notifications to the native INI adapter, with a two-second
+  periodic read as a fallback for missed or unavailable notifications and a
+  100 ms settle time to avoid intermediate editor writes, including when a
+  fallback read coincides with a notification.
+- Distinguish a missing INI from an empty one and cap reads at 16 KiB plus
+  one byte to detect oversized files without reading the remainder.
+- Document the Moonpool development deployment workflow and the dev mod
+  display name.
+
 ## 1.0.0 - 2027-01-01
 
 - Document SuperEpicFuntime as the maintainer and retain credit for original

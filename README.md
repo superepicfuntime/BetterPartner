@@ -29,7 +29,7 @@ the game at runtime.
 
 1. Back up your save.
 2. Download the [latest GitHub release](https://github.com/superepicfuntime/BetterPartner/releases/latest).
-   Extract `BetterPartner-1.0.0-GTA-VI-1.0.2.1.zip` and copy its `scripts/`
+   Extract `BetterPartner-1.0.1-GTA-VI-1.0.2.1.zip` and copy its `scripts/`
    contents into VISE's `scripts/` folder, including `lib/` and `alternates/`.
    Keep VISE's own libraries alongside the mod's `partner_*.luau` files; do not
    replace `lib/` wholesale. Copy `plugins/BetterPartner.ini` to VISE's
@@ -112,8 +112,10 @@ configure them individually. This section also covers diagnostics and wheel
 artwork. The pre-generated INI is included at `plugins/BetterPartner.ini`.
 Edit `release/plugins/BetterPartner.ini` in this checkout and deploy it. The
 optional `plugins/BetterPartner.asi` adapter watches the INI and applies valid
-edits live, without restarting the mod. Stock VISE cannot read arbitrary INI
-files from Luau; without the adapter, run `python scripts/package.py --stage`
+edits live, without restarting the mod. It reacts to Windows file notifications
+after a 100 ms settle time and also reads the INI every two seconds as a
+fallback. Stock VISE cannot read arbitrary INI files from Luau; without the
+adapter, run `python scripts/package.py --stage`
 to import edits, then reload the mod. For a manual installation, copy both
 `scripts/` and `plugins/` from the release to VISE.
 

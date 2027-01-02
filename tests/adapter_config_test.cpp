@@ -10,6 +10,16 @@
 
 void check(bool value) { if (!value) throw std::runtime_error("config assertion failed"); }
 int main() {
+    better_partner::IniReadState reads;
+    check(reads.changed("valid", false, false));
+    check(!reads.changed("valid", false, false));
+    check(reads.changed("valid", false, true));
+    check(reads.changed("", true, false));
+    check(!reads.changed("", true, false));
+    check(reads.changed("", false, false));
+    check(!reads.changed("", false, false));
+    check(reads.changed("", true, false));
+    check(reads.changed("valid", false, false));
     const auto text = "[better_partner]\nprompts=true\nloot_notice=false\nloot_diagnostic=1\n"
                       "sale_notice=yes\nwheel_hint=off\nsale_contact=on\npicker_prompts=0\n";
     const auto parsed = better_partner::parse(text);
@@ -62,6 +72,15 @@ int main() {
     check(better_partner::update_vise_ini("[other]\nmax_source_bytes=1\n").text.find("[luau]\nmax_source_bytes = 1048576") != std::string::npos);
     const auto temp = std::filesystem::temp_directory_path() / ("better-partner-ini-" + std::to_string(GetCurrentProcessId()));
     std::filesystem::create_directories(temp);
+    const auto config = temp / "BetterPartner.ini";
+    bool failed = false;
+    check(better_partner::read_ini(config, failed).empty() && failed);
+    { std::ofstream file(config, std::ios::binary); file << std::string(16 * 1024, 'x'); }
+    check(better_partner::read_ini(config, failed).size() == 16 * 1024 && !failed);
+    { std::ofstream file(config, std::ios::binary); file << std::string(16 * 1024 + 20, 'x'); }
+    check(better_partner::read_ini(config, failed).size() == 16 * 1024 + 1 && failed);
+    { std::ofstream file(config, std::ios::binary | std::ios::trunc); }
+    check(better_partner::read_ini(config, failed).empty() && !failed);
     const auto target = temp / "vise.ini";
     { std::ofstream file(target, std::ios::binary); file << ini; }
     const auto written = better_partner::write_vise_ini(target);

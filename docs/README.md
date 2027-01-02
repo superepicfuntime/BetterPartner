@@ -12,6 +12,8 @@ Better Partner is an offline, single-player GTA VI Luau mod. Start with the
   and risks for stock-compatible workarounds.
 - [Partner wheel design guide](wheel-design.md): visual references, wheel
   behavior, atlas layout and selectable artwork.
+- [Moonpool Mod Manager](MOONPOOL.md): staging, deploying and verifying local
+  builds; the roadmap identifies the Better Partner development entry.
 
 ## Contributor references
 
